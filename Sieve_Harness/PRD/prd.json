@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 51,
+  "revision": 57,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -658,6 +658,84 @@
         {
           "revision": 1,
           "summary": "Translate the approved goal into concrete terminal and coding acceptance."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0018",
+      "revision": 6,
+      "kind": "requirement",
+      "title": "Deliver source-backed context and continuity with measured agent usability",
+      "description": "Approved integrated increment defined in docs/integrated-harness-design.md: one context composer joins scoped instruction sources, current source-backed records, tool evidence, summaries and optional identity/retrieval suggestions. Preserve original authority and derived lineage through extraction and repeated compaction; later explicit corrections win. Deliver useful context before the model chooses an action and record late discoveries honestly. Maintain simple replaceable tool interfaces, explicit outcomes and no uncertain-effect replay. Optional modules remain isolated and independently configurable; no automatic policy veto or completion gate. Preserve existing MVP behavior. Verify exact provider delivery, resulting independent task outcomes, corruption/unchanged controls and failure/cancellation/exhaustion. Compare failed calls/retries, correctness, context volume, latency, model calls and Owner interventions before claiming benefit or selecting new defaults. BRN-0081 approves IMP-0009–0011 and their staged checks; optional engines remain draft. Every registered tool, including builtins, owns an agent-readable versioned manifest and tool-specific skill. Manifest/schema rendering, discovery and invoked behavior must agree. Keep guidance progressively accessible, skills source-linked and disabled metadata inspection independent of implementation loading; verify example execution and practical friction.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "BRN-0079",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Apply the requested design direction; this concrete behavior and acceptance proposal is draft."
+        },
+        {
+          "id": "BRN-0080",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner requests per-tool manifest and skill access; detailed implementation remains proposed."
+        },
+        {
+          "id": "BRN-0081",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner approves the bounded first sequence and its verification."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Structure the requested integrated design while keeping detailed contracts and runtime work explicitly proposed."
+        },
+        {
+          "revision": 2,
+          "summary": "Include the requested per-tool manifest/skill requirement in the proposed increment."
+        },
+        {
+          "revision": 3,
+          "summary": "Trace the added tool contract direction."
+        },
+        {
+          "revision": 4,
+          "summary": "Record current implementation authorization."
+        },
+        {
+          "revision": 5,
+          "summary": "Record Owner approval of the reviewed bounded sequence."
+        },
+        {
+          "revision": 6,
+          "summary": "Keep the current requirement label consistent with BRN-0081."
         }
       ],
       "evidence": []

@@ -6,6 +6,8 @@ A minimal, modular harness informed by measured results and failure analysis fro
 
 The first terminal MVP is implemented and tested against the configured local model. It owns the model/tool loop, private journal, restart, automatic compaction and optional internal/external hooks. BRN-0072 records the scoped implementation approval; unrelated planning candidates remain drafts.
 
+BRN-0081 approves the opt-in integrated increment: scoped source context, logical tool histories, local summary assessment/repair, tool manifests and skills, discovery, precise edits and bounded evidence access. Use the [v2 setup guide](docs/integrated-runtime.md) and [acceptance evidence](docs/integrated-acceptance.md). Configuration v1 remains supported; broader identity and retrieval engines remain drafts, and no general improvement or new default is claimed.
+
 From this directory, start the retained synthetic acceptance workspace:
 
 ```sh

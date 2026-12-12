@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 77,
+  "revision": 86,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2257,6 +2257,365 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0076",
+      "revision": 3,
+      "kind": "idea",
+      "title": "Discuss hierarchical agent and tool transcripts",
+      "description": "Propose linked agent/tool transcripts aligned with optional bucket projections and future context, continuity, evidence, search and GUI consumers. Agent views link invocations to tool-owned detailed outputs, diffs, timing and outcomes. Distinguish definitions, bindings, persistent instances, logical calls and attempts; recommend per-call evidence linked to an instance where one exists, with cross-links for shared instances rather than forcing a single-parent tree. Reuse authoritative event/source/coverage schemas; bucket extractors own namespaced derived records with original source links, producer/config revision, coverage, scope, uncertainty and supersession. Explicit structured Owner records remain original sources. Context selection is separately recorded and references alone do not establish model delivery. The current MVP remains flat, with no independent tool histories or captured diffs. Physical layout, capture/resource policy, persistent-instance ownership and concurrent change attribution remain open. The design map is docs/tool-transcript-foundation.md. This remains draft discussion, not schema or runtime implementation approval.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0076"
+      ],
+      "links": [
+        {
+          "id": "BRN-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Explore a hierarchical extension while retaining the existing authoritative-history and recovery constraints."
+        },
+        {
+          "id": "BRN-0061",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed native optional projections, source coverage and independent bucket semantics; the hierarchy preserves this boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Capture the proposed transcript hierarchy as an unimplemented discussion item."
+        },
+        {
+          "revision": 2,
+          "summary": "Extend the transcript discussion to bucket alignment, future consumers and shared schema responsibilities."
+        },
+        {
+          "revision": 3,
+          "summary": "Link the expanded proposal to the existing bucket/source-consumer foundation."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0077",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Agent-friendly tools and shared execution evidence",
+      "description": "Representative primary-source review of Claude Code, Pi, Codex and Aider supports evaluating a small selected tool surface with replaceable implementations, dedicated search/edit capabilities and explicit command lifetimes. These sources were inspected, not benchmarked. Propose schema-owned registration/arguments/results and correlated detailed tool evidence with concise agent results and drilldown. Candidate capabilities include discover/search, ranged reads, precise edits with stale-base detection, configured execution profiles, long-command handles and artifact lookup. Preserve shell flexibility, disabled-feature isolation, honest partial/unknown effects and no blind replay. The retained project trial exposed two unavailable-command attempts; this motivates an experiment but does not establish improvement. docs/tool-transcript-foundation.md maps contracts and future bucket/context consumers. Compare actual task correctness, failed calls/retries, context volume, latency and Owner interruptions on baseline and unseen cases before claiming lower friction. Capability names, defaults, contracts and runtime implementation remain draft.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Tool ergonomics and detailed execution evidence share the proposed source-linked transcript hierarchy."
+        },
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed authoritative schemas, reusable templates and actual-consumer checks; no competing contracts are introduced."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Prepare extension foundations without making optional runtime dependencies mandatory."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested tool usability review and its alignment with transcripts, buckets and versioned extension contracts."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://code.claude.com/docs/en/tools-reference",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/src/core/tools/index.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "https://aider.chat/docs/more/edit-formats.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0078",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "SemAtlas identity, retrieval and compaction repair overlap",
+      "description": "Source research of the current Sieve_Core TypeScript Atlas and meaning extension distinguishes code identity, semantic candidate retrieval, bucket status and compaction repair. Atlas owns versioned maps/links/corrections behind one interface; integrations own change and bucket joins. Meaning uses model-written descriptions and BM25/BM25F over code, config, records, changes and commits, with guessed results. Repair compares standing records and unread original input to summaries. docs/sematlas-research.md records the inspected source snapshot, historical evidence, limitations and proposed modular mapping. Fresh static inspection found no private Atlas imports across 86 core source files and counted 25 labelled cases. A native TypeScript identity probe failed before execution because the Node build lacks support; reference tests and model benchmarks were not rerun. Reuse risks include stale description use at query time, incomplete producer invalidation, permissive meaning-store reads, resolver uncertainty, session-scoped deduplication and assumed delivery of ID-only summary references. Propose shared source/code-entity references and typed evidence relationships with independent identity, retrieval and repair consumers plus common context selection. Retrieval guesses cannot establish decision authority or exhaustive repair coverage. Preserve later explicit corrections, disabled-module isolation, private local configuration and no tool vetoes or compatibility adapter. Detailed contracts, tool surfaces and runtime implementation remain unapproved; next specify bounded consumer and unseen behavioral cases.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Map code-entity and evidence links into the proposed transcript/bucket hierarchy without conflating source occurrences and code identity."
+        },
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extend the tool usability review with optional identity, retrieval and evidence inspection capabilities."
+        },
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Preserve source-linked compaction, independent original-input coverage and later explicit corrections; exclude old enforcement paths."
+        },
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Require authoritative owned schemas and actual-consumer proof instead of copying permissive reference-store shapes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested SemAtlas implementation research and cross-module design implications without authorizing runtime adoption."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../Sieve_Core/packages/core/src/atlas/index.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/extensions/meaning/search.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/extensions/meaning/describe.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/repair.ts",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0079",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Unify context, tools and continuity around source-backed modular contracts",
+      "description": "Owner requests a coherent structured design joining hierarchical transcripts, tools, buckets, instruction/rule delivery, SemAtlas and compaction repair, with clear boundaries, low agent friction and proven benefits. Use schemas, modules, switches and extensibility where they create useful boundaries; preserve the simplest implementation that meets the intended behavior. Target frontier-level quality through measured context selection/delivery and resulting work, without claiming general superiority. This records approval of the design direction and preparation only. Concrete proposal docs/integrated-harness-design.md and its new requirement, architecture, work and evaluation records remain draft; no new runtime implementation, enforcement or default is approved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0078",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Retain authoritative schemas, reusable templates and consumer validation."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Prepare extension foundations while phasing optional implementations."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Structure the requested integrated design while keeping detailed contracts and runtime work explicitly proposed."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0080",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Give every tool an agent-readable manifest and skill",
+      "description": "Owner requests a manifest for every tool that agents can inspect to understand purpose, capabilities and use, together with tool-specific skills. Adopt this as design direction, including builtins. The integrated proposal recommends authoritative schema references, versioned skill guidance, concise discovery with on-demand detail and disabled metadata inspection without implementation loading. Detailed fields, bindings and runtime discovery remain draft. Skills must not become a mandatory extra call before every operation or duplicate parameter/default definitions.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080"
+      ],
+      "links": [
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extend tool usability and shared execution evidence with discoverable tool-owned guidance."
+        },
+        {
+          "id": "BRN-0079",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Keep per-tool documentation within the integrated modular design."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested per-tool manifest and skill direction without implying runtime delivery."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0081",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Approve integrated context and tool implementation",
+      "description": "Owner approves the reviewed first implementation set: REQ-0018 revision 3, ARC-0007 revision 3, IMP-0009 revision 4, IMP-0010 revision 2 and IMP-0011 revision 3, with staged TST-0006 revision 3. Approval covers implementation, correctness checks, bounded local-model comparisons and ordinary completion under the adopted workflow. Optional code identity and bucket/retrieval engines IMP-0012 and IMP-0013 remain draft. Preserve the bounded choices in docs/integrated-harness-design.md; no enforcement, new remote services or GUI implementation is included.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0081"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Owner approves the concrete reviewed implementation scope and its verification."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0082",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Reuse established repository access and distinguish connector failures",
+      "description": "Owner requires reuse of the established working repository workflow rather than repeated claims that one connector failure blocks GitHub. Existing SSH authentication successfully pushes the task branch without changing remote configuration. The previous PR route used the connected GitHub app. Owner now authorizes installation of the GitHub CLI and states a GitHub token has been supplied to T3 Code. Verify the actual failing boundary before reporting a blocker; a T3 tool authentication error is not evidence of missing or invalid GitHub credentials. Do not request a duplicate token before checking the authorized existing integration.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0082"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit workflow correction and CLI installation authorization."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

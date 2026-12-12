@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 98,
+  "revision": 156,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1115,6 +1115,738 @@
         {
           "path": "docs/monorepo-rules.md",
           "check": "Active-source follow-up passed six merge-ownership/source-refresh/delegation/cleanup assertions and rejected a deliberately removed merge rule. The current checker loaded ten inherited patterns. Source links, CLAUDE import and canonical validators passed. Historical omission/skip claims are explicitly superseded.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0009",
+      "revision": 9,
+      "kind": "task",
+      "title": "Prepare integrated contracts and consumer fixtures",
+      "description": "Delivered opt-in runtime v2 contracts, builtin manifests/skills and minimal reusable scaffolds while preserving immutable v1 definitions. Shared source, record, selection, assessment, tool evidence and content/outcome definitions have actual consumers; later code-identity/retrieval references prepare seams without engines. Verified valid/invalid configuration, provider rendering, executable recipes, disabled isolation, explicit unsupported references and retained v1 readability. The final 70-test suite and scoped mixed-version restoration passed; docs/integrated-acceptance.md records evidence and limits.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stage the requested integrated proposal with concrete consumer verification and explicit draft scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Prepare the tool-owned metadata contract within the proposed foundation."
+        },
+        {
+          "revision": 4,
+          "summary": "Make the interrupted manifest/skill preparation scope concrete while retaining draft implementation status."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        },
+        {
+          "revision": 6,
+          "summary": "Record Owner approval of contract implementation and checks."
+        },
+        {
+          "revision": 7,
+          "summary": "Record the delivered bounded contract increment and consumer verification."
+        },
+        {
+          "revision": 8,
+          "summary": "Retain current bounded actual-consumer and live evidence."
+        },
+        {
+          "revision": 9,
+          "summary": "The approved bounded implementation and stated acceptance subset passed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/integrated-acceptance.md",
+          "check": "Final 70-test suite, scoped mixed-version restoration, twelve required live cases and the refined eight-case coding comparison; failures and limitations remain explicit.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0010",
+      "revision": 7,
+      "kind": "task",
+      "title": "Build the context and compaction-repair vertical slice",
+      "description": "Delivered scoped trusted instruction sources/imports and applicability, exact source-backed records with supersession, logical agent/call/attempt views, one context composer and optional local summary assessment/repair. Current input and source revisions survive frozen compaction preparation; original lineage is not promoted from repeated generated claims. Invalid/failed/cancelled assessment preserves the prior context and exhausts explicitly if needed. Exact request delivery, resulting live decisions, unchanged/corrupt/newer-correction controls, restart and repeated provider ID non-replay passed within docs/integrated-acceptance.md. No enforcement or general semantic guarantee is claimed.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 9,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stage the requested integrated proposal with concrete consumer verification and explicit draft scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        },
+        {
+          "revision": 4,
+          "summary": "Owner approves context and repair implementation with its stated checks."
+        },
+        {
+          "revision": 5,
+          "summary": "Record implemented context/repair boundaries and the bounded passing acceptance."
+        },
+        {
+          "revision": 6,
+          "summary": "Retain current bounded actual-consumer and live evidence."
+        },
+        {
+          "revision": 7,
+          "summary": "The approved bounded implementation and stated acceptance subset passed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/integrated-acceptance.md",
+          "check": "Final 70-test suite, scoped mixed-version restoration, twelve required live cases and the refined eight-case coding comparison; failures and limitations remain explicit.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0011",
+      "revision": 8,
+      "kind": "task",
+      "title": "Improve tool usability and detailed execution evidence",
+      "description": "Delivered seven tool-owned manifest/skill modules with lazy enabled execution, progressive inspection, schema-rendered signatures and validated content/outcome contracts. Added bounded path/literal search, revision-checked UTF-8 pages, precise stale/ambiguous edit rejection, observed output/change artifacts, artifact continuation and configured runners advertised to the model. Preserved shell and whole-file operations, cancellation and honest partial/concurrent effects. Recipes, disabled inspection, Unicode, concurrent mutation, artifact failures and config consumers passed. Live coding and instruction delivery passed; costs, residual command guesses and no observed skill reads are retained in docs/integrated-acceptance.md. No process handles or new defaults were justified.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stage the requested integrated proposal with concrete consumer verification and explicit draft scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Include the requested agent-facing tool guidance in usability work."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        },
+        {
+          "revision": 5,
+          "summary": "Owner approves bounded tool usability and manifest/skill implementation with its stated checks."
+        },
+        {
+          "revision": 6,
+          "summary": "Record the delivered tool increment and measured limits without claiming general friction reduction."
+        },
+        {
+          "revision": 7,
+          "summary": "Retain current bounded actual-consumer and live evidence."
+        },
+        {
+          "revision": 8,
+          "summary": "The approved bounded implementation and stated acceptance subset passed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/integrated-acceptance.md",
+          "check": "Final 70-test suite, scoped mixed-version restoration, twelve required live cases and the refined eight-case coding comparison; failures and limitations remain explicit.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0012",
+      "revision": 3,
+      "kind": "task",
+      "title": "Add optional code identity and typed evidence links",
+      "description": "Draft optional increment: native code identity and typed source/decision/change relations through public contracts. Use a bounded supported language/parser surface, explicit ambiguous/lost/unsupported coverage, workspace/checkout revisions and correction history. Do not import enforcement machinery or create a Sieve_Core compatibility adapter. Verify moves, copies/splits, replacements, worktrees and attribution uncertainty; evaluate task benefit separately from identity accuracy. Identity disabled must leave context/tools/repair usable.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 8,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stage the requested integrated proposal with concrete consumer verification and explicit draft scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0013",
+      "revision": 3,
+      "kind": "task",
+      "title": "Evaluate optional bucket and cross-source retrieval modules",
+      "description": "Draft optional increment: selective versioned bucket extraction and cross-source retrieval over available native sources; retain lineage, coverage, uncertainty, supersession and stale-index diagnostics. Model descriptions require measured added value, explicit producer/config invalidation and local resource budgets. Shared composition prevents duplicate context. Search remains usable when enrichment is unfinished or disabled, with identity and extraction independently optional. No defaults follow from historical scores or tuned questions alone. Verify held-out task/cost comparisons and disabled isolation.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed approval-only updates under BRN-0081. The first sequence is authorized; optional engines remain draft and are not implemented by this change."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stage the requested integrated proposal with concrete consumer verification and explicit draft scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0006",
+      "revision": 7,
+      "kind": "automated_test",
+      "title": "Evaluate integrated correctness, context timing and agent friction",
+      "description": "Staged evaluation remains active for broader benefit questions. The approved IMP-0009–0011 acceptance subset passed: 70 automated checks, scoped v1-to-v2 restoration, twelve required live matrix cases and all eight refined coding variants. Exact serialized delivery and independent outcomes are separate. Corrupt-disabled controls failed as observed; enabled corruption/newer-correction and unchanged controls passed. Retain the original failed format/schema attempts and cause fixes. Current evidence does not establish general semantic reliability, skill-use benefit, optimal defaults or optional identity/retrieval behavior. Those later module evaluations remain pending under IMP-0012/0013 and the broader conformance records; no optional engine is approved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define staged correctness, delivery and benefit evaluation before implementing the integrated proposal."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Add actual-consumer proof and friction measurements for tool manifests and skills."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        },
+        {
+          "revision": 5,
+          "summary": "Record approval of the first sequence evaluation."
+        },
+        {
+          "revision": 6,
+          "summary": "Record executed staged evidence and preserve unresolved benefit and optional-module evaluation."
+        },
+        {
+          "revision": 7,
+          "summary": "Retain current bounded actual-consumer and live evidence."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/integrated-acceptance.md",
+          "check": "Final 70-test suite, scoped mixed-version restoration, twelve required live cases and the refined eight-case coding comparison; failures and limitations remain explicit.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0014",
+      "revision": 3,
+      "kind": "task",
+      "title": "Verify integrated contract and builtin metadata preparation",
+      "description": "Bounded subtask of approved IMP-0009: prepare immutable-compatible runtime v2 contracts, builtin manifests and skill templates, and verify argument rendering, examples and valid/invalid configuration through initial consumers. This does not complete the broader context, tool or benefit evaluation.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track independently verified contract preparation without marking its runtime consumers complete."
+        },
+        {
+          "revision": 2,
+          "summary": "Record the executed first consumer subset; broader live comparison remains pending."
+        },
+        {
+          "revision": 3,
+          "summary": "The bounded contract preparation consumer subset passed; parent work retains unfinished verification."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_integrated.py",
+          "check": "Eight integrated consumer checks passed, including metadata example execution, argument rendering and valid/invalid configuration.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0015",
+      "revision": 3,
+      "kind": "task",
+      "title": "Verify initial scoped context runtime delivery",
+      "description": "Subtask of approved IMP-0010: actual runtime fixture checks deliver root and newly discovered scoped instructions in the next exact provider body, reload source revisions, preserve current original input and reject stale or untrusted configured records. Controlled repair/restart and failure checks are exercised; live-model and wider adverse cases remain parent work.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track a verified runtime subset separately from unfinished parent acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain fixture evidence without claiming live-model or general benefit."
+        },
+        {
+          "revision": 3,
+          "summary": "The stated bounded fixture subset passed; parent work remains accepted and unfinished."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_integrated.py",
+          "check": "Eight integrated actual-consumer checks passed for the bounded initial subset.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0016",
+      "revision": 3,
+      "kind": "task",
+      "title": "Verify initial tool discovery and execution boundaries",
+      "description": "Subtask of approved IMP-0011: execute builtin manifest recipes, metadata discovery, bounded search, ranged Unicode reads, stale and ambiguous edit rejection, real command runner and retained output/change artifact access. All eight integrated checks passed for this first subset. Broader isolation, failures and live comparisons remain parent work.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track a verified runtime subset separately from unfinished parent acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain fixture evidence without claiming live-model or general benefit."
+        },
+        {
+          "revision": 3,
+          "summary": "The stated bounded fixture subset passed; parent work remains accepted and unfinished."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_integrated.py",
+          "check": "Eight integrated actual-consumer checks passed for the bounded initial subset.",
           "result": "pass"
         }
       ]

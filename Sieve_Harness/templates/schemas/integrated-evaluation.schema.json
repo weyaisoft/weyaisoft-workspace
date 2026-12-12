@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:integrated-evaluation:1",
+  "title": "Integrated evaluation plan and bounded evidence",
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coding_variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "summary_variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "coding": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tests": {
+                "type": "string",
+                "minLength": 1
+              },
+              "independent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "module",
+              "source",
+              "tests",
+              "independent",
+              "prompt"
+            ]
+          }
+        },
+        "summaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "original": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clean": {
+                "type": "string",
+                "minLength": 1
+              },
+              "corrupt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "correction": {
+                "type": "string",
+                "minLength": 1
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "corrected": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "original",
+              "clean",
+              "corrupt",
+              "correction",
+              "question",
+              "expected",
+              "corrected"
+            ]
+          }
+        },
+        "acceptance": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "author",
+        "coding_variants",
+        "summary_variants",
+        "coding",
+        "summaries",
+        "acceptance"
+      ]
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "elapsed_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request_context_bytes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "observed_usage": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approval_prompts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manifest_reads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interventions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assessment_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlled_summary": {
+          "type": "boolean"
+        },
+        "dispatch_verified": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "case",
+        "variant",
+        "passed",
+        "required",
+        "elapsed_seconds",
+        "model_calls",
+        "request_context_bytes",
+        "observed_usage",
+        "approval_prompts",
+        "tool_calls",
+        "failed_tool_calls",
+        "manifest_reads",
+        "interventions",
+        "controlled_summary",
+        "dispatch_verified"
+      ]
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        },
+        "private_evidence_retained": {
+          "const": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "checked_at",
+        "author",
+        "model_id",
+        "plan_sha256",
+        "cases",
+        "private_evidence_retained",
+        "limitations"
+      ]
+    }
+  },
+  "$ref": "#/$defs/report"
+}

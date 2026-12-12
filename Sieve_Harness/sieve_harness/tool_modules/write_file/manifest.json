@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "write_file",
+  "binding": "sieve_harness.tool_modules.write_file.implementation",
+  "revision": "1",
+  "description": "Create or replace a UTF-8 workspace file with exact content.",
+  "purpose": "Create or replace a UTF-8 workspace file with exact content.",
+  "effects": [
+    "Creates or replaces a file."
+  ],
+  "scope": "workspace; command execution is trusted host code",
+  "dependencies": [],
+  "configuration": [
+    "tools.enabled",
+    "tools.max_output_bytes",
+    "tools.max_file_bytes"
+  ],
+  "output": "Bounded text and explicit coverage; v2 adds retained evidence references and continuation.",
+  "cancellation": "Cancellation preserves unknown or partial effects; no automatic mutation replay.",
+  "limitations": [
+    "Workspace path checks are not an operating-system sandbox.",
+    "Observed file differences do not establish exclusive actor attribution."
+  ],
+  "arguments": {
+    "1": "urn:sieve-harness:runtime:1#/$defs/write_args",
+    "2": "urn:sieve-harness:runtime:1#/$defs/write_args"
+  },
+  "result_schema": "urn:sieve-harness:runtime:2#/$defs/outcome",
+  "content_schema": "urn:sieve-harness:runtime:2#/$defs/tool_evidence",
+  "skill": {
+    "path": "SKILL.md",
+    "revision": "1"
+  },
+  "examples": [
+    {
+      "arguments": {
+        "path": "created.txt",
+        "content": "ready\n"
+      }
+    }
+  ]
+}

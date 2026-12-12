@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "run_command",
+  "binding": "sieve_harness.tool_modules.run_command.implementation",
+  "revision": "1",
+  "description": "Run a workspace shell command or a configured runner and observe its exit code.",
+  "purpose": "Run a workspace shell command or a configured runner and observe its exit code.",
+  "effects": [
+    "Runs trusted host code with host permissions."
+  ],
+  "scope": "workspace; command execution is trusted host code",
+  "dependencies": [],
+  "configuration": [
+    "tools.enabled",
+    "tools.max_output_bytes",
+    "tools.max_file_bytes"
+  ],
+  "output": "Bounded text and explicit coverage; v2 adds retained evidence references and continuation.",
+  "cancellation": "Cancellation preserves unknown or partial effects; no automatic mutation replay.",
+  "limitations": [
+    "Workspace path checks are not an operating-system sandbox.",
+    "Observed file differences do not establish exclusive actor attribution."
+  ],
+  "arguments": {
+    "1": "urn:sieve-harness:runtime:1#/$defs/command_args",
+    "2": "urn:sieve-harness:runtime:2#/$defs/command_args"
+  },
+  "result_schema": "urn:sieve-harness:runtime:2#/$defs/outcome",
+  "content_schema": "urn:sieve-harness:runtime:2#/$defs/command_result",
+  "skill": {
+    "path": "SKILL.md",
+    "revision": "1"
+  },
+  "examples": [
+    {
+      "arguments": {
+        "command": "printf 'ready\\n'"
+      }
+    }
+  ]
+}

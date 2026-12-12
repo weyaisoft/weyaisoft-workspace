@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "live_progress",
   "version_id": "unreleased",
-  "title": "First MVP · verified development build",
+  "title": "Verified MVP · opt-in integrated build",
   "refresh_interval_ms": 2000,
   "nodes": [
     {
@@ -93,6 +93,89 @@
       ],
       "design_refs": [
         "ARC-0001"
+      ]
+    },
+    {
+      "id": "foundation-next",
+      "label": "Integrated contracts",
+      "subtitle": "Verified v2 preparation",
+      "detail": "IMP-0009 and IMP-0014 verify the v2 contract and builtin metadata consumer subset, valid/invalid configuration and v1 readability. Published v1 remains unchanged; optional engines are not implemented.",
+      "column": 0,
+      "row": 4,
+      "phase": "schema_preparation",
+      "work_refs": [
+        "IMP-0009",
+        "IMP-0014"
+      ],
+      "design_refs": [
+        "REQ-0018",
+        "ARC-0007"
+      ]
+    },
+    {
+      "id": "source-context",
+      "label": "Context and repair",
+      "subtitle": "Verified bounded runtime",
+      "detail": "IMP-0010 and IMP-0015 verify scoped sources, exact context delivery, logical tool histories and optional local repair. Live corruption, unchanged and later-correction controls passed; broad semantic reliability remains unproven.",
+      "column": 1,
+      "row": 4,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0010",
+        "IMP-0015"
+      ],
+      "design_refs": [
+        "ARC-0007",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "tool-usability",
+      "label": "Tool usability",
+      "subtitle": "Verified tools and evidence",
+      "detail": "IMP-0011 and IMP-0016 verify manifests/skills, disabled isolation, read/search/edit, configured runners and captured artifacts. Bounded live coding passed with retained failure/cost data; optional guidance benefit and new defaults remain unproven.",
+      "column": 2,
+      "row": 4,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0011",
+        "IMP-0016"
+      ],
+      "design_refs": [
+        "BRN-0077",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "code-identity",
+      "label": "Code identity",
+      "subtitle": "Proposed optional module",
+      "detail": "IMP-0012 proposes native code identity and typed evidence links, retaining ambiguous/lost outcomes, checkout scope and disabled isolation. Historical SemAtlas scores do not prove this implementation.",
+      "column": 0,
+      "row": 5,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0012"
+      ],
+      "design_refs": [
+        "BRN-0078",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "source-retrieval",
+      "label": "Buckets and search",
+      "subtitle": "Proposed optional consumers",
+      "detail": "IMP-0013 proposes selective extraction and cross-source retrieval with provenance, freshness and optional enrichment. Identity, extraction and model descriptions remain independently optional; benefits require held-out comparisons.",
+      "column": 1,
+      "row": 5,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0013"
+      ],
+      "design_refs": [
+        "ARC-0007",
+        "TST-0006"
       ]
     },
     {
@@ -261,6 +344,54 @@
       "to": "modules",
       "kind": "contract",
       "label": "contract"
+    },
+    {
+      "from": "schemas",
+      "to": "foundation-next",
+      "kind": "contract",
+      "label": "extend"
+    },
+    {
+      "from": "foundation-next",
+      "to": "source-context",
+      "kind": "contract",
+      "label": "contracts"
+    },
+    {
+      "from": "journal",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "sources"
+    },
+    {
+      "from": "compaction",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "candidate"
+    },
+    {
+      "from": "source-context",
+      "to": "tool-usability",
+      "kind": "flow",
+      "label": "context"
+    },
+    {
+      "from": "tool-usability",
+      "to": "code-identity",
+      "kind": "flow",
+      "label": "effects"
+    },
+    {
+      "from": "code-identity",
+      "to": "source-retrieval",
+      "kind": "flow",
+      "label": "references"
+    },
+    {
+      "from": "source-retrieval",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "candidates"
     }
   ]
 }

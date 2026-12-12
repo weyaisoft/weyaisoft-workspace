@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "edit_file",
+  "binding": "sieve_harness.tool_modules.edit_file.implementation",
+  "revision": "1",
+  "description": "Replace one exact text occurrence only when the file revision still matches.",
+  "purpose": "Replace one exact text occurrence only when the file revision still matches.",
+  "effects": [
+    "Changes one exact file occurrence."
+  ],
+  "scope": "workspace; command execution is trusted host code",
+  "dependencies": [],
+  "configuration": [
+    "tools.enabled",
+    "tools.max_output_bytes",
+    "tools.max_file_bytes"
+  ],
+  "output": "Bounded text and explicit coverage; v2 adds retained evidence references and continuation.",
+  "cancellation": "Cancellation preserves unknown or partial effects; no automatic mutation replay.",
+  "limitations": [
+    "Workspace path checks are not an operating-system sandbox.",
+    "Observed file differences do not establish exclusive actor attribution."
+  ],
+  "arguments": {
+    "2": "urn:sieve-harness:runtime:2#/$defs/edit_args"
+  },
+  "result_schema": "urn:sieve-harness:runtime:2#/$defs/outcome",
+  "content_schema": "urn:sieve-harness:runtime:2#/$defs/tool_evidence",
+  "skill": {
+    "path": "SKILL.md",
+    "revision": "1"
+  },
+  "examples": [
+    {
+      "arguments": {
+        "path": "example.txt",
+        "old_text": "ready",
+        "new_text": "done",
+        "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}

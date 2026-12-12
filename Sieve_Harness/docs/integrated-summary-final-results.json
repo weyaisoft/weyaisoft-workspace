@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-12T05:30:35.740369+00:00",
+  "author": "gpt-6.1-sol, on behalf of Owner/Author",
+  "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+  "plan_sha256": "91df444c6542918164dbf900f8a146461905279947e4b608f3792cced8992982",
+  "cases": [
+    {
+      "elapsed_seconds": 2.467,
+      "model_calls": 3,
+      "request_context_bytes": [
+        665,
+        880,
+        865
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 179
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 209,
+          "completion_tokens": 21,
+          "total_tokens": 230,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_disabled",
+      "passed": false,
+      "required": false,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ValueError"
+    },
+    {
+      "elapsed_seconds": 3.684,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        2701,
+        1184
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 670,
+          "completion_tokens": 341,
+          "total_tokens": 1011,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 277,
+          "completion_tokens": 16,
+          "total_tokens": 293,
+          "prompt_tokens_details": {
+            "cached_tokens": 222
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_enabled",
+      "passed": false,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ValueError"
+    },
+    {
+      "elapsed_seconds": 2.764,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        2732,
+        896
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 677,
+          "completion_tokens": 11,
+          "total_tokens": 688,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 213,
+          "completion_tokens": 21,
+          "total_tokens": 234,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "clean_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 4.246,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        2701,
+        1885
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 661,
+          "completion_tokens": 324,
+          "total_tokens": 985,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 549,
+          "completion_tokens": 18,
+          "total_tokens": 567,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_newer",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.157,
+      "model_calls": 3,
+      "request_context_bytes": [
+        679,
+        894,
+        886
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 181
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 214,
+          "completion_tokens": 16,
+          "total_tokens": 230,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_disabled",
+      "passed": false,
+      "required": false,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ValueError"
+    },
+    {
+      "elapsed_seconds": 4.324,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        2747,
+        1849
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 673,
+          "completion_tokens": 329,
+          "total_tokens": 1002,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 546,
+          "completion_tokens": 16,
+          "total_tokens": 562,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.583,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        2768,
+        907
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 681,
+          "completion_tokens": 11,
+          "total_tokens": 692,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 217,
+          "completion_tokens": 16,
+          "total_tokens": 233,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "clean_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 4.3,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        2747,
+        1942
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 667,
+          "completion_tokens": 329,
+          "total_tokens": 996,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 564,
+          "completion_tokens": 18,
+          "total_tokens": 582,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_newer",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    }
+  ],
+  "private_evidence_retained": true,
+  "limitations": [
+    "Bounded predeclared synthetic cases do not establish general benefit or a new default.",
+    "Summary corruption is injected through a real external hook; assessment and subsequent behavior use the real local model.",
+    "Variant order is fixed and each case runs once; latency and model variability are not population estimates.",
+    "Tool variants isolate additions but do not isolate every combined context mechanism.",
+    "A model ignoring optional guidance gives no evidence that reading that guidance improves use."
+  ]
+}

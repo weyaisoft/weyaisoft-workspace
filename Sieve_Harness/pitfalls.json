@@ -84,6 +84,37 @@
         "docs/monorepo-rules.md",
         "PRD/brainstorm.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Structured JSON mode alone does not guarantee valid model JSON: the local inference boundary returned structured_output_failed for fenced acknowledgements. An assessor also emitted an unsupported finding enum when its prompt contained unresolved schema references.",
+      "fix": "Use explicit JSON-only instructions and the fully resolved owned assessment schema, validate exact source support and enums, and preserve prior context on malformed output. Report the stable provider error code without persisting arbitrary server diagnostics. Retain failed trials and verify unchanged controls.",
+      "files": [
+        "sieve_harness/provider.py",
+        "sieve_harness/assessment.py",
+        "tests/test_integrated.py",
+        "docs/integrated-initial-results.json"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Matching unfinished tools against a session-wide set of completed provider call IDs can hide a later uncertain action when a provider reuses an ID. The regression reproduced a missing unknown outcome on restart.",
+      "fix": "Match pending calls chronologically and give repeated provider IDs distinct v2 harness identities while retaining origin aliases. Correlate intentions, attempts and results; never replay the uncertain mutation.",
+      "files": [
+        "sieve_harness/runtime.py",
+        "tests/test_integrated.py",
+        "sieve_harness/transcripts.py"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "An internal source citation shaped like a path caused an agent to read a nonexistent workspace file; configured runner names were also absent from model-facing tool descriptions.",
+      "fix": "Label already loaded content with real workspace paths or clearly external citations, and render supported runner names from active configuration. Verify actual delivered descriptions and resulting tool use; do not infer compliance from availability.",
+      "files": [
+        "sieve_harness/context.py",
+        "sieve_harness/toolset.py",
+        "docs/integrated-tool-delivery-results.json"
+      ]
     }
   ]
 }

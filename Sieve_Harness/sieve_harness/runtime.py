@@ -3,11 +3,10 @@ import hashlib
 import os
 import uuid
 
-from .contracts import load_config, read_credential
+from .contracts import EXTENSION, load_config, read_credential
 from .journal import Journal
 from .privacy import Redactor, canonical
 from .provider import LocalProvider
-from .tools import Tools
 
 
 class ContextExhausted(RuntimeError):
@@ -27,13 +26,26 @@ class Runtime:
         self.provider = provider_factory(config["provider"])
         self.session_id = session_id or str(uuid.uuid4())
         self.journal = Journal(config["state_dir"], self.session_id, contracts, self.redactor)
-        self.tools = Tools(config, contracts, self.redactor)
+        self.context = None
+        self.assessor = None
         self.hooks = None
         self.history = []
         self.history_refs = []
         self.context_ref = "initial-context"
         self.closed = False
+        self.turn_active = False
         try:
+            if config["schema_version"] == 2:
+                from .toolset import WorkspaceTools
+                self.tools = WorkspaceTools(config, contracts, self.redactor, self.journal.path)
+                from .context import SourceContext
+                self.context = SourceContext(self)
+                if config["continuity"]["assessment"]["enabled"]:
+                    from .assessment import LocalSummaryAssessor
+                    self.assessor = LocalSummaryAssessor()
+            else:
+                from .tools import Tools
+                self.tools = Tools(config, contracts, self.redactor)
             if any(hook["enabled"] for hook in config["hooks"]):
                 from .hooks import HookManager
                 self.hooks = HookManager(self)
@@ -54,14 +66,19 @@ class Runtime:
                             {"config_ref": self.config_ref,
                              "workspace_ref": hashlib.sha256(config["workspace"].encode()).hexdigest(),
                              "context_epoch_id": self.context_ref})
+            self.call_ids = {call["id"] for event in self.journal.events
+                             if event["event_type"] == "runtime.model.responded" and event["payload"]["purpose"] == "turn"
+                             for call in event["payload"]["message"].get("tool_calls", [])}
             requested = {}
-            finished = set()
             for message in self.history:
                 requested.update({call["id"]: call for call in message.get("tool_calls", [])})
                 if message["role"] == "tool":
-                    finished.add(message["tool_call_id"])
-            for call_id in requested.keys() - finished:
-                await self.tool_result(call_id, "recovered-" + call_id, "unknown",
+                    requested.pop(message["tool_call_id"], None)
+            for call_id in requested:
+                self.active_tool_name = requested[call_id]["function"]["name"]
+                prior = next((event["payload"] for event in reversed(self.journal.events)
+                              if event["event_type"] == "runtime.tool.requested" and event["payload"]["call_id"] == call_id), {})
+                await self.tool_result(call_id, prior.get("attempt_id", "recovered-" + call_id), "unknown",
                                        "UNKNOWN: the previous tool outcome is unconfirmed. Do not automatically repeat it; inspect the workspace first.", None, "partial")
             return self
         except BaseException:
@@ -91,9 +108,13 @@ class Runtime:
             "max_tokens": context["summary_output_tokens"] if summary else provider["output_tokens"],
             "temperature": provider["temperature"], "stream": False,
         }
+        if self.context and not summary:
+            body["messages"] = body["messages"][:1] + self.context.messages() + body["messages"][1:]
         definitions = self.tools.definitions()
         if "reasoning_effort" in provider:
             body["reasoning_effort"] = provider["reasoning_effort"]
+        if not summary and "response_format" in provider:
+            body["response_format"] = provider["response_format"]
         if definitions and not summary:
             body["tools"] = definitions
         return self.redactor.value(body)
@@ -107,23 +128,44 @@ class Runtime:
 
     async def request(self, body, purpose="turn", provider=None, source_refs=None):
         request_id = str(uuid.uuid4())
-        self.contracts.validate("request_payload", {"request_id": request_id, "purpose": purpose,
-            "config_ref": self.config_ref, "source_refs": self.source_refs() if source_refs is None else source_refs, "body": body})
+        sources = self.source_refs() if source_refs is None else source_refs
+        if self.context and purpose == "turn":
+            sources = list({canonical(reference): reference for reference in sources + self.context.references()}.values())
+            await self.emit("runtime.context.composed", {"request_id": request_id,
+                "context_epoch_id": self.context_ref, "serialized_sha256": hashlib.sha256(canonical(body).encode()).hexdigest(),
+                "selections": self.context.manifest(), "active_paths": sorted(self.context.paths)}, EXTENSION + "composition_payload")
+        schema = lambda name: EXTENSION + name if self.config["schema_version"] == 2 else name
+        self.contracts.validate(schema("request_payload"), {"request_id": request_id, "purpose": purpose,
+            "config_ref": self.config_ref, "source_refs": sources, "body": body})
         request = await self.emit("runtime.model.requested", {
             "request_id": request_id, "purpose": purpose, "config_ref": self.config_ref,
-            "source_refs": self.source_refs() if source_refs is None else source_refs, "body": body,
-        }, "request_payload")
+            "source_refs": sources, "body": body,
+        }, schema("request_payload"))
         async def dispatched(digest):
             await self.emit("runtime.model.dispatched", {"request_id": request_id,
-                "purpose": purpose, "serialized_sha256": digest}, "dispatch_payload",
+                "purpose": purpose, "serialized_sha256": digest}, schema("dispatch_payload"),
                 sources=[self.journal.reference(request)])
+            if self.context and purpose == "turn":
+                self.context.moments = {"request"}
         message, usage = await (provider or self.provider).complete(body, on_dispatch=dispatched)
         message = self.redactor.value(message)
         self.contracts.validate("message", message)
-        event = await self.emit("runtime.model.responded", {
+        aliases = []
+        if purpose == "turn" and self.config["schema_version"] == 2:
+            for call in message.get("tool_calls", []):
+                if call["id"] in self.call_ids:
+                    provider_id = call["id"]
+                    call["id"] = str(uuid.uuid4())
+                    aliases.append({"call_id": call["id"], "provider_call_id": provider_id})
+                self.call_ids.add(call["id"])
+        payload = {
             "request_id": request_id, "purpose": purpose, "message": message,
             "part_id": str(uuid.uuid4()), "usage": self.redactor.value(usage),
-        }, "response_payload", actor="agent", actor_id="main-agent",
+        }
+        if aliases:
+            payload["call_aliases"] = aliases
+        event = await self.emit("runtime.model.responded", payload, schema("response_payload"), actor="agent", actor_id="main-agent",
+            derived=self.config["schema_version"] == 2,
             sources=[self.journal.reference(request)])
         if purpose == "turn":
             self.last_response_event_id = event["event_id"]
@@ -132,10 +174,14 @@ class Runtime:
         return message
 
     async def prepare(self):
+        if self.context:
+            await self.context.refresh()
         body = self.body()
         if self.config["context"]["auto_compact"] and self.estimate(body) > self.config["context"]["compaction_trigger"]:
             from .compaction import compact
             await compact(self)
+            if self.context:
+                await self.context.refresh()
             body = self.body()
         if not self.fits(body):
             raise ContextExhausted("Context exhausted; original history and previous context are retained")
@@ -144,20 +190,42 @@ class Runtime:
     async def tool_result(self, call_id, attempt_id, status, output, exit_code, coverage):
         message = {"role": "tool", "tool_call_id": call_id,
                    "content": f"status={status}; exit_code={exit_code}; coverage={coverage}\n" + self.redactor.text(output)}
-        event = await self.emit("runtime.tool.finished", {
+        payload = {
             "call_id": call_id, "attempt_id": attempt_id, "status": status,
             "message": message, "part_id": str(uuid.uuid4()),
             "exit_code": exit_code, "coverage": coverage,
-        }, "tool_result_payload", actor="tool", actor_id=call_id)
+        }
+        schema = "tool_result_payload"
+        if self.config["schema_version"] == 2:
+            payload["evidence"] = self.tools.evidence or {"tool": getattr(self, "active_tool_name", "unknown"), "manifest_revision": "unavailable"}
+            schema = EXTENSION + schema
+        intent = next((event for event in reversed(self.journal.events)
+                       if event["event_type"] == "runtime.tool.requested" and
+                       event["payload"]["call_id"] == call_id and event["payload"]["attempt_id"] == attempt_id), None)
+        event = await self.emit("runtime.tool.finished", payload, schema, actor="tool", actor_id=call_id,
+                                sources=[self.journal.reference(intent)] if intent else [])
         self.history.append(message)
         self.history_refs.append([self.journal.reference(event)])
 
-    async def run_turn(self, text):
+    async def accept_input(self, text):
         message = {"role": "user", "content": self.redactor.text(text)}
         original = {"message": {"role": "user", "content": text}, "part_id": str(uuid.uuid4())}
         accepted = await self.emit("runtime.message.accepted", original, "message_payload", actor="owner")
         self.history.append(message)
         self.history_refs.append([self.journal.reference(accepted)])
+        return accepted
+
+    async def run_turn(self, text):
+        if self.turn_active:
+            raise RuntimeError("A turn is already active; queue new input through accept_input")
+        self.turn_active = True
+        try:
+            return await self._run_turn(text)
+        finally:
+            self.turn_active = False
+
+    async def _run_turn(self, text):
+        accepted = await self.accept_input(text)
         await self.emit("runtime.turn.started", {"input_event_id": accepted["event_id"]})
         try:
             for _ in range(self.config["turn_max_requests"]):
@@ -169,11 +237,16 @@ class Runtime:
                     await self.emit("runtime.turn.finished", {"output_event_id": self.last_response_event_id})
                     return response["content"]
                 for call in calls:
+                    self.active_tool_name = call["function"]["name"]
+                    if self.context:
+                        self.tools.evidence = None
+                        self.context.discover(call["function"]["arguments"], call["function"]["name"])
                     attempt_id = str(uuid.uuid4())
                     intent = await self.emit("runtime.tool.requested", {
                         "call_id": call["id"], "attempt_id": attempt_id,
                         "name": call["function"]["name"], "arguments_json": call["function"]["arguments"],
-                    }, "tool_request_payload", actor="agent", actor_id="main-agent")
+                    }, "tool_request_payload", actor="agent", actor_id="main-agent",
+                        sources=[self.journal.reference(self.journal.by_id[self.last_response_event_id])])
 
                     async def started(call_id=call["id"], attempt=attempt_id, source=intent):
                         await self.emit("runtime.tool.started", {"call_id": call_id, "attempt_id": attempt},
@@ -181,6 +254,8 @@ class Runtime:
                     try:
                         status, output, code, truncated = await self.tools.execute(
                             call["function"]["name"], call["function"]["arguments"], started)
+                        if self.context:
+                            self.context.paths.update((self.tools.evidence or {}).get("paths", []))
                         await self.tool_result(call["id"], attempt_id, status, output, code,
                                                "truncated" if truncated else "complete" if status == "completed" else "partial")
                     except asyncio.CancelledError:
