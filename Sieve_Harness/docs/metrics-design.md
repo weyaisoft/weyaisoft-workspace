@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: discussion draft under BRN-0088, REQ-0021, ARC-0010 and IMP-0020. No runtime instrumentation, collector, dashboard, exporter or enforcement is approved by this proposal. The objective is independently verified useful work with understood time, resource use and intervention, while preserving failures and uncertainty.
+Status: Owner accepts the recommended metric families and staged direction as the planning baseline under BRN-0088 and REQ-0021. ARC-0010 and IMP-0020 retain draft contract/implementation details. This approval adds the recommendations to documentation and plan; it does not authorize runtime implementation, a collector, dashboard, exporter or enforcement. The objective is independently verified useful work with understood time, resource use and intervention, while preserving failures and uncertainty.
 
 ## Separate the measurement owners
 
@@ -10,7 +10,7 @@ Repository engineering measures how changes are researched, verified, reviewed, 
 
 The harness can record a verification assertion with its source and evaluator identity; it must not promote its own completion claim into original evidence. The same task can span multiple attempts/sessions, and one session can contain multiple tasks. Keep logical task outcomes separate from attempt outcomes and session closure.
 
-## Proposed repository measures
+## Agreed repository metric families
 
 | Decision | Useful evidence and statistics |
 |---|---|
@@ -23,7 +23,7 @@ The harness can record a verification assertion with its source and evaluator id
 
 Use merge delivery measures for this source-run repository. Do not label merges as production deployments or copy deployment targets into a project without that lifecycle. No commit count, lines changed, agent activity or model confidence is a productivity target.
 
-## Proposed harness observations
+## Agreed harness metric families
 
 | Area | Facts to retain or derive |
 |---|---|
@@ -53,6 +53,8 @@ The source snapshot is monorepo revision `4642efa405e6c54120e25fb729ecc03cdea489
 
 Retain raw facts once in their owning journal or existing repository system. A schema-driven metrics view should reference those sources, not duplicate transcripts or become a second authority. Aggregates/indexes are versioned, rebuildable derived data; retained published experiment snapshots identify their source cutoff and definition revision.
 
+The current Journal constructor takes a writer lock, opens append storage and can perform torn-tail recovery. A metrics reader must use a truly read-only path instead: observe complete source records at a declared cutoff, tolerate an active partial tail as incomplete evidence, and never repair, append or acquire the exclusive writer lock. Closed-journal read tests must prove source bytes and files remain unchanged.
+
 Each metric definition needs its purpose, unit, population/denominator, start/end boundaries, aggregation and missing-data rules. An observation needs its source references, relevant revisions and basis: observed, provider-reported, estimated, evaluator-declared or unknown. Preserve raw provider fields while normalizing through a versioned mapping. Do not add cached input to input, or reasoning to output, unless that provider's semantics establish disjoint quantities.
 
 Reuse existing event/source/configuration/tool contracts. Published contract revisions remain immutable; new observations use owned schema extensions. Keep evaluation assertions separate from execution observations. Proposed lineage identifies logical task, attempt and parent/child journal associations without pretending the current single-stream runtime implements an agent scheduler.
@@ -65,7 +67,9 @@ Always show attempted, verified, failed, cancelled, unresolved and excluded coun
 
 Start with individual runs and sample counts. Use distributions/quantiles only with their sample size and method; do not turn tiny samples into stable tail-latency claims. Compare the same task classes and conditions, record exclusions, and preserve failed/budget-exhausted cases. Human/lead effort is explicitly captured or marked unmeasured. Do not install thresholds, rankings or workflow gates from this discussion.
 
-The recommended first scorecard pairs verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. Begin with a read-only journal report labelled with current limitations. Then agree the smallest new timing/request-outcome/verification/lineage contracts and their actual-consumer checks. Resource profiling, detailed context attribution and exporters can follow where they answer a demonstrated question. No dashboard or general metrics engine is needed first.
+The agreed first scorecard pairs verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. The build-order recommendation is a read-only journal report labelled with current limitations, followed by the smallest new timing/request-outcome/verification/lineage contracts and their actual-consumer checks. Exact implementation remains draft. Resource profiling, detailed context attribution and exporters can follow where they answer a demonstrated question. No dashboard or general metrics engine is needed first.
+
+Owner additionally requests built-in timers and automatic bottleneck/regression detection for design discussion. [The separate proposal](timing-detection-design.md), BRN-0089/REQ-0022/ARC-0011/IMP-0021/TST-0008, defines candidate behavior, evidence and unresolved choices. It does not turn the existing metrics recommendation into approval of a detector or automatic action.
 
 ## External reference check
 

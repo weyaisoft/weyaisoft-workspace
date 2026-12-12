@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 59,
+  "revision": 62,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -567,10 +567,10 @@
     },
     {
       "id": "ARC-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Derive metric views from owning events and separate evaluation assertions",
-      "description": "Proposed architecture: preserve the authoritative journal and existing Git/PR records; compute versioned rebuildable views referencing original events, configuration/source revisions and definition versions. Normalize provider usage without overwriting raw values. Define units, observation quality, denominators and incomplete/censored outcomes. Add owned schema extensions for proven missing observation boundaries rather than mutating published contracts or creating a second transcript. External orchestration supplies explicit task/parent/child linkage; evaluator-owned assertions supply task acceptance. Optional resource sampling/export remain isolated modules; no framework, persistence database or collector is selected.",
+      "description": "Proposed architecture: preserve the authoritative journal and existing Git/PR records; compute versioned rebuildable views referencing original events, configuration/source revisions and definition versions. Normalize provider usage without overwriting raw values. Define units, observation quality, denominators and incomplete/censored outcomes. Add owned schema extensions for proven missing observation boundaries rather than mutating published contracts or creating a second transcript. External orchestration supplies explicit task/parent/child linkage; evaluator-owned assertions supply task acceptance. Optional resource sampling/export remain isolated modules; no framework, persistence database or collector is selected. REQ-0021 is now accepted as a planning baseline. Concrete schema fields and runtime implementation remain draft; timer and automatic diagnosis details are developed separately. A journal observer must not instantiate the current writer/recovery Journal constructor.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -581,14 +581,53 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Keep proposed storage and extension boundaries traceable."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed accepted metric families and retained draft observation/storage implementation."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record schema and ownership seams before implementation."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile downstream design with accepted scope and the source-verified read-only reader constraint."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0011",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Separate timer observations, derived diagnosis, baseline comparison and presentation",
+      "description": "Proposed small modules: built-in timing emits narrow schema-versioned observations through owning lifecycle boundaries; a read-only reader/projection uses original journal source references without writer locks/recovery; optional deterministic detectors consume normalized observations; a baseline comparator records selected baseline/candidate identities and intended varied factors; presentation reports findings. Preserve source/configuration/tool/dataset revisions, metric definitions, clock domains, source cutoffs, diagnostic revision and incomplete evidence. Avoid duplicate transcript storage, observer recursion and hidden model calls. Optional modules must remain isolated when disabled.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep actual observations, inference, comparison and presentation independently owned."
+        },
+        {
+          "id": "REQ-0021",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reuse the accepted metrics evidence/storage direction."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Prepare minimal boundaries rather than a general profiling or rule engine."
         }
       ],
       "evidence": []

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 60,
+  "revision": 63,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -797,11 +797,11 @@
     },
     {
       "id": "REQ-0021",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Measure verified work, operational friction and repository health with traceable evidence",
-      "description": "Proposed requirements in docs/metrics-design.md: report independently verified task outcomes alongside time, provider usage, tool failures/partial coverage, rework, lead/Owner intervention, recovery and cleanup. Preserve task classes, model/configuration/source revisions, cohorts and evidence references. Report unknown/missing separately, distinguish advertised capacity and byte estimates from measured tokens, and preserve initial failures. Derive repository delivery and quality from Git/PR/check/evaluation evidence without confusing merges with deployments or activity with productivity. Private original journals remain authoritative; no automatic export, deletion, gates or per-operation model grading. Exact first-slice semantics and fields remain under discussion.",
-      "status": "draft",
+      "description": "Agreed planning baseline in docs/metrics-design.md: measure independently verified outcomes, elapsed time, provider usage, tool failure/partial coverage, intervention/rework and cleanup, with source/task/model/configuration revisions and explicit populations. Preserve raw journal/Git/evaluation authority and private retention. Keep missing values unknown, separate bytes from tokens and service capacity, and retain failed attempts. Prefer a read-only journal report before narrow missing-observation contracts. No automatic export/deletion, workflow gate, per-operation model grader or general metrics framework. Architecture fields, runtime implementation and new automatic detection behavior remain to be agreed.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -811,14 +811,47 @@
         {
           "id": "BRN-0088",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Develop the requested outcome-oriented metrics proposal."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed Owner-approved planning baseline; no implementation or detector behavior is inferred."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Prepare candidate requirements; implementation awaits agreement."
+        },
+        {
+          "revision": 2,
+          "summary": "Adopt the recommended metric families and staged planning direction as requested by Owner."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0022",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Provide trustworthy timing and evidence-backed automatic diagnostic findings",
+      "description": "Proposed in docs/timing-detection-design.md: built-in monotonic timing for owned execution phases, explicit inclusive/exclusive/overlap semantics, unknown interrupted spans and local clock domains. Automatic detectors report evidence-linked bottleneck patterns and matched-baseline performance/correctness changes with comparability, noise and insufficiency visible. Keep signal distinct from cause and evaluation assertion. No automatic retry, cancellation, configuration tuning, model fallback, task veto or commit/merge gate. Thresholds must be validated policy with data-backed calibration, not invented defaults. Runtime behavior and notification choices remain under discussion.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "BRN-0089",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Develop Owner-requested timer and diagnostic capability boundaries."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define proposed behavior and safety limits for discussion."
         }
       ],
       "evidence": []

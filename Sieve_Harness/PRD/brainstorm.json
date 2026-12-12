@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 95,
+  "revision": 97,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2839,11 +2839,11 @@
     },
     {
       "id": "BRN-0088",
-      "revision": 1,
+      "revision": 2,
       "kind": "research_finding",
       "title": "Design repository and harness metrics around verified useful work",
-      "description": "Owner requests repository and harness measurement design. Separate delivery/quality/cleanup, runtime operations and independent evaluation. Existing journals retain ordered calls/outcomes, raw reported usage, exact requests, composition, compaction and artifact references. Durations remain wall-clock estimates; missing usage is unknown. Proposed missing seams include monotonic durations, request terminal outcomes, usage provenance, task verification and delegation links. docs/metrics-design.md defines a small proposed scorecard, evidence ownership, privacy and explicit denominators. No runtime instrumentation or telemetry service is approved by this discussion.",
-      "status": "draft",
+      "description": "Owner accepts the recommended repository and harness metrics as the planning baseline: verified useful work, time, provider usage, tool friction, intervention/rework and cleanup, with broader measures staged by decision value. Preserve separate repository, runtime and independent-evaluation ownership, authoritative evidence, units, denominators, missing observations, failed attempts, privacy and optional expensive profiling/export. docs/metrics-design.md records the source-checked inventory and direction. This approval adopts the recommendations into documentation and planning; it does not approve runtime implementation or the new bottleneck/regression behavior still under discussion.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2867,6 +2867,10 @@
         {
           "revision": 1,
           "summary": "Record the requested metrics discussion and source-checked inventory as a proposal."
+        },
+        {
+          "revision": 2,
+          "summary": "Record Owner agreement to add the recommendations to documentation and plan while keeping implementation and detector choices separate."
         }
       ],
       "evidence": [],
@@ -2884,6 +2888,35 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0089",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Design built-in timers and automatic bottleneck/regression diagnostics",
+      "description": "Owner requests built-in timers and automatic bottleneck and regression detection for discussion alongside the adopted metrics. docs/timing-detection-design.md proposes monotonic phase timing, evidence-backed advisory bottleneck signals and separately versioned matched-baseline regression analysis. Distinguish observed concentrations, warnings and independently confirmed correctness changes; do not infer root cause from elapsed time. Preserve cancellations, missing observations, parallel overlap, restart boundaries, noise and explicit intended comparison factors. Detector policy, baseline promotion, notification behavior and runtime implementation remain draft.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "BRN-0088",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Extend the accepted metrics planning baseline with the requested timing/detection discussion."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested new capabilities as design work without implying implementation approval."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
