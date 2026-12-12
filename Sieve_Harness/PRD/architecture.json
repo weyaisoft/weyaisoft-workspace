@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 74,
+  "revision": 78,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -541,10 +541,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Use the existing CLI and journal as the local-worker execution boundary",
-      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v3 path is service-rejection-driven, with live full-window behavior still unverified.",
+      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v4 path counts before dispatch and retains service-rejection recovery. A live bounded compaction/correction/restart case passed; full-window behavior remains unverified.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0087"
@@ -569,6 +569,10 @@
         {
           "revision": 3,
           "summary": "Reconcile the existing-feature activation with current operational architecture."
+        },
+        {
+          "revision": 4,
+          "summary": "Reconcile operational architecture with the actual migrated worker consumer."
         }
       ],
       "evidence": []
@@ -654,10 +658,10 @@
     },
     {
       "id": "ARC-0012",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Separate immutable journal reading, scorecard projection and CLI rendering",
-      "description": "Selected slice architecture in docs/observability-first-slice.md: reuse Contracts and strict JSON for current v1/v2/v3 events; a reader captures a per-segment byte cutoff and validates/deduplicates complete records without importing Journal or taking its writer lock. Projection correlates request and attempt identities, preserves unresolved/orphan/conflicting evidence, normalizes supported usage with missing counts, and references an owned versioned metrics report contract that reuses source references. JSON and text render the same validated report. No runtime mutation or automatic analysis is introduced.",
+      "description": "Selected slice architecture in docs/observability-first-slice.md: reuse Contracts and strict JSON for current v1-v4 events; a reader captures a per-segment byte cutoff and validates/deduplicates complete records without importing Journal or taking its writer lock. Projection correlates request and attempt identities, preserves unresolved/orphan/conflicting evidence, normalizes supported usage with missing counts, and references an owned versioned metrics report contract that reuses source references. JSON and text render the same validated report. No runtime mutation or automatic analysis is introduced. V4 adds source-linked non-generating count/comparison observations. Their validation does not invent generation usage or implement timer aggregation.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -688,6 +692,10 @@
         {
           "revision": 2,
           "summary": "Acknowledge additive budget-correction payload compatibility without changing report scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Acknowledge additive counted-context event compatibility."
         }
       ],
       "evidence": []
@@ -714,6 +722,37 @@
         {
           "revision": 1,
           "summary": "Choose the smallest supported mechanism after the counting mismatch probe."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0014",
+      "revision": 2,
+      "kind": "interface",
+      "title": "Use replaceable provider measurement and transactional proactive compaction",
+      "description": "Use additive runtime v4, retaining immutable v1-v3. A lazy replaceable Strata Messages counter maps reasoning settings, text, tool definitions, calls/results and JSON-format instructions without generation; validate against real prompt usage and bind the renderer to the validated service build. Discover selected-model capacity from metadata or consume an explicit configured policy. Before dispatch use counted input plus configured or observed response/growth headroom as a soft compaction target, never an output cap. Fit summary input by whole source exchanges, recursively carrying derived summaries without intermediate active-context commits. Recount the candidate and reconcile newer input before an atomic commit. Count failures and observed mismatches are explicit; preserve provider rejection fallback and restoration. Counter calls have separate non-generation observations, source lineage and hashes; no measurement output enters agent history. Disabled auto-compaction loads no counter and makes no count calls.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Prepare narrow counter/planner/compaction boundaries for validated implementation."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the candidate design and known measurement limitations before selecting its exact contract."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct reasoning and tool-history mapping matched actual usage, including structured JSON; finalize a non-generating counter rather than completion probes."
         }
       ],
       "evidence": []

@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:runtime:4",
+  "title": "Counted proactive compaction",
+  "$defs": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/workspace"
+        },
+        "state_dir": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/state_dir"
+        },
+        "instructions": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/instructions"
+        },
+        "hooks": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/hooks"
+        },
+        "summarizer": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/summarizer"
+        },
+        "tools": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/tools"
+        },
+        "schema_version": {
+          "const": 4
+        },
+        "provider": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/provider"
+        },
+        "summary_provider": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/summary_provider"
+        },
+        "context": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context"
+        },
+        "continuity": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/continuity"
+        },
+        "turn_max_requests": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/config/properties/turn_max_requests"
+        }
+      },
+      "required": [
+        "workspace",
+        "state_dir",
+        "instructions",
+        "hooks",
+        "summarizer",
+        "tools",
+        "schema_version",
+        "provider",
+        "context",
+        "continuity",
+        "turn_max_requests"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "auto_compact": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/context/properties/auto_compact"
+        },
+        "recent_turns": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/context/properties/recent_turns"
+        },
+        "summary_output_tokens": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/context/properties/summary_output_tokens"
+        },
+        "summary_hook_id": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/context/properties/summary_hook_id"
+        },
+        "accounting": {
+          "const": "provider_counted"
+        },
+        "counter": {
+          "const": "strata_messages_0_1_76"
+        },
+        "context_window_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "headroom_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "auto_compact",
+        "recent_turns",
+        "summary_output_tokens",
+        "accounting",
+        "counter",
+        "context_window_tokens",
+        "headroom_tokens"
+      ]
+    },
+    "count_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "measurement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_ref": {
+          "type": "string"
+        },
+        "serialized_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary",
+            "assessment",
+            "candidate"
+          ]
+        },
+        "counter_ref": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacity_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headroom_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+          }
+        },
+        "capacity_source": {
+          "enum": [
+            "service",
+            "configured"
+          ]
+        },
+        "service_capacity_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "measurement_id",
+        "config_ref",
+        "serialized_sha256",
+        "purpose",
+        "counter_ref",
+        "input_tokens",
+        "capacity_tokens",
+        "headroom_tokens",
+        "source_refs"
+      ]
+    },
+    "comparison_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "measurement_id": {
+          "type": "string"
+        },
+        "counted_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reported_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "mismatch",
+            "missing"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "measurement_id",
+        "counted_tokens",
+        "reported_tokens",
+        "status"
+      ]
+    },
+    "budget_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/request_id"
+        },
+        "accounting": {
+          "const": "provider_counted"
+        },
+        "serialized_request_bytes": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/serialized_request_bytes"
+        },
+        "advertised_context_tokens": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/advertised_context_tokens"
+        },
+        "output_limit_tokens": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/output_limit_tokens"
+        }
+      },
+      "required": [
+        "request_id",
+        "accounting",
+        "serialized_request_bytes",
+        "advertised_context_tokens",
+        "output_limit_tokens"
+      ]
+    }
+  },
+  "$ref": "#/$defs/config"
+}

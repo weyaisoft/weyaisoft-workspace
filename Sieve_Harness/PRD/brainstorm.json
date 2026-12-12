@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 108,
+  "revision": 109,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3039,6 +3039,33 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0093",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Restore proactive compaction before further telemetry work",
+      "description": "Owner identifies provider-managed rejection-only compaction as inadequate normal continuity. Prioritize a validated before-request trigger while retaining rejection recovery, original journals, recent complete exchanges and later explicit corrections. Do not restore byte-as-token accounting or impose arbitrary generation/context caps. The existing summarizer remains replaceable; measurements and policy need owned versioned contracts and actual-provider evidence. Current v3 toggle activation enables only its fallback and is not evidence this gap is fixed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "BRN-0091",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Complete useful continuity without undoing the evidence-backed budget correction."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Prioritize the identified core continuity gap under the existing automatic-compaction goal."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

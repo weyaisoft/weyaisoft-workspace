@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 72,
+  "revision": 73,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -926,6 +926,33 @@
         {
           "revision": 1,
           "summary": "Define the bounded prerequisite without expanding timer/detector scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0025",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Compact before normal requests exhaust provider context using validated accounting",
+      "description": "Count the actual composed request format before dispatch against the selected provider capacity. Use an explicit evidence-backed proactive headroom policy without capping real generation, and retain provider rejection as fallback. If compaction is needed, summarize eligible older complete exchanges in fitting source groups when necessary; commit only a fitting final candidate, preserve recent complete exchanges and original history, reconcile later input/source changes, and retain prior context on failure/cancellation. Counter data must have source/unit/quality identity; no byte-to-token fiction, hidden retry budget, arbitrary thresholds, silent history loss or new enforcement. Measurement operations and usage are observable and separate from agent answers/actions.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "BRN-0093",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the priority correction to normal automatic continuity."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define the required behavior and preservation boundary before code."
         }
       ],
       "evidence": []

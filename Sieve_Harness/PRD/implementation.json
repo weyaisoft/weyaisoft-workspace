@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 213,
+  "revision": 229,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1963,8 +1963,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current activation note only; original v2 pilot evidence remains historical and is not recertified as live v3 compaction."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current v4 operation; original pilot results remain historical rather than recertified."
         }
       ],
       "history": [
@@ -2013,8 +2013,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed operational activation note; the earlier narrow provider fix evidence is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current v4 operation without claiming the old pilot exercised it."
         }
       ],
       "history": [
@@ -2041,10 +2041,10 @@
     },
     {
       "id": "IMP-0020",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Deliver metrics incrementally from a read-only scorecard foundation",
-      "description": "The scorecard foundation under IMP-0022/TST-0009 and corrective provider-managed budgets under IMP-0024/TST-0010 are verified and merged through PR 11. Remaining work is explicit request failure/cancellation observations and monotonic phase durations, then deterministic advisory bottleneck findings and selected-baseline comparisons. Independent task assertions, general lineage and other metric families remain separately staged. The private worker now enables automatic compaction and its loader/runtime controls passed; live full-window behavior remains a separate unverified condition. Draft status here applies to the remaining detailed stages, not to completed child work. Preserve original evidence, privacy, missing-data semantics and immutable published contracts. The subsequent continuity review identifies v3 rejection-only compaction as an inadequate primary strategy. Restoring validated proactive before-request compaction now takes priority before the timing/detection stages; enabling the existing toggle does not implement that trigger.",
+      "description": "The scorecard foundation under IMP-0022/TST-0009 and corrective provider-managed budgets under IMP-0024/TST-0010 are verified and merged through PR 11. Remaining work is explicit request failure/cancellation observations and monotonic phase durations, then deterministic advisory bottleneck findings and selected-baseline comparisons. Independent task assertions, general lineage and other metric families remain separately staged. The private worker now enables automatic compaction and its loader/runtime controls passed; live full-window behavior remains a separate unverified condition. Draft status here applies to the remaining detailed stages, not to completed child work. Preserve original evidence, privacy, missing-data semantics and immutable published contracts. The subsequent continuity review identifies v3 rejection-only compaction as an inadequate primary strategy. The proactive before-request correction is now delivered under IMP-0025/TST-0011. Timing/detection stages remain draft and follow its bounded evidence.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2089,16 +2089,20 @@
         {
           "revision": 6,
           "summary": "Record the newly clarified continuity gap and priority instead of presenting fallback recovery as complete automatic compaction."
+        },
+        {
+          "revision": 7,
+          "summary": "Remove the completed corrective work from the pending parent selection."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0021",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Stage timers and advisory detectors after the scorecard reader",
-      "description": "The read-only scorecard prerequisite is complete under IMP-0022. Remaining stages define and verify monotonic timing/request terminal observations, then deterministic patterns and end-of-turn/after-check findings, then explicit baseline regression comparison. Preserve overlap/restart semantics, missing/noisy evidence, disabled isolation, observer overhead and independently checked controls. Live in-flight notices, calibrated policy values and baseline promotion details remain later-stage choices. No timer or automatic detector runtime is implemented yet; draft status applies to those remaining stages. This instrumentation/detector work follows the priority correction for proactive compaction in provider-managed mode; the current enabled toggle remains rejection-driven only.",
+      "description": "The read-only scorecard prerequisite is complete under IMP-0022. Remaining stages define and verify monotonic timing/request terminal observations, then deterministic patterns and end-of-turn/after-check findings, then explicit baseline regression comparison. Preserve overlap/restart semantics, missing/noisy evidence, disabled isolation, observer overhead and independently checked controls. Live in-flight notices, calibrated policy values and baseline promotion details remain later-stage choices. No timer or automatic detector runtime is implemented yet; draft status applies to those remaining stages. This instrumentation/detector work follows the now-verified v4 proactive correction under IMP-0025. Counters do not implement timers or detectors.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2136,6 +2140,10 @@
         {
           "revision": 4,
           "summary": "Keep the next-step plan consistent with the clarified continuity priority."
+        },
+        {
+          "revision": 5,
+          "summary": "Keep remaining telemetry scope distinct from delivered continuity."
         }
       ],
       "evidence": []
@@ -2193,8 +2201,8 @@
         {
           "id": "ARC-0012",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed additive v3 request/response support from the separately approved budget correction; read-only scorecard scope and boundaries remain unchanged."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed additive v4 reader bindings and actual read-only consumer checks; no report scope expansion."
         }
       ],
       "history": [
@@ -2299,8 +2307,8 @@
         {
           "id": "ARC-0012",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed additive v3 journal compatibility; the report v1 schema and synthetic contract preparation remain valid and separate from runtime verification."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed reader compatibility without treating broader report tests as newly run."
         }
       ],
       "history": [
@@ -2407,6 +2415,141 @@
         {
           "path": "docs/provider-managed-budgets.md",
           "check": "Omitted/finite output, nullable and finite HTTP transport policies across three framings, request counts, finish reasons, failed/cancelled compaction, restoration with newer input, restart, invalid configuration and live smoke bodies verified.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0025",
+      "revision": 3,
+      "kind": "task",
+      "title": "Implement and verify proactive provider-counted compaction",
+      "description": "Validate capacity and same-format measurement on varied actual requests; finalize the owned counter/planner contracts; implement pre-dispatch triggering, fitting summary source groups and preserved transaction semantics; integrate exact measurement lineage/usage without activating probe output. Delegate bounded pure planning/test work to the authorized local worker after interfaces are fixed; lead owns provider and history boundaries plus independent acceptance. Verify positive/negative controls, large tool results, corrections, cancellation/failure/restart, disabled isolation and service fallback, then actual local-model behavior. No claim of completion until before-dispatch compaction and resulting requests/actions pass. Delivered additive v4, non-generating counter, soft preflight, fitting source batches, atomic replacement, mismatch retention and direct-request invalidation. Live compaction retained later correction and restart; current private worker now consumes v4. All evidence and remaining limits are in docs/proactive-compaction.md.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the prioritized continuity correction."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed additive v4 counter and transactional plan; lead owns provider/history changes and the authorized local worker can inspect bounded tests."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the corrective work without treating investigation as a completed feature."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual preventive behavior and bounded failure-path acceptance."
+        },
+        {
+          "revision": 3,
+          "summary": "The prioritized bounded runtime correction and affected acceptance passed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/proactive-compaction.md",
+          "check": "49 distinct scoped automated checks; live pre-dispatch compaction/correction/restart, JSON-mode count parity, retained and malformed-tool count comparisons, plus verified local-worker finding and repair. No full-window claim.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0011",
+      "revision": 3,
+      "kind": "automated_test",
+      "title": "Verify proactive compaction through the actual request and retention boundaries",
+      "description": "Require known passing/failing counting fixtures and actual-provider prompt-usage comparisons; observe compaction before the over-budget normal request is dispatched; verify fitting summary groups, exact final request, recent complete exchanges, later correction behavior and original journal preservation. Include missing/mismatched counter data, oversized indivisible source, cancellation and failures at each stage, restart, explicit finite policies, uncapped real generation, measurement outputs never executing tools, disabled counter no imports/calls and provider rejection fallback. Report fixture, retained-history and live cases separately with measurement overhead/usage.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prove actual preventive behavior rather than only reactive recovery."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define independent controls for the priority compaction fix."
+        },
+        {
+          "revision": 2,
+          "summary": "Keep actual consumers and negative controls explicit."
+        },
+        {
+          "revision": 3,
+          "summary": "Focused automated and bounded live acceptance complete; broader benefit remains unproven."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/proactive-compaction.md",
+          "check": "10 proactive, 18 budget/original-runtime, 7 integrated, 12 graph and 2 reader checks pass. Removing preflight fails dispatch-order control. Cached invalidation regression failed before repair and passed after. Live behavior and counter parity recorded separately.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0026",
+      "revision": 3,
+      "kind": "task",
+      "title": "Prepare counted proactive configuration and event contracts",
+      "description": "Add immutable-compatible v4 configuration, a minimal example, source-linked token-count observations and comparison payloads. Verify valid/invalid settings and disabled isolation through Runtime and the read-only journal consumer; contract preparation does not complete proactive runtime acceptance.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reuse versioned foundations for the correction."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Separate non-generating counters from runtime requests."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Keep contract preparation distinct from pending live runtime acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Attach completed contract-consumer evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Contract consumer preparation passed without promoting pending runtime acceptance."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/proactive-compaction.md",
+          "check": "V4 configuration and count observations exercised by nine focused checks, including invalid data and the read-only actual journal consumer; runtime acceptance remains separate.",
           "result": "pass"
         }
       ]

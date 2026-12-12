@@ -3,7 +3,7 @@ import hashlib
 import os
 import uuid
 
-from .contracts import BUDGET, EXTENSION, load_config, read_credential
+from .contracts import BUDGET, COUNTED, EXTENSION, load_config, read_credential
 from .journal import Journal
 from .privacy import Redactor, canonical
 from .provider import LocalProvider, ProviderError
@@ -15,7 +15,7 @@ class ContextExhausted(RuntimeError):
 
 class Runtime:
     @classmethod
-    async def open(cls, config_path, session_id=None, provider_factory=LocalProvider):
+    async def open(cls, config_path, session_id=None, provider_factory=LocalProvider, counter_factory=None):
         config, contracts = load_config(config_path)
         self = cls()
         self.config, self.contracts = config, contracts
@@ -24,6 +24,8 @@ class Runtime:
         self.config_ref = hashlib.sha256(canonical(config).encode()).hexdigest()
         self.provider_factory = provider_factory
         self.provider = provider_factory(config["provider"])
+        self.counter_factory = counter_factory
+        self.counters, self.measurements = {}, {}
         self.session_id = session_id or str(uuid.uuid4())
         self.journal = Journal(config["state_dir"], self.session_id, contracts, self.redactor)
         self.context = None
@@ -131,18 +133,41 @@ class Runtime:
         return len(canonical(body).encode()) + self.config["context"].get("protocol_overhead", 0)
 
     def fits(self, body):
-        if self.config["schema_version"] == 3:
+        if self.config["schema_version"] >= 3:
             return True
         context = self.config["context"]
         return self.estimate(body) + body["max_tokens"] + context["tool_reserve"] <= context["limit_tokens"]
 
+    async def measure(self, body, purpose="turn", provider=None, source_refs=None):
+        from .context_budget import measure
+        return await measure(self, body, purpose, provider, source_refs)
+
+    async def checked_fit(self, body, purpose="candidate", provider=None, source_refs=None):
+        if self.config["schema_version"] != 4 or not self.config["context"]["auto_compact"]:
+            return self.fits(body)
+        measured = await self.measure(body, purpose, provider, source_refs)
+        return measured["input_tokens"] < measured["capacity_tokens"]
+
     async def request(self, body, purpose="turn", provider=None, source_refs=None):
+        measurement = None
+        if self.config["schema_version"] == 4 and self.config["context"]["auto_compact"]:
+            counter = self.counters.get(id(provider or self.provider))
+            if counter is not None and counter.invalid:
+                raise ProviderError("Token counter is invalid; revalidation is required")
+            digest = hashlib.sha256(canonical(body).encode()).hexdigest()
+            measurement = self.measurements.get((id(provider or self.provider), digest))
+            if measurement is None:
+                measurement = await self.measure(body, purpose, provider, source_refs)
+            if measurement["input_tokens"] >= measurement["capacity_tokens"]:
+                raise ContextExhausted("Counted context exhausted; original history and previous context are retained")
         request_id = str(uuid.uuid4())
-        if self.config["schema_version"] == 3:
+        if self.config["schema_version"] >= 3:
             await self.emit("runtime.context.budgeted", {"request_id": request_id,
-                "accounting": "provider_managed", "serialized_request_bytes": len(canonical(body).encode()),
-                "advertised_context_tokens": self.config["context"]["advertised_context_tokens"],
-                "output_limit_tokens": body.get("max_tokens")}, BUDGET + "budget_payload")
+                "accounting": "provider_counted" if self.config["schema_version"] == 4 else "provider_managed",
+                "serialized_request_bytes": len(canonical(body).encode()),
+                "advertised_context_tokens": self.config["context"].get("advertised_context_tokens"),
+                "output_limit_tokens": body.get("max_tokens")},
+                (COUNTED if self.config["schema_version"] == 4 else BUDGET) + "budget_payload")
         sources = self.source_refs() if source_refs is None else source_refs
         if self.context and purpose == "turn":
             sources = list({canonical(reference): reference for reference in sources + self.context.references()}.values())
@@ -150,7 +175,7 @@ class Runtime:
                 "context_epoch_id": self.context_ref, "serialized_sha256": hashlib.sha256(canonical(body).encode()).hexdigest(),
                 "selections": self.context.manifest(), "active_paths": sorted(self.context.paths)}, EXTENSION + "composition_payload")
         def schema(name):
-            if self.config["schema_version"] == 3 and name in {"request_payload", "response_payload"}:
+            if self.config["schema_version"] >= 3 and name in {"request_payload", "response_payload"}:
                 return BUDGET + name
             return EXTENSION + name if self.config["schema_version"] >= 2 else name
         self.contracts.validate(schema("request_payload"), {"request_id": request_id, "purpose": purpose,
@@ -166,6 +191,16 @@ class Runtime:
             if self.context and purpose == "turn":
                 self.context.moments = {"request"}
         message, usage = await (provider or self.provider).complete(body, on_dispatch=dispatched)
+        if measurement is not None:
+            reported = usage.get("prompt_tokens") if isinstance(usage, dict) else None
+            if type(reported) is not int or reported < 0:
+                reported = None
+            status = "missing" if reported is None else "matched" if reported == measurement["input_tokens"] else "mismatch"
+            await self.emit("runtime.context.count_compared", {"request_id": request_id,
+                "measurement_id": measurement["measurement_id"], "counted_tokens": measurement["input_tokens"],
+                "reported_tokens": reported, "status": status}, COUNTED + "comparison_payload")
+            if status == "mismatch":
+                self.counters[id(provider or self.provider)].invalid = True
         message = self.redactor.value(message)
         self.contracts.validate("message", message)
         aliases = []
@@ -180,7 +215,7 @@ class Runtime:
             "request_id": request_id, "purpose": purpose, "message": message,
             "part_id": str(uuid.uuid4()), "usage": self.redactor.value(usage),
         }
-        if self.config["schema_version"] == 3:
+        if self.config["schema_version"] >= 3:
             payload["finish_reason"] = getattr(provider or self.provider, "last_finish_reason", None)
         if aliases:
             payload["call_aliases"] = aliases
@@ -200,6 +235,21 @@ class Runtime:
         if self.context:
             await self.context.refresh()
         body = self.body()
+        if self.config["schema_version"] == 4 and self.config["context"]["auto_compact"]:
+            while True:
+                measured = await self.measure(body)
+                current = self.body()
+                if current == body:
+                    break
+                body = current
+            if measured["input_tokens"] + measured["headroom_tokens"] >= measured["capacity_tokens"]:
+                from .compaction import compact
+                await compact(self)
+                if self.context:
+                    await self.context.refresh()
+                body = self.body()
+            if not await self.checked_fit(body, "turn"):
+                raise ContextExhausted("Counted context exhausted; original history and previous context are retained")
         if self.config["schema_version"] < 3 and self.config["context"]["auto_compact"] and self.estimate(body) > self.config["context"]["compaction_trigger"]:
             from .compaction import compact
             await compact(self)
@@ -211,22 +261,25 @@ class Runtime:
         return body
 
     async def next_response(self):
+        previous = list(self.history), list(self.history_refs), self.context_ref, self.journal.sequence
+        body = await self.prepare()
         try:
-            return await self.request(await self.prepare())
+            return await self.request(body)
         except ProviderError as error:
-            if self.config["schema_version"] != 3 or error.code != "context_length_exceeded":
+            if self.config["schema_version"] < 3 or error.code != "context_length_exceeded":
                 raise
         if not self.config["context"]["auto_compact"]:
             raise ContextExhausted("Service context exhausted; original history is retained")
-        previous = list(self.history), list(self.history_refs), self.context_ref, self.journal.sequence
-        from .compaction import compact
-        if not await compact(self):
-            raise ContextExhausted("Service context exhausted; compaction did not replace the previous context")
-        try:
-            return await self.request(await self.prepare())
-        except ProviderError as error:
-            if error.code != "context_length_exceeded":
-                raise
+        if self.context_ref == previous[2]:
+            from .compaction import compact
+            if not await compact(self):
+                raise ContextExhausted("Service context exhausted; compaction did not replace the previous context")
+            body = await self.prepare()
+            try:
+                return await self.request(body)
+            except ProviderError as error:
+                if error.code != "context_length_exceeded":
+                    raise
         messages, references, epoch, cutoff = previous
         for event in self.journal.events:
             if event["seq"] > cutoff and event["event_type"] == "runtime.message.accepted":

@@ -235,6 +235,16 @@
         "docs/provider-managed-budgets.md",
         "docs/runtime-settings.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Use a validated non-generating provider counter and observed-demand soft headroom for proactive compaction; retain service rejection as fallback and preserve original history across failed candidate transactions. The current adapter is build-bound and revalidation follows a usage mismatch.",
+      "why": "BRN-0093 correction is implemented through v4; actual count/usage parity and live correction/restart evidence distinguish measured behavior from capacity or semantic guarantees.",
+      "files": [
+        "sieve_harness/context_budget.py",
+        "sieve_harness/token_counting.py",
+        "docs/proactive-compaction.md"
+      ]
     }
   ]
 }
