@@ -36,6 +36,26 @@ def findings(report, snapshot):
     return result
 
 
+def report_lineage(report, evaluation):
+    task = report.get("task")
+    if task is None:
+        return None, [], False
+    contradictions = []
+    if task["task_id"] != evaluation["task_id"]:
+        contradictions.append("report_task_mismatch")
+    if task["attempt_id"] != evaluation["attempt_id"]:
+        contradictions.append("report_attempt_mismatch")
+    if task["artifact_revision"] is not None and task["artifact_revision"] != evaluation["artifact_revision"]:
+        contradictions.append("report_artifact_mismatch")
+    if task["evaluation_ref"] is not None and task["evaluation_ref"] != hashlib.sha256(canonical(evaluation).encode()).hexdigest():
+        contradictions.append("report_evaluation_ref_mismatch")
+    source = report.get("source") or {}
+    if source.get("session_id") is not None and source["session_id"] != task["session_id"]:
+        contradictions.append("report_session_mismatch")
+    bound = task["artifact_revision"] is not None and not contradictions
+    return task, contradictions, bound
+
+
 def compare(baseline, candidate, before, after, baseline_evaluation, candidate_evaluation):
     contracts = Contracts()
     for value in (baseline, candidate):
@@ -45,6 +65,10 @@ def compare(baseline, candidate, before, after, baseline_evaluation, candidate_e
     profile_a, profile_b = baseline["comparison_profile"], candidate["comparison_profile"]
     varied = set(baseline["varied_factors"]) | set(candidate["varied_factors"])
     reasons = []
+    _, contradictions_a, bound_a = report_lineage(before, baseline_evaluation)
+    _, contradictions_b, bound_b = report_lineage(after, candidate_evaluation)
+    reasons.extend(contradictions_a)
+    reasons.extend(contradictions_b)
     if baseline["task_class"] != candidate["task_class"]:
         reasons.append("different_task_class")
     if any(profile_a[key] != profile_b[key] for key in profile_a if key not in varied):
@@ -63,13 +87,15 @@ def compare(baseline, candidate, before, after, baseline_evaluation, candidate_e
     regression = not reasons and not unknown and any(item["outcome"] == "fail" for item in candidate_evaluation["assertions"])
     if unknown:
         reasons.append("unknown_check_outcome")
+    lineage_bound = bound_a and bound_b
     deltas = {}
-    for key in ("input_tokens", "output_tokens"):
+    for key in (("input_tokens", "output_tokens") if lineage_bound else ()):
         a, b = before["usage"][key], after["usage"][key]
         deltas[key] = b["total"] - a["total"] if all(v["total"] is not None and not v["missing_count"] and not v["invalid_count"] for v in (a, b)) else None
-    a, b = before["operations"], after["operations"]
-    deltas["observed_time_ns"] = b["observed_time_ns"] - a["observed_time_ns"] if (
-        a["coverage"] == b["coverage"] == "complete" and a["observed_time_ns"] is not None and b["observed_time_ns"] is not None) else None
+    if lineage_bound:
+        a, b = before["operations"], after["operations"]
+        deltas["observed_time_ns"] = b["observed_time_ns"] - a["observed_time_ns"] if (
+            a["coverage"] == b["coverage"] == "complete" and a["observed_time_ns"] is not None and b["observed_time_ns"] is not None) else None
     value = {"baseline_id": baseline["baseline_id"], "candidate_id": candidate["baseline_id"],
             "baseline_sha256": hashlib.sha256(canonical(baseline).encode()).hexdigest(),
             "candidate_sha256": hashlib.sha256(canonical(candidate).encode()).hexdigest(),
@@ -78,7 +104,7 @@ def compare(baseline, candidate, before, after, baseline_evaluation, candidate_e
             "baseline_evaluation_ref": baseline["evaluation_ref"], "candidate_evaluation_ref": candidate["evaluation_ref"],
             "failed_assertions": [item for item in candidate_evaluation["assertions"] if item["outcome"] == "fail"],
             "correctness": "insufficient_evidence" if reasons else "regression" if regression else "no_regression_observed",
-            "reasons": reasons, "observed_deltas": deltas if not reasons else {},
+            "reasons": reasons, "observed_deltas": deltas if not reasons and lineage_bound else {},
             "performance": "insufficient_variability_evidence", "varied_factors": sorted(varied),
             "next_action": "inspect_failed_independent_check" if regression else "collect_compatible_repeated_measurements"}
     return contracts.validate(DEVELOPMENT + "comparison", value)

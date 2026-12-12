@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 318,
+  "revision": 323,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3301,11 +3301,11 @@
     },
     {
       "id": "IMP-0035",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Run matched native-worker lineage repair and measure discovery friction",
-      "description": "Use the same real comparator-lineage defect, source base, local model/high reasoning and protected checks in isolated worktrees. Baseline retains current file tools; candidate adds only existing search_files. Workers own production repair/tests; lead owns protected acceptance and review. Retain contrary outcomes, exact request/source identities, usage, timing, failures, interventions and cleanup. No general savings/default/cap claim follows from one pair.",
-      "status": "accepted",
+      "description": "Use the same real comparator-lineage defect, source base, local model/high reasoning and protected checks in isolated worktrees. Baseline retains current file tools; candidate adds only existing search_files. Workers own production repair/tests; lead owns protected acceptance and review. Retain contrary outcomes, exact request/source identities, usage, timing, failures, interventions and cleanup. No general savings/default/cap claim follows from one pair. Matched native attempts used identical task/instruction messages and model/settings; first requests differed only by search_files. Original profile was cancelled after observed non-progress and failed protected acceptance. Search-enabled worker production repair passed five protected CLI methods; lead fixed a unit fixture, then 15 affected unit checks passed. Original journals/source/failures remain retained. No stable speed, cost, general reliability or default claim follows.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -3344,17 +3344,31 @@
         {
           "revision": 1,
           "summary": "Execute the Owner-authorized real-project trial."
+        },
+        {
+          "revision": 2,
+          "summary": "Record the actual bounded trial and independent verification without hiding failure or rework."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the Owner-authorized experiment and scoped repair while preserving wider unproven claims."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Matched native attempts used identical task/instruction messages and model/settings; first requests differed only by search_files. Original profile was cancelled after observed non-progress and failed protected acceptance. Search-enabled worker production repair passed five protected CLI methods; lead fixed a unit fixture, then 15 affected unit checks passed. Original journals/source/failures remain retained. No stable speed, cost, general reliability or default claim follows.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0015",
-      "revision": 1,
+      "revision": 3,
       "kind": "method",
       "title": "Verify matched real-project work and comparator evidence lineage",
-      "description": "Reproduce mismatched report/evaluation association before repair. Exercise actual compare CLI with matching and conflicting task/attempt/artifact/session or supplied evaluation identity; preserve inputs and legacy correctness without unrelated cost attribution. Independently evaluate both native handoffs; record search use/non-use, tool failures, wall/operation time, context, usage and lead interventions. One pair supports bounded observations, not a general performance claim.",
-      "status": "accepted",
+      "description": "Reproduce mismatched report/evaluation association before repair. Exercise actual compare CLI with matching and conflicting task/attempt/artifact/session or supplied evaluation identity; preserve inputs and legacy correctness without unrelated cost attribution. Independently evaluate both native handoffs; record search use/non-use, tool failures, wall/operation time, context, usage and lead interventions. One pair supports bounded observations, not a general performance claim. Protected matching baseline passed and original mismatched-task CLI control failed before repair. Candidate passed matching/conflicting report/evaluation task/attempt/artifact/session/digest and legacy correctness controls with unchanged inputs and exact artifact binding. Count comparisons matched all 123 generation requests. Natural search, incomplete coverage, no skill inspections, higher candidate cost, cancellation and test-fixture intervention are recorded; active lead effort remains unknown.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -3377,6 +3391,79 @@
         {
           "revision": 1,
           "summary": "Define protected pass/fail acceptance before live worker execution."
+        },
+        {
+          "revision": 2,
+          "summary": "Record the actual bounded trial and independent verification without hiding failure or rework."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the Owner-authorized experiment and scoped repair while preserving wider unproven claims."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Protected matching baseline passed and original mismatched-task CLI control failed before repair. Candidate passed matching/conflicting report/evaluation task/attempt/artifact/session/digest and legacy correctness controls with unchanged inputs and exact artifact binding. Count comparisons matched all 123 generation requests. Natural search, incomplete coverage, no skill inspections, higher candidate cost, cancellation and test-fixture intervention are recorded; active lead effort remains unknown.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0036",
+      "revision": 1,
+      "kind": "task",
+      "title": "Expose agent-facing tool transcript drilldown from authoritative evidence",
+      "description": "Draft gap identified in the Owner-requested delivery audit: tool_history is a Python projection, while agents can inspect artifacts but cannot directly query call/attempt history and joined timing by source identity. Design a small owned versioned lookup/reader interface using existing journal references, manifests, attempt and artifact contracts; preserve capture coverage, read-only behavior, disabled isolation and original authority. Include independent missing/stale/reused-ID cases and actual delivery/use before claiming benefit. This is a proposed follow-up, not authorization to implement persistent processes, independent streams or a new physical append owner.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Complete discussed tool evidence drilldown without changing source authority."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reuse the approved logical-view and artifact boundaries."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Keep the discussed but unfinished agent-facing transcript capability explicit in the implementation backlog."
         }
       ],
       "evidence": []

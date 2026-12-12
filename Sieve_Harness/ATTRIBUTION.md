@@ -10,6 +10,8 @@ The supervised-development milestone began with local-worker audit and contract/
 
 This attribution covers authored project records, documentation and configuration without an attribution field, including the schema-constrained PRD, decisions, pitfalls and adoption records. Historical archives retain their original metadata.
 
+The matched real-project follow-up under BRN-0095 used the same local model to author comparison report/evaluation lineage checks and their regression module. The lead authored protected external acceptance, verified the exact production contribution and corrected the integration test fixture's missing measurement/evaluation observations. Original worker tests and failure evidence remain private; the production repair was not rewritten by the lead.
+
 Authorship records identify the model that produced the recorded artifact; they do not select a model or prescribe attribution for later agents. New additions use the actual executing model identity supplied by the runtime. Standing instructions remain model-agnostic.
 
 Owner approved the existing nonpersonal monorepo organization Git convention for the first MVP checkpoint. Its author/committer uses that shared identity; the co-author trailer names the actual executing model, gpt-6.1-sol, on behalf of Owner/Author. The shared organization mailbox is reused for attribution without copying a sibling model identity or changing global/shared Git configuration. This is checkpoint metadata, not a model choice for later work.

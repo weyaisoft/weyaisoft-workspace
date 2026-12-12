@@ -72,4 +72,40 @@ Longer real-project reliability, general semantic fidelity, performance regressi
 
 BRN-0095 records Owner authorization to fix remaining documentation drift and run matched real-project work. The documented transcript boundary now distinguishes logical call/attempt evidence and captured diffs from the missing agent-facing history lookup, persistent command histories and independent streams. Earlier initial task/stack questions are resolved by their actual later approvals; remaining provider qualification is still open. REQ-0021 now describes delivered metric subsets separately from wider unfinished families.
 
-The trial will assign the same real comparison-lineage repair from the same source base/model/settings to two isolated native-worker attempts. The baseline retains the current file-tool profile; the candidate adds only the existing `search_files` capability. Commands remain disabled. Protected checks remain outside worker-owned paths; they include matching evidence, mismatched task/attempt/artifact/session or attached evaluation, and legacy evidence without fabricated cost attribution. Initial comparison-defect reproduction must fail before repair. Worker claims, exact requests, tool failures/coverage, usage, timing and lead interventions remain separate observations. One matched pair can expose outcomes and practical friction but cannot establish a stable speed or general reliability improvement. No default or capacity limit is selected from a single favorable observation.
+The trial assigned the same real comparison-lineage repair from monorepo base `0c12794685db` to two isolated native-worker attempts. The baseline retained the existing file-tool profile; the candidate added only `search_files`. Commands remained disabled. The exact first provider bodies differed only in tool definitions; common definitions, task/instruction messages and configured model/settings matched, and both dispatch digests reconciled. Both runs used the previously identified local model at high reasoning. No request/output/transport cap was added.
+
+The protected matching comparison passed before repair. The mismatched-task control then failed through the actual CLI, establishing the defect rather than seeding an artificial code change. Protected checks remained outside worker-owned paths. The candidate worker authored the production repair and regressions; the lead sent no in-run hints and made no production-source edits.
+
+| Observation | Existing profile | Search-enabled profile |
+|---|---:|---:|
+| Native outcome | Cancelled after observed non-progress; no changed files | Completed; two owned files changed |
+| Protected independent acceptance | Failed | Passed, exact handoff artifact bound |
+| Generation requests | 85 | 38 |
+| Tool calls | 89 | 43 |
+| Failed tool results | 81 | 3 |
+| Other incomplete coverage | None | 3 search results reported truncated coverage |
+| Natural search calls | Unavailable | 8 |
+| Provider-reported input tokens | 2,382,952 | 3,184,448 |
+| Provider-reported output tokens | 6,279 | 30,468 |
+| Provider-reported cached input tokens | 2,352,336 | 3,080,454 |
+| Command wall time | 112.78 s, terminated attempt | 331.30 s, completed attempt |
+| Observed operation time | 112.06 s | 330.60 s |
+| Generation count comparisons | 85 matched, no mismatch | 38 matched, no mismatch |
+| Peak measured composed input | 33,349 tokens | 111,618 tokens |
+| Compactions | 0 | 0 |
+| Tool-skill inspections | 0 | 0 |
+| Operator cancellation | 1 | 0 |
+
+Input totals include repeated/cached context, not unique context volume or a monetary bill. Neither run exercised full-window capacity or compaction. Timing coverage was complete for observed operations, not server internals. The existing-profile worker repeatedly guessed missing schema filenames, including increasing numeric suffixes, without mutations; the lead interrupted that exact owned process based on observed non-progress. There was no configured request ceiling or automated retry policy. All original cancellation/failure evidence remains retained.
+
+The candidate naturally discovered sources, implemented report/evaluation task/attempt/artifact/session and supplied-evaluation checks, and withheld cost deltas for legacy unbound reports while preserving explicit correctness comparison. All five protected CLI test methods passed, including matching evidence, contradictions and legacy controls, with unchanged selected inputs. The baseline failed the same protected check. Its cancelled/unbound handoff remains a failed attempt, not an accepted baseline for a performance-regression verdict.
+
+The worker's first unit run failed because its fixture asserted zero output tokens and complete elapsed time without supplying those observations. The lead corrected the integration copy to provide explicit zero usage and actual synthetic operation start/finish events. The negative-control fixture was also composed with its failing evaluation before attachment so its evaluation digest stayed coherent. The original worker source, failing output and protected acceptance remain private; the production repair is byte-identical to the native contribution. Fifteen affected unit checks then passed. Three focused progress checks cover the new explicit draft transcript-lookup node. This is 15 unit checks plus five protected CLI methods and three progress checks, not a new whole-product suite.
+
+Lead interventions were one baseline cancellation and one small test-fixture repair after handoff; no in-run hint messages or production-source repair occurred. Check-command durations are retained privately. Total active lead effort and subscription use were not instrumented and remain unknown rather than estimated savings. The candidate's unit-fixture failure is not hidden by its narrower protected product acceptance.
+
+Read-only inspection reconstructed 43 logical call/attempt views from the candidate's actual journal. Eighteen successful edit attempts had complete captured diff artifacts with before/after identities and matching retained-byte digests. A retained diff resolved through the actual artifact paging consumer; journal/artifact source bytes were unchanged. This proves the linked evidence foundation and programmatic drilldown, not the absent agent-facing history tool. IMP-0036 now makes that remaining consumer explicit, alongside persistent command histories and independent streams remaining out of scope. Neither run inspected a tool skill, so no natural skill-use benefit follows.
+
+The findings locate concrete friction, but one fixed-order stochastic pair does not establish a stable causal speed, cost or general reliability benefit. The candidate consumed more reported tokens and completed after a longer interval than the cancelled baseline; those outcomes cannot support a speedup claim. Search results include coarse file excerpts and partial coverage, making source-selection cost a further measured concern. The standard private profile is preserved; task-specific search availability is not promoted as an optimal universal default. Private originals are retained until manual deletion. Owned unused trial worktrees/branches are removed after verified source retention and normal integration; the requested progress monitor remains active.
+
+The next recommended product slice is the small agent-facing transcript lookup under IMP-0036, reusing existing sources/artifacts and exposing input, outcome, timestamps, timing coverage and change references without another append owner. Its interface and actual agent use need scoped design/verification; persistent processes, multi-agent streams and optional SemAtlas engines are separate work.

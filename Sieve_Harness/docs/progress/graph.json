@@ -374,7 +374,7 @@
       "id": "supervised-handoffs",
       "label": "Handoffs and diagnosis",
       "subtitle": "Native work and advisory reports",
-      "detail": "Native task/attempt/handoff/evaluation links observed artifacts and protected checks. Three real harness repairs were worker-authored and independently checked. Recorded findings reach report/CLI; explicit correctness controls pass. Broad worker suitability, performance benefit and subscription savings remain unproven. The authorized real-project follow-up is validating report/evaluation lineage and measuring search-enabled discovery; its evidence is tracked separately.",
+      "detail": "Native task/attempt/handoff/evaluation links observed artifacts and protected checks. Three real harness repairs were worker-authored and independently checked. Recorded findings reach report/CLI; explicit correctness controls pass. Broad worker suitability, performance benefit and subscription savings remain unproven. The real-project follow-up verified a worker-authored comparison-lineage repair. The original-profile attempt stalled and was cancelled; the search-enabled result passed protected checks but required a lead test-fixture correction. Candidate token use was higher; no general performance benefit is claimed.",
       "column": 1,
       "row": 8,
       "phase": "runtime",
@@ -385,6 +385,22 @@
       "design_refs": [
         "REQ-0026",
         "ARC-0015"
+      ]
+    },
+    {
+      "id": "tool-transcript-drilldown",
+      "label": "Tool transcript lookup",
+      "subtitle": "Agent-facing history drill-down",
+      "detail": "Draft IMP-0036 records the missing direct agent lookup of logical call/attempt history, source references and joined timing. Existing Python views and artifact paging are implemented foundations, not this runtime consumer. Persistent command histories and independent streams remain separately unimplemented.",
+      "column": 2,
+      "row": 8,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0036"
+      ],
+      "design_refs": [
+        "REQ-0018",
+        "ARC-0007"
       ]
     }
   ],
@@ -544,6 +560,18 @@
       "to": "supervised-handoffs",
       "kind": "flow",
       "label": "planned"
+    },
+    {
+      "from": "tool-usability",
+      "to": "tool-transcript-drilldown",
+      "kind": "flow",
+      "label": "evidence"
+    },
+    {
+      "from": "journal",
+      "to": "tool-transcript-drilldown",
+      "kind": "flow",
+      "label": "sources"
     }
   ]
 }
