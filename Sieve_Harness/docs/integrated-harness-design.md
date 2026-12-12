@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: concrete design proposal, not runtime approval. BRN-0079 records the integrated direction and BRN-0080 requires per-tool manifests and skills; REQ-0018 and ARC-0007 define this proposed increment, with draft work IMP-0009–0013 and evaluation TST-0006. Existing MVP approvals and evidence retain their bounded scope. This document explains the canonical proposal; machine-readable contracts remain owned by versioned schemas, not by examples in this document.
+Status: BRN-0081 approves IMP-0009–0011 and their staged TST-0006 checks against the reviewed REQ-0018 and ARC-0007. IMP-0012–0013 remain draft optional engines. BRN-0079 records the integrated direction and BRN-0080 requires per-tool manifests and skills. Existing MVP evidence retains its bounded scope. This document explains the agreed design; machine-readable contracts remain owned by versioned schemas, not by examples in this document.
 
 ## Product objective and evidence
 
@@ -112,7 +112,7 @@ Disabled-tool metadata may be inspected as unavailable without importing its imp
 
 ## Smallest useful implementation sequence
 
-All new steps below are draft runtime scope. A single approval of the agreed revisions can cover the selected sequence and its verification; ordinary steps do not require repeated approval.
+BRN-0081 approves the first three increments and their verification. Their bounded implementation is recorded in [integrated acceptance](integrated-acceptance.md). IMP-0012 and IMP-0013 remain draft optional runtime scope.
 
 | Work | Concrete increment | Exit evidence |
 |---|---|---|
@@ -136,7 +136,7 @@ Accept an implementation increment only with its correctness cases and no regres
 
 ## Decisions to review before runtime implementation
 
-Recommended initial scope is IMP-0009 and IMP-0010, followed by measured tool improvements in IMP-0011. The concrete starting choices are:
+The approved first scope is IMP-0009 and IMP-0010, followed by measured tool improvements in IMP-0011. The agreed starting choices are:
 
 | Area | Proposed first implementation |
 |---|---|
@@ -148,4 +148,4 @@ Recommended initial scope is IMP-0009 and IMP-0010, followed by measured tool im
 | Failure and switches | A failed enabled assessment cannot silently certify a candidate. Keep the previous context and continue if it fits; otherwise report exhaustion. An explicitly disabled assessor leaves source composition and structural checks active. Compare the integrated configuration with the unchanged MVP before recommending a new default. |
 | Capture budgets | Reuse current configured capture limits for the first views and mark all omitted content. Additional artifact retention needs an explicit validated budget and consumer measurements; do not imply unbounded capture or invent a universal size default. |
 
-Approval of this proposed set would authorize its implementation and the stated correctness/comparison checks together. It would not authorize broad extraction, code-identity or retrieval engines, enforcement, new remote services or a GUI implementation. Detailed code parsers, retrieval ranking and worker choices remain phased without reopening the kernel boundaries. The live graph distinguishes the verified MVP from every draft extension; no proposed runtime is marked implemented.
+BRN-0081 authorizes this set and its correctness/comparison checks together. Broad extraction, code-identity or retrieval engines, enforcement, new remote services and GUI implementation remain outside that scope. Detailed code parsers, retrieval ranking and worker choices remain phased without reopening the kernel boundaries. The live graph distinguishes the verified bounded work from draft optional engines; schema preparation alone never establishes a working runtime.

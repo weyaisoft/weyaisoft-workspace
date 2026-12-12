@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-12T05:31:53.665183+00:00",
+  "author": "gpt-6.1-sol, on behalf of Owner/Author",
+  "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+  "plan_sha256": "91df444c6542918164dbf900f8a146461905279947e4b608f3792cced8992982",
+  "cases": [
+    {
+      "elapsed_seconds": 4.896,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        3368,
+        1798
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 179
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 790,
+          "completion_tokens": 327,
+          "total_tokens": 1117,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 535,
+          "completion_tokens": 16,
+          "total_tokens": 551,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    }
+  ],
+  "private_evidence_retained": true,
+  "limitations": [
+    "Bounded predeclared synthetic cases do not establish general benefit or a new default.",
+    "Summary corruption is injected through a real external hook; assessment and subsequent behavior use the real local model.",
+    "Variant order is fixed and each case runs once; latency and model variability are not population estimates.",
+    "Tool variants isolate additions but do not isolate every combined context mechanism.",
+    "A model ignoring optional guidance gives no evidence that reading that guidance improves use."
+  ]
+}

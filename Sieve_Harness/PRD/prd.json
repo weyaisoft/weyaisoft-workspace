@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 54,
+  "revision": 57,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -664,11 +664,11 @@
     },
     {
       "id": "REQ-0018",
-      "revision": 3,
+      "revision": 6,
       "kind": "requirement",
       "title": "Deliver source-backed context and continuity with measured agent usability",
-      "description": "Draft integrated increment defined in docs/integrated-harness-design.md: one context composer joins scoped instruction sources, current source-backed records, tool evidence, summaries and optional identity/retrieval suggestions. Preserve original authority and derived lineage through extraction and repeated compaction; later explicit corrections win. Deliver useful context before the model chooses an action and record late discoveries honestly. Maintain simple replaceable tool interfaces, explicit outcomes and no uncertain-effect replay. Optional modules remain isolated and independently configurable; no automatic policy veto or completion gate. Preserve existing MVP behavior. Verify exact provider delivery, resulting independent task outcomes, corruption/unchanged controls and failure/cancellation/exhaustion. Compare failed calls/retries, correctness, context volume, latency, model calls and Owner interventions before claiming benefit or selecting new defaults. Detailed fields and runtime remain unapproved. Every registered tool, including builtins, owns an agent-readable versioned manifest and tool-specific skill. Manifest/schema rendering, discovery and invoked behavior must agree. Keep guidance progressively accessible, skills source-linked and disabled metadata inspection independent of implementation loading; verify example execution and practical friction.",
-      "status": "draft",
+      "description": "Approved integrated increment defined in docs/integrated-harness-design.md: one context composer joins scoped instruction sources, current source-backed records, tool evidence, summaries and optional identity/retrieval suggestions. Preserve original authority and derived lineage through extraction and repeated compaction; later explicit corrections win. Deliver useful context before the model chooses an action and record late discoveries honestly. Maintain simple replaceable tool interfaces, explicit outcomes and no uncertain-effect replay. Optional modules remain isolated and independently configurable; no automatic policy veto or completion gate. Preserve existing MVP behavior. Verify exact provider delivery, resulting independent task outcomes, corruption/unchanged controls and failure/cancellation/exhaustion. Compare failed calls/retries, correctness, context volume, latency, model calls and Owner interventions before claiming benefit or selecting new defaults. BRN-0081 approves IMP-0009–0011 and their staged checks; optional engines remain draft. Every registered tool, including builtins, owns an agent-readable versioned manifest and tool-specific skill. Manifest/schema rendering, discovery and invoked behavior must agree. Keep guidance progressively accessible, skills source-linked and disabled metadata inspection independent of implementation loading; verify example execution and practical friction.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0004",
@@ -689,7 +689,8 @@
         "BRN-0077",
         "BRN-0078",
         "BRN-0079",
-        "BRN-0080"
+        "BRN-0080",
+        "BRN-0081"
       ],
       "links": [
         {
@@ -703,6 +704,12 @@
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Owner requests per-tool manifest and skill access; detailed implementation remains proposed."
+        },
+        {
+          "id": "BRN-0081",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner approves the bounded first sequence and its verification."
         }
       ],
       "history": [
@@ -717,6 +724,18 @@
         {
           "revision": 3,
           "summary": "Trace the added tool contract direction."
+        },
+        {
+          "revision": 4,
+          "summary": "Record current implementation authorization."
+        },
+        {
+          "revision": 5,
+          "summary": "Record Owner approval of the reviewed bounded sequence."
+        },
+        {
+          "revision": 6,
+          "summary": "Keep the current requirement label consistent with BRN-0081."
         }
       ],
       "evidence": []

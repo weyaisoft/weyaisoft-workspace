@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 51,
+  "revision": 56,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -409,11 +409,11 @@
     },
     {
       "id": "ARC-0007",
-      "revision": 3,
+      "revision": 6,
       "kind": "interface",
       "title": "Compose context through shared sources and independent capability modules",
-      "description": "Draft architecture in docs/integrated-harness-design.md: a small kernel owns journal append/correlation/recovery, cancellation, budget and request composition. An instruction resolver supplies scoped source revisions; tools emit correlated execution evidence; continuity owns source-cutoff summary/repair transactions. Optional bucket, identity, search, assessment and GUI modules consume public source/artifact interfaces and submit validated typed proposals. Separate occurrence IDs from code entities and derived records. Logical transcript views reuse the existing physical journal initially; no process or file per call. Reuse versioned definitions and templates, keep published v1 immutable, prepare extensions with first-consumer semantics, and avoid a generic workflow engine. Context selection tracks provenance, scope, revisions, active epoch and actual delivery. Static configured bindings precede dynamic infrastructure. Observer versus provider separation and disabled dependency isolation remain explicit. All added contracts and runtime are draft. Tool modules own versioned manifests referencing authoritative schemas and tool-specific skill documents. Provider rendering and progressive agent discovery resolve the same revision. Metadata-only inspection must not load disabled implementations; skills preserve configured trust and do not self-enable capabilities or grant authority.",
-      "status": "draft",
+      "description": "Approved architecture in docs/integrated-harness-design.md: a small kernel owns journal append/correlation/recovery, cancellation, budget and request composition. An instruction resolver supplies scoped source revisions; tools emit correlated execution evidence; continuity owns source-cutoff summary/repair transactions. Optional bucket, identity, search, assessment and GUI modules consume public source/artifact interfaces and submit validated typed proposals. Separate occurrence IDs from code entities and derived records. Logical transcript views reuse the existing physical journal initially; no process or file per call. Reuse versioned definitions and templates, keep published v1 immutable, prepare extensions with first-consumer semantics, and avoid a generic workflow engine. Context selection tracks provenance, scope, revisions, active epoch and actual delivery. Static configured bindings precede dynamic infrastructure. Observer versus provider separation and disabled dependency isolation remain explicit. BRN-0081 approves the first contract, context/repair and tool-usability sequence; optional engines remain draft. Tool modules own versioned manifests referencing authoritative schemas and tool-specific skill documents. Provider rendering and progressive agent discovery resolve the same revision. Metadata-only inspection must not load disabled implementations; skills preserve configured trust and do not self-enable capabilities or grant authority.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0004",
@@ -441,14 +441,15 @@
         "BRN-0077",
         "BRN-0078",
         "BRN-0079",
-        "BRN-0080"
+        "BRN-0080",
+        "BRN-0081"
       ],
       "links": [
         {
           "id": "REQ-0018",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed the current integrated requirement/architecture revisions including per-tool manifests, skills and progressive discovery. Runtime and detailed schemas remain draft; delivery dependencies do not mandate runtime module coupling."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
         },
         {
           "id": "ARC-0001",
@@ -493,6 +494,18 @@
         {
           "revision": 3,
           "summary": "Integrate manifests and skills without a separate schema or documentation framework."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Record current implementation authorization."
+        },
+        {
+          "revision": 5,
+          "summary": "Record Owner approval of the reviewed architecture for the first sequence."
+        },
+        {
+          "revision": 6,
+          "summary": "Keep the current architecture label consistent with the approved first sequence."
         }
       ],
       "evidence": []

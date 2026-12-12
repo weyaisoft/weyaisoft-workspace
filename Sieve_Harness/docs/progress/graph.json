@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "live_progress",
   "version_id": "unreleased",
-  "title": "Verified MVP · proposed extensions",
+  "title": "Verified MVP · opt-in integrated build",
   "refresh_interval_ms": 2000,
   "nodes": [
     {
@@ -97,14 +97,15 @@
     },
     {
       "id": "foundation-next",
-      "label": "Next contracts",
-      "subtitle": "Proposed schema preparation",
-      "detail": "IMP-0009 proposes versioned instruction/context, tool evidence, per-tool manifest/skill, record and assessment contracts with retained v1 compatibility. This extension is unapproved and unimplemented.",
+      "label": "Integrated contracts",
+      "subtitle": "Verified v2 preparation",
+      "detail": "IMP-0009 and IMP-0014 verify the v2 contract and builtin metadata consumer subset, valid/invalid configuration and v1 readability. Published v1 remains unchanged; optional engines are not implemented.",
       "column": 0,
       "row": 4,
       "phase": "schema_preparation",
       "work_refs": [
-        "IMP-0009"
+        "IMP-0009",
+        "IMP-0014"
       ],
       "design_refs": [
         "REQ-0018",
@@ -114,13 +115,14 @@
     {
       "id": "source-context",
       "label": "Context and repair",
-      "subtitle": "Proposed source-backed slice",
-      "detail": "IMP-0010 joins scoped instructions, logical agent/tool views, source-backed context and compaction repair. Late context and actual provider delivery remain explicit; no policy veto is proposed.",
+      "subtitle": "Verified bounded runtime",
+      "detail": "IMP-0010 and IMP-0015 verify scoped sources, exact context delivery, logical tool histories and optional local repair. Live corruption, unchanged and later-correction controls passed; broad semantic reliability remains unproven.",
       "column": 1,
       "row": 4,
       "phase": "runtime",
       "work_refs": [
-        "IMP-0010"
+        "IMP-0010",
+        "IMP-0015"
       ],
       "design_refs": [
         "ARC-0007",
@@ -130,13 +132,14 @@
     {
       "id": "tool-usability",
       "label": "Tool usability",
-      "subtitle": "Proposed search, read and edit",
-      "detail": "IMP-0011 proposes manifest/skill discovery, ranged reads, search, precise edits and effect/output evidence. Compare independent correctness, retries and cost with current tools; no improvement is claimed yet.",
+      "subtitle": "Verified tools and evidence",
+      "detail": "IMP-0011 and IMP-0016 verify manifests/skills, disabled isolation, read/search/edit, configured runners and captured artifacts. Bounded live coding passed with retained failure/cost data; optional guidance benefit and new defaults remain unproven.",
       "column": 2,
       "row": 4,
       "phase": "runtime",
       "work_refs": [
-        "IMP-0011"
+        "IMP-0011",
+        "IMP-0016"
       ],
       "design_refs": [
         "BRN-0077",

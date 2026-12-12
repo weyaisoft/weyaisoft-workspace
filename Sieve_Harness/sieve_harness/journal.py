@@ -103,7 +103,7 @@ class Journal:
             "provenance": {"kind": "derived" if derived else "native", "attribution": "observed",
                            "sources": list(sources) if derived else []},
             "causes": list(sources), "coverage": "redacted" if safe != payload else "complete",
-            "payload_schema": RUNTIME + schema, "payload": safe,
+            "payload_schema": schema if schema.startswith("urn:") else RUNTIME + schema, "payload": safe,
         }
         self.validate_event(event)
         data = (canonical(event) + "\n").encode()

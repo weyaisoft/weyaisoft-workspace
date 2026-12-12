@@ -196,6 +196,17 @@
         "PRD/brainstorm.json",
         "PRD/prd.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Opt into integrated behavior with configuration v2 and owned extension payloads while keeping the published v1 envelope and definitions immutable. Tool manifests reference authoritative argument, outcome and content schemas; tool implementations load only on enabled invocation.",
+      "why": "Preserve readable history and the working baseline while adding source context, repair and tool capabilities through explicit consumers.",
+      "files": [
+        "templates/schemas/runtime-v2.schema.json",
+        "sieve_harness/catalog.py",
+        "sieve_harness/toolset.py",
+        "docs/integrated-runtime.md"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 84,
+  "revision": 85,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2575,6 +2575,25 @@
         {
           "revision": 1,
           "summary": "Record the requested per-tool manifest and skill direction without implying runtime delivery."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0081",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Approve integrated context and tool implementation",
+      "description": "Owner approves the reviewed first implementation set: REQ-0018 revision 3, ARC-0007 revision 3, IMP-0009 revision 4, IMP-0010 revision 2 and IMP-0011 revision 3, with staged TST-0006 revision 3. Approval covers implementation, correctness checks, bounded local-model comparisons and ordinary completion under the adopted workflow. Optional code identity and bucket/retrieval engines IMP-0012 and IMP-0013 remain draft. Preserve the bounded choices in docs/integrated-harness-design.md; no enforcement, new remote services or GUI implementation is included.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0081"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Owner approves the concrete reviewed implementation scope and its verification."
         }
       ],
       "evidence": []

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "search_files",
+  "binding": "sieve_harness.tool_modules.search_files.implementation",
+  "revision": "1",
+  "description": "Find workspace paths by glob and optionally literal UTF-8 content.",
+  "purpose": "Find workspace paths by glob and optionally literal UTF-8 content.",
+  "effects": [
+    "Reads paths and bounded file content."
+  ],
+  "scope": "workspace; command execution is trusted host code",
+  "dependencies": [],
+  "configuration": [
+    "tools.enabled",
+    "tools.max_output_bytes",
+    "tools.max_file_bytes"
+  ],
+  "output": "Bounded text and explicit coverage; v2 adds retained evidence references and continuation.",
+  "cancellation": "Cancellation preserves unknown or partial effects; no automatic mutation replay.",
+  "limitations": [
+    "Workspace path checks are not an operating-system sandbox.",
+    "Observed file differences do not establish exclusive actor attribution."
+  ],
+  "arguments": {
+    "2": "urn:sieve-harness:runtime:2#/$defs/search_args"
+  },
+  "result_schema": "urn:sieve-harness:runtime:2#/$defs/outcome",
+  "content_schema": "urn:sieve-harness:runtime:2#/$defs/search_result",
+  "skill": {
+    "path": "SKILL.md",
+    "revision": "1"
+  },
+  "examples": [
+    {
+      "arguments": {
+        "glob": "*.txt",
+        "query": "ready"
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = "urn:sieve-harness:runtime:1#/$defs/"
+EXTENSION = "urn:sieve-harness:runtime:2#/$defs/"
 
 
 def strict_json(text):
@@ -38,8 +39,31 @@ class Contracts:
                 registry = registry.with_resource(schema["$id"], Resource.from_contents(schema))
         self.registry = registry
 
+    def rendered_schema(self, reference):
+        def expand(value, resolver):
+            if isinstance(value, list):
+                return [expand(item, resolver) for item in value]
+            if not isinstance(value, dict):
+                return value
+            if "$ref" in value:
+                resolved = resolver.lookup(value["$ref"])
+                target = expand(resolved.contents, resolved.resolver)
+                siblings = {key: expand(item, resolver) for key, item in value.items() if key != "$ref"}
+                return {"allOf": [target, siblings]} if siblings else target
+            return {key: expand(item, resolver) for key, item in value.items()}
+        return expand({"$ref": reference}, self.registry.resolver())
+
     def validate(self, name, value):
         reference = name if name.startswith("urn:") else RUNTIME + name
+        uri, _, pointer = reference.partition("#")
+        definition = self.schemas.get(uri)
+        try:
+            for part in pointer.lstrip("/").split("/") if pointer else []:
+                definition = definition[part]
+        except (KeyError, TypeError):
+            definition = None
+        if definition is None:
+            raise ValueError("Unsupported contract reference")
         validator = Draft202012Validator({"$ref": reference}, registry=self.registry,
                                         format_checker=FormatChecker())
         error = next(validator.iter_errors(value), None)
@@ -52,7 +76,10 @@ class Contracts:
 def load_config(path):
     config = strict_json(Path(path).expanduser().read_text())
     contracts = Contracts()
-    contracts.validate("config", config)
+    version = config.get("schema_version")
+    if version not in (1, 2):
+        raise ValueError("Unsupported runtime configuration version")
+    contracts.validate(EXTENSION + "config" if version == 2 else "config", config)
     workspace = Path(config["workspace"]).expanduser().resolve()
     state = Path(config["state_dir"]).expanduser().resolve()
     if not workspace.is_dir():
@@ -91,6 +118,16 @@ def load_config(path):
             raise ValueError("The summarizer model_ref must match the configured summary_provider model")
     elif "summary_provider" in config:
         raise ValueError("A summary_provider requires an explicit configured_local_model summarizer selection")
+    if version == 2:
+        tools = config["tools"]
+        if tools["inline_output_bytes"] > tools["max_output_bytes"]:
+            raise ValueError("Inline output cannot exceed the configured capture budget")
+        for name, argv in tools["runners"].items():
+            if not name or not argv or any(not arg for arg in argv):
+                raise ValueError("Runner bindings require a name and nonempty argument vector")
+        assessment = config["continuity"]["assessment"]
+        if assessment["enabled"] and assessment["output_tokens"] > context["output_reserve"]:
+            raise ValueError("Assessment output exceeds the reserved output budget")
     config["workspace"] = str(workspace)
     config["state_dir"] = str(state)
     return config, contracts

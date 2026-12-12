@@ -83,7 +83,14 @@ class LocalProvider:
                         if len(output) > limit:
                             raise ProviderError("Local provider response exceeds configured byte budget")
                 if status != 200:
-                    raise ProviderError(f"Local provider returned HTTP {status}")
+                    diagnostic = ""
+                    try:
+                        code = strict_json(output.decode()).get("error", {}).get("code")
+                        if code in ("structured_output_failed", "context_length_exceeded", "model_not_found"):
+                            diagnostic = " (" + code + ")"
+                    except (ValueError, AttributeError):
+                        pass
+                    raise ProviderError(f"Local provider returned HTTP {status}" + diagnostic)
                 response = strict_json(output.decode())
                 incoming = response["choices"][0]["message"]
                 message = {"role": "assistant", "content": incoming.get("content")}

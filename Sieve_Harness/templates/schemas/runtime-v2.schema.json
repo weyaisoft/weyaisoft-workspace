@@ -1,0 +1,1475 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:runtime:2",
+  "title": "Sieve Harness integrated runtime extension v2",
+  "$defs": {
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lifecycle": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "request",
+              "resume",
+              "read",
+              "tool"
+            ]
+          }
+        }
+      },
+      "required": [
+        "paths",
+        "tools",
+        "lifecycle"
+      ]
+    },
+    "instruction_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "applies": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/applicability"
+        }
+      },
+      "required": [
+        "path",
+        "required",
+        "scope",
+        "imports"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "applies": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/applicability"
+        }
+      },
+      "required": [
+        "id",
+        "source_path",
+        "source_sha256",
+        "text",
+        "scope",
+        "supersedes"
+      ]
+    },
+    "continuity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instructions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "trusted_roots": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "discover_agents": {
+              "type": "boolean"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:sieve-harness:runtime:2#/$defs/instruction_source"
+              }
+            }
+          },
+          "required": [
+            "enabled",
+            "trusted_roots",
+            "discover_agents",
+            "sources"
+          ]
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:2#/$defs/record"
+          }
+        },
+        "assessment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "const": "local_model"
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "enabled",
+            "kind",
+            "output_tokens"
+          ]
+        }
+      },
+      "required": [
+        "instructions",
+        "records",
+        "assessment"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/workspace"
+        },
+        "state_dir": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/state_dir"
+        },
+        "provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "instructions": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/instructions"
+        },
+        "context": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/context"
+        },
+        "hooks": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/hooks"
+        },
+        "summarizer": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/summarizer"
+        },
+        "summary_provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "turn_max_requests": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/config/properties/turn_max_requests"
+        },
+        "schema_version": {
+          "const": 2
+        },
+        "continuity": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/continuity"
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "command_timeout_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "kill_grace_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max_output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_file_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inline_output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_search_files": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "runners": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "required": [
+            "enabled",
+            "command_timeout_seconds",
+            "kill_grace_seconds",
+            "max_output_bytes",
+            "max_file_bytes",
+            "inline_output_bytes",
+            "max_search_files",
+            "runners"
+          ]
+        }
+      },
+      "required": [
+        "workspace",
+        "state_dir",
+        "provider",
+        "instructions",
+        "context",
+        "hooks",
+        "summarizer",
+        "turn_max_requests",
+        "schema_version",
+        "continuity",
+        "tools"
+      ]
+    },
+    "read_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "edit_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "new_text": {
+          "type": "string"
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "old_text",
+        "new_text",
+        "expected_sha256"
+      ]
+    },
+    "search_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "glob": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "glob"
+      ]
+    },
+    "command_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": []
+    },
+    "inspect_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": []
+    },
+    "artifact_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "artifact_id"
+      ]
+    },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "captured_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/coverage"
+        }
+      },
+      "required": [
+        "id",
+        "captured_bytes",
+        "coverage"
+      ]
+    },
+    "tool_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/artifact_ref"
+        },
+        "path": {
+          "type": "string"
+        },
+        "before_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "after_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observed_change": {
+          "type": "boolean"
+        },
+        "diff_coverage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/coverage"
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tool",
+        "manifest_revision"
+      ]
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timed_out",
+            "unknown"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "coverage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/coverage"
+        },
+        "evidence": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/tool_evidence"
+        }
+      },
+      "required": [
+        "status",
+        "text",
+        "exit_code",
+        "coverage",
+        "evidence"
+      ]
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "revision"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "type": "string",
+          "pattern": "^sieve_harness\\.tool_modules\\.[a-z_]+\\.implementation$"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cancellation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "result_schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/skill"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "arguments": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "arguments"
+            ]
+          }
+        },
+        "content_schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "binding",
+        "schema_version",
+        "id",
+        "revision",
+        "description",
+        "purpose",
+        "effects",
+        "scope",
+        "dependencies",
+        "configuration",
+        "output",
+        "cancellation",
+        "limitations",
+        "arguments",
+        "result_schema",
+        "skill",
+        "examples",
+        "content_schema"
+      ]
+    },
+    "source_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace_path": {"type": ["string", "null"]},
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "instruction",
+            "record"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "enum": [
+            "configured_instruction",
+            "configured_record"
+          ]
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "applies": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/applicability"
+        }
+      },
+      "required": [
+        "source_id",
+        "revision",
+        "kind",
+        "content",
+        "scope",
+        "location",
+        "authority",
+        "supersedes",
+        "source_sha256",
+        "applies"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "source",
+        "reason",
+        "content_sha256"
+      ]
+    },
+    "composition_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context_epoch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "serialized_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "selections": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:2#/$defs/selection"
+          }
+        },
+        "active_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "context_epoch_id",
+        "serialized_sha256",
+        "selections",
+        "active_paths"
+      ]
+    },
+    "assessment_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+        },
+        "supported_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary_quote": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "dropped",
+            "changed",
+            "reversed",
+            "resurrected"
+          ]
+        },
+        "certainty": {
+          "enum": [
+            "supported",
+            "uncertain"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "supported_text",
+        "summary_quote",
+        "kind",
+        "certainty"
+      ]
+    },
+    "assessment_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:2#/$defs/assessment_finding"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "findings"
+      ]
+    },
+    "assessment_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cache_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "summary_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+          }
+        },
+        "result": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/assessment_result"
+        },
+        "checker_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "cache_key",
+        "summary_sha256",
+        "source_refs",
+        "result",
+        "checker_ref"
+      ]
+    },
+    "tool_result_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/call_id"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/attempt_id"
+        },
+        "status": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/status"
+        },
+        "message": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/message"
+        },
+        "exit_code": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/exit_code"
+        },
+        "coverage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/coverage"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/tool_result_payload/properties/part_id"
+        },
+        "evidence": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/tool_evidence"
+        }
+      },
+      "required": [
+        "call_id",
+        "attempt_id",
+        "status",
+        "message",
+        "exit_code",
+        "coverage",
+        "part_id",
+        "evidence"
+      ]
+    },
+    "request_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/request_id"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary",
+            "assessment"
+          ]
+        },
+        "config_ref": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/config_ref"
+        },
+        "source_refs": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/source_refs"
+        },
+        "body": {
+          "$ref": "#/$defs/request_body"
+        }
+      },
+      "required": [
+        "request_id",
+        "purpose",
+        "config_ref",
+        "source_refs",
+        "body"
+      ]
+    },
+    "response_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "call_aliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["call_id", "provider_call_id"],
+            "properties": {
+              "call_id": {"type": "string", "minLength": 1},
+              "provider_call_id": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "request_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/response_payload/properties/request_id"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary",
+            "assessment"
+          ]
+        },
+        "message": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/response_payload/properties/message"
+        },
+        "usage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/response_payload/properties/usage"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/response_payload/properties/part_id"
+        }
+      },
+      "required": [
+        "request_id",
+        "purpose",
+        "message",
+        "usage",
+        "part_id"
+      ]
+    },
+    "dispatch_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/dispatch_payload/properties/request_id"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary",
+            "assessment"
+          ]
+        },
+        "serialized_sha256": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/dispatch_payload/properties/serialized_sha256"
+        }
+      },
+      "required": [
+        "request_id",
+        "purpose",
+        "serialized_sha256"
+      ]
+    },
+    "code_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "same_entity",
+            "possible_match",
+            "derived_from"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+          }
+        },
+        "certainty": {
+          "enum": [
+            "observed",
+            "inferred",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "workspace_revision",
+        "entity_id",
+        "relation",
+        "sources",
+        "certainty"
+      ]
+    },
+    "retrieval_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+          }
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/coverage"
+        },
+        "certainty": {
+          "enum": [
+            "observed",
+            "inferred",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "record_id",
+        "revision",
+        "sources",
+        "derived_from",
+        "text",
+        "coverage",
+        "certainty"
+      ]
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_url",
+        "model",
+        "timeout_seconds",
+        "output_tokens",
+        "max_response_bytes",
+        "temperature"
+      ],
+      "properties": {
+        "base_url": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/base_url"
+        },
+        "model": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/model"
+        },
+        "timeout_seconds": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/timeout_seconds"
+        },
+        "output_tokens": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/output_tokens"
+        },
+        "max_response_bytes": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/max_response_bytes"
+        },
+        "temperature": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/temperature"
+        },
+        "credential_env": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/credential_env"
+        },
+        "credential_file": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/credential_file"
+        },
+        "reasoning_effort": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/provider/properties/reasoning_effort"
+        },
+        "response_format": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "json_object"
+            }
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "credential_env",
+          "credential_file"
+        ]
+      }
+    },
+    "request_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "messages",
+        "max_tokens",
+        "stream",
+        "temperature"
+      ],
+      "properties": {
+        "model": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/model"
+        },
+        "messages": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/messages"
+        },
+        "max_tokens": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/max_tokens"
+        },
+        "stream": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/stream"
+        },
+        "temperature": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/temperature"
+        },
+        "tools": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/tools"
+        },
+        "reasoning_effort": {
+          "$ref": "urn:sieve-harness:runtime:1#/$defs/request_payload/properties/body/properties/reasoning_effort"
+        },
+        "response_format": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "json_object"
+            }
+          }
+        }
+      }
+    },
+    "read_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "text": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_offset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_redacted_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "text",
+        "offset",
+        "next_offset",
+        "total_redacted_bytes"
+      ]
+    },
+    "command_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_offset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "artifact": {
+          "$ref": "urn:sieve-harness:runtime:2#/$defs/artifact_ref"
+        }
+      },
+      "required": [
+        "text",
+        "offset",
+        "next_offset",
+        "artifact"
+      ]
+    },
+    "artifact_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "captured_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_offset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "capture_scope": {
+          "const": "retained_bytes_only"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "captured_bytes",
+        "text",
+        "offset",
+        "next_offset",
+        "capture_scope"
+      ]
+    },
+    "search_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "excerpt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "excerpt"
+            ]
+          }
+        },
+        "scanned_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {
+          "enum": [
+            "partial",
+            "complete"
+          ]
+        }
+      },
+      "required": [
+        "matches",
+        "scanned_files",
+        "coverage"
+      ]
+    },
+    "metadata_result": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "revision",
+              "description"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "manifest": {
+              "$ref": "urn:sieve-harness:runtime:2#/$defs/manifest"
+            },
+            "skill": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "available",
+            "manifest",
+            "skill"
+          ]
+        }
+      ]
+    },
+    "tool_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "attempt_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
+                }
+              },
+              "outcome": {
+                "enum": [
+                  "unknown",
+                  "completed",
+                  "failed",
+                  "cancelled",
+                  "timed_out"
+                ]
+              },
+              "evidence": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "attempt_id",
+              "events",
+              "outcome"
+            ]
+          }
+        }
+      },
+      "required": [
+        "call_id",
+        "agent_id",
+        "tool",
+        "attempts"
+      ]
+    }
+  },
+  "$ref": "#/$defs/config"
+}

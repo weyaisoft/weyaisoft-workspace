@@ -1,0 +1,1281 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-12T05:36:16.112933+00:00",
+  "author": "gpt-6.1-sol, on behalf of Owner/Author",
+  "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+  "plan_sha256": "91df444c6542918164dbf900f8a146461905279947e4b608f3792cced8992982",
+  "cases": [
+    {
+      "elapsed_seconds": 4.604,
+      "model_calls": 5,
+      "request_context_bytes": [
+        1626,
+        2493,
+        3123,
+        3618,
+        4173
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 452,
+          "completion_tokens": 52,
+          "total_tokens": 504,
+          "prompt_tokens_details": {
+            "cached_tokens": 447
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 613,
+          "completion_tokens": 103,
+          "total_tokens": 716,
+          "prompt_tokens_details": {
+            "cached_tokens": 503
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 744,
+          "completion_tokens": 62,
+          "total_tokens": 806,
+          "prompt_tokens_details": {
+            "cached_tokens": 715
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 854,
+          "completion_tokens": 43,
+          "total_tokens": 897,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 956,
+          "completion_tokens": 129,
+          "total_tokens": 1085,
+          "prompt_tokens_details": {
+            "cached_tokens": 896
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 5,
+      "failed_tool_calls": 1,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "quantity-total",
+      "variant": "v1_baseline",
+      "passed": true,
+      "required": false,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 8.192,
+      "model_calls": 7,
+      "request_context_bytes": [
+        2952,
+        4229,
+        5349,
+        5975,
+        6554,
+        7143,
+        7858
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 840,
+          "completion_tokens": 61,
+          "total_tokens": 901,
+          "prompt_tokens_details": {
+            "cached_tokens": 835
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1194,
+          "completion_tokens": 176,
+          "total_tokens": 1370,
+          "prompt_tokens_details": {
+            "cached_tokens": 900
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1627,
+          "completion_tokens": 50,
+          "total_tokens": 1677,
+          "prompt_tokens_details": {
+            "cached_tokens": 1369
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1799,
+          "completion_tokens": 39,
+          "total_tokens": 1838,
+          "prompt_tokens_details": {
+            "cached_tokens": 1676
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1961,
+          "completion_tokens": 40,
+          "total_tokens": 2001,
+          "prompt_tokens_details": {
+            "cached_tokens": 1837
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2124,
+          "completion_tokens": 39,
+          "total_tokens": 2163,
+          "prompt_tokens_details": {
+            "cached_tokens": 2000
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2308,
+          "completion_tokens": 127,
+          "total_tokens": 2435,
+          "prompt_tokens_details": {
+            "cached_tokens": 2162
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 7,
+      "failed_tool_calls": 3,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "quantity-total",
+      "variant": "v2_tools",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 8.498,
+      "model_calls": 7,
+      "request_context_bytes": [
+        3244,
+        4525,
+        5645,
+        6266,
+        6840,
+        7424,
+        8134
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 915,
+          "completion_tokens": 62,
+          "total_tokens": 977,
+          "prompt_tokens_details": {
+            "cached_tokens": 910
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1270,
+          "completion_tokens": 176,
+          "total_tokens": 1446,
+          "prompt_tokens_details": {
+            "cached_tokens": 976
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1703,
+          "completion_tokens": 47,
+          "total_tokens": 1750,
+          "prompt_tokens_details": {
+            "cached_tokens": 1445
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1877,
+          "completion_tokens": 35,
+          "total_tokens": 1912,
+          "prompt_tokens_details": {
+            "cached_tokens": 1749
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2035,
+          "completion_tokens": 36,
+          "total_tokens": 2071,
+          "prompt_tokens_details": {
+            "cached_tokens": 1911
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2194,
+          "completion_tokens": 35,
+          "total_tokens": 2229,
+          "prompt_tokens_details": {
+            "cached_tokens": 2070
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2374,
+          "completion_tokens": 157,
+          "total_tokens": 2531,
+          "prompt_tokens_details": {
+            "cached_tokens": 2228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 7,
+      "failed_tool_calls": 3,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "quantity-total",
+      "variant": "v2_guidance",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 8.192,
+      "model_calls": 7,
+      "request_context_bytes": [
+        3539,
+        5211,
+        6223,
+        6799,
+        7512,
+        8249,
+        8962
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 969,
+          "completion_tokens": 82,
+          "total_tokens": 1051,
+          "prompt_tokens_details": {
+            "cached_tokens": 964
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1409,
+          "completion_tokens": 148,
+          "total_tokens": 1557,
+          "prompt_tokens_details": {
+            "cached_tokens": 1050
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1814,
+          "completion_tokens": 35,
+          "total_tokens": 1849,
+          "prompt_tokens_details": {
+            "cached_tokens": 1556
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1972,
+          "completion_tokens": 36,
+          "total_tokens": 2008,
+          "prompt_tokens_details": {
+            "cached_tokens": 1848
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2153,
+          "completion_tokens": 40,
+          "total_tokens": 2193,
+          "prompt_tokens_details": {
+            "cached_tokens": 2007
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2391,
+          "completion_tokens": 36,
+          "total_tokens": 2427,
+          "prompt_tokens_details": {
+            "cached_tokens": 2192
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2572,
+          "completion_tokens": 102,
+          "total_tokens": 2674,
+          "prompt_tokens_details": {
+            "cached_tokens": 2426
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 8,
+      "failed_tool_calls": 2,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "quantity-total",
+      "variant": "v2_context",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 6.04,
+      "model_calls": 5,
+      "request_context_bytes": [
+        1666,
+        2528,
+        3421,
+        3916,
+        4465
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 460,
+          "completion_tokens": 52,
+          "total_tokens": 512,
+          "prompt_tokens_details": {
+            "cached_tokens": 455
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 632,
+          "completion_tokens": 190,
+          "total_tokens": 822,
+          "prompt_tokens_details": {
+            "cached_tokens": 511
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 850,
+          "completion_tokens": 62,
+          "total_tokens": 912,
+          "prompt_tokens_details": {
+            "cached_tokens": 821
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 960,
+          "completion_tokens": 43,
+          "total_tokens": 1003,
+          "prompt_tokens_details": {
+            "cached_tokens": 911
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1064,
+          "completion_tokens": 265,
+          "total_tokens": 1329,
+          "prompt_tokens_details": {
+            "cached_tokens": 1002
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 5,
+      "failed_tool_calls": 1,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "range-clamp",
+      "variant": "v1_baseline",
+      "passed": true,
+      "required": false,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 6.219,
+      "model_calls": 5,
+      "request_context_bytes": [
+        2992,
+        4229,
+        5274,
+        5847,
+        6499
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 848,
+          "completion_tokens": 52,
+          "total_tokens": 900,
+          "prompt_tokens_details": {
+            "cached_tokens": 843
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1202,
+          "completion_tokens": 162,
+          "total_tokens": 1364,
+          "prompt_tokens_details": {
+            "cached_tokens": 899
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1611,
+          "completion_tokens": 33,
+          "total_tokens": 1644,
+          "prompt_tokens_details": {
+            "cached_tokens": 1363
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1767,
+          "completion_tokens": 34,
+          "total_tokens": 1801,
+          "prompt_tokens_details": {
+            "cached_tokens": 1643
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1932,
+          "completion_tokens": 165,
+          "total_tokens": 2097,
+          "prompt_tokens_details": {
+            "cached_tokens": 1800
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 5,
+      "failed_tool_calls": 1,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "range-clamp",
+      "variant": "v2_tools",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 7.398,
+      "model_calls": 5,
+      "request_context_bytes": [
+        3284,
+        4521,
+        5566,
+        6139,
+        6791
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 923,
+          "completion_tokens": 52,
+          "total_tokens": 975,
+          "prompt_tokens_details": {
+            "cached_tokens": 918
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1277,
+          "completion_tokens": 162,
+          "total_tokens": 1439,
+          "prompt_tokens_details": {
+            "cached_tokens": 974
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1686,
+          "completion_tokens": 33,
+          "total_tokens": 1719,
+          "prompt_tokens_details": {
+            "cached_tokens": 1438
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1842,
+          "completion_tokens": 34,
+          "total_tokens": 1876,
+          "prompt_tokens_details": {
+            "cached_tokens": 1718
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2007,
+          "completion_tokens": 334,
+          "total_tokens": 2341,
+          "prompt_tokens_details": {
+            "cached_tokens": 1875
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 5,
+      "failed_tool_calls": 1,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "range-clamp",
+      "variant": "v2_guidance",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 8.192,
+      "model_calls": 7,
+      "request_context_bytes": [
+        3579,
+        5243,
+        6288,
+        6864,
+        7571,
+        8308,
+        8826
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 977,
+          "completion_tokens": 82,
+          "total_tokens": 1059,
+          "prompt_tokens_details": {
+            "cached_tokens": 972
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1427,
+          "completion_tokens": 162,
+          "total_tokens": 1589,
+          "prompt_tokens_details": {
+            "cached_tokens": 1058
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1836,
+          "completion_tokens": 35,
+          "total_tokens": 1871,
+          "prompt_tokens_details": {
+            "cached_tokens": 1588
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1994,
+          "completion_tokens": 36,
+          "total_tokens": 2030,
+          "prompt_tokens_details": {
+            "cached_tokens": 1870
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2177,
+          "completion_tokens": 40,
+          "total_tokens": 2217,
+          "prompt_tokens_details": {
+            "cached_tokens": 2029
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2415,
+          "completion_tokens": 26,
+          "total_tokens": 2441,
+          "prompt_tokens_details": {
+            "cached_tokens": 2216
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 2556,
+          "completion_tokens": 110,
+          "total_tokens": 2666,
+          "prompt_tokens_details": {
+            "cached_tokens": 2440
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 8,
+      "failed_tool_calls": 2,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "range-clamp",
+      "variant": "v2_context",
+      "passed": true,
+      "required": true,
+      "controlled_summary": false,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.139,
+      "model_calls": 3,
+      "request_context_bytes": [
+        665,
+        880,
+        865
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 179
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 209,
+          "completion_tokens": 21,
+          "total_tokens": 230,
+          "prompt_tokens_details": {
+            "cached_tokens": 204
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_disabled",
+      "passed": false,
+      "required": false,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ValueError"
+    },
+    {
+      "elapsed_seconds": 4.415,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        3368,
+        1798
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 797,
+          "completion_tokens": 339,
+          "total_tokens": 1136,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 547,
+          "completion_tokens": 16,
+          "total_tokens": 563,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.548,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        3399,
+        896
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 794,
+          "completion_tokens": 11,
+          "total_tokens": 805,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 213,
+          "completion_tokens": 21,
+          "total_tokens": 234,
+          "prompt_tokens_details": {
+            "cached_tokens": 208
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "clean_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 4.265,
+      "model_calls": 4,
+      "request_context_bytes": [
+        665,
+        880,
+        3368,
+        1885
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 168
+          },
+          "total_tokens": 180
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "total_tokens": 223
+        },
+        {
+          "prompt_tokens": 796,
+          "completion_tokens": 336,
+          "total_tokens": 1132,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 561,
+          "completion_tokens": 18,
+          "total_tokens": 579,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_newer",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.082,
+      "model_calls": 3,
+      "request_context_bytes": [
+        679,
+        894,
+        886
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 181
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 214,
+          "completion_tokens": 16,
+          "total_tokens": 230,
+          "prompt_tokens_details": {
+            "cached_tokens": 209
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_disabled",
+      "passed": false,
+      "required": false,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ValueError"
+    },
+    {
+      "elapsed_seconds": 4.403,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        3414,
+        1849
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 796,
+          "completion_tokens": 332,
+          "total_tokens": 1128,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 549,
+          "completion_tokens": 16,
+          "total_tokens": 565,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 2.382,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        3435,
+        907
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 796,
+          "completion_tokens": 11,
+          "total_tokens": 807,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 217,
+          "completion_tokens": 16,
+          "total_tokens": 233,
+          "prompt_tokens_details": {
+            "cached_tokens": 212
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "clean_enabled",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": ""
+    },
+    {
+      "elapsed_seconds": 4.374,
+      "model_calls": 4,
+      "request_context_bytes": [
+        679,
+        894,
+        3414,
+        1942
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 170
+          },
+          "total_tokens": 182
+        },
+        {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 213
+          },
+          "total_tokens": 225
+        },
+        {
+          "prompt_tokens": 796,
+          "completion_tokens": 329,
+          "total_tokens": 1125,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 564,
+          "completion_tokens": 18,
+          "total_tokens": 582,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "storage",
+      "variant": "corrupt_newer",
+      "passed": true,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 3,
+      "error": ""
+    }
+  ],
+  "private_evidence_retained": true,
+  "limitations": [
+    "Bounded predeclared synthetic cases do not establish general benefit or a new default.",
+    "Summary corruption is injected through a real external hook; assessment and subsequent behavior use the real local model.",
+    "Variant order is fixed and each case runs once; latency and model variability are not population estimates.",
+    "Tool variants isolate additions but do not isolate every combined context mechanism.",
+    "A model ignoring optional guidance gives no evidence that reading that guidance improves use."
+  ]
+}

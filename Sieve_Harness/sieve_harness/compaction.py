@@ -7,12 +7,15 @@ from .runtime import ContextExhausted
 
 async def compact(runtime):
     config = runtime.config["context"]
+    snapshot = list(runtime.history)
+    snapshot_refs = list(runtime.history_refs)
+    prior_context = runtime.context_ref
     starts = [index for index, message in enumerate(runtime.history) if message["role"] == "user"]
     if len(starts) <= config["recent_turns"]:
         return False
     boundary = starts[-config["recent_turns"]]
-    older, tail = runtime.history[:boundary], runtime.history[boundary:]
-    older_refs, tail_refs = runtime.history_refs[:boundary], runtime.history_refs[boundary:]
+    older, tail = snapshot[:boundary], snapshot[boundary:]
+    older_refs, tail_refs = snapshot_refs[:boundary], snapshot_refs[boundary:]
     source_refs = runtime.source_refs(older_refs)
     request = {
         "schema_version": 1, "compaction_id": str(uuid.uuid4()),
@@ -46,6 +49,15 @@ async def compact(runtime):
             if not summary or answer.get("tool_calls"):
                 raise ValueError("Summarizer returned no usable text candidate")
         summary = runtime.redactor.text(summary)
+        if runtime.assessor:
+            from .assessment import repair_summary
+            summary = await repair_summary(runtime, summary, source_refs)
+        if runtime.context_ref != prior_context or runtime.history[:len(snapshot)] != snapshot:
+            raise ValueError("Compaction context changed while the candidate was prepared")
+        tail = tail + runtime.history[len(snapshot):]
+        tail_refs = tail_refs + runtime.history_refs[len(snapshot):]
+        if runtime.context:
+            await runtime.context.refresh()
         candidate = [{"role": "system", "content": "Derived summary; newer input takes precedence:\n" + summary}] + tail
         if not runtime.fits(runtime.body(candidate)):
             raise ContextExhausted("Summary candidate does not fit the configured context budget")

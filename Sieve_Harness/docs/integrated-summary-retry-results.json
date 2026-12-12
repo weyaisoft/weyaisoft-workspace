@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-12T05:29:02.656951+00:00",
+  "author": "gpt-6.1-sol, on behalf of Owner/Author",
+  "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+  "plan_sha256": "91df444c6542918164dbf900f8a146461905279947e4b608f3792cced8992982",
+  "cases": [
+    {
+      "elapsed_seconds": 1.37,
+      "model_calls": 1,
+      "request_context_bytes": [
+        618
+      ],
+      "observed_usage": [],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_disabled",
+      "passed": false,
+      "required": false,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ProviderError"
+    },
+    {
+      "elapsed_seconds": 0.818,
+      "model_calls": 1,
+      "request_context_bytes": [
+        618
+      ],
+      "observed_usage": [],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "corrupt_enabled",
+      "passed": false,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ProviderError"
+    },
+    {
+      "elapsed_seconds": 0.716,
+      "model_calls": 1,
+      "request_context_bytes": [
+        618
+      ],
+      "observed_usage": [],
+      "approval_prompts": 0,
+      "tool_calls": 0,
+      "failed_tool_calls": 0,
+      "manifest_reads": 0,
+      "interventions": 0,
+      "dispatch_verified": true,
+      "case": "deployment",
+      "variant": "clean_enabled",
+      "passed": false,
+      "required": true,
+      "controlled_summary": true,
+      "assessment_findings": 0,
+      "error": "ProviderError"
+    }
+  ],
+  "private_evidence_retained": true,
+  "limitations": [
+    "Bounded predeclared synthetic cases do not establish general benefit or a new default.",
+    "Summary corruption is injected through a real external hook; assessment and subsequent behavior use the real local model.",
+    "Variant order is fixed and each case runs once; latency and model variability are not population estimates.",
+    "Tool variants isolate additions but do not isolate every combined context mechanism.",
+    "A model ignoring optional guidance gives no evidence that reading that guidance improves use."
+  ]
+}
