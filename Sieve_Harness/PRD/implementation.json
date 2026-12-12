@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 170,
+  "revision": 174,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2041,10 +2041,10 @@
     },
     {
       "id": "IMP-0020",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Agree the first metrics definitions and minimal actual-consumer increment",
-      "description": "Proposed sequence: agree metric definitions and denominators; first derive a read-only per-task/session report from existing evidence; then add monotonic elapsed timing and request terminal outcomes with immutable-compatible schema versions, explicit usage availability and task/evaluation links where needed. Verify known passing/failing, cancelled, missing-usage, interrupted, repeated-ID and restart cases before comparative claims. Keep resource profiling and broad exporters optional and later. This is a draft, not authorization to implement runtime telemetry.",
+      "description": "The recommended metrics are accepted into the plan. Next agree exact definitions and minimal contracts: a truly read-only journal report first; then monotonic elapsed timing, request terminal outcomes, usage availability, verification and task lineage where needed. Preserve immutable published schemas, current single-stream limits and actual-consumer checks for success/failure, cancellation, missing data, interruption and restart. The reader must not open Journal as a writer or perform recovery. Expensive resource profiling/export remain optional. This task remains draft; Owner requested planning, not runtime implementation.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2055,20 +2055,88 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Phase measurements by demonstrated decision value."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the accepted planning baseline and revised draft read-only storage boundary."
         },
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Reuse journal projections and narrow missing-observation contracts."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the accepted planning baseline and revised draft read-only storage boundary."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Preserve the next design decision without starting implementation."
+        },
+        {
+          "revision": 2,
+          "summary": "Advance the plan from selecting metric families to defining precise observation contracts without starting code."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0021",
+      "revision": 1,
+      "kind": "task",
+      "title": "Agree timer boundaries and initial automatic detection policies before implementation",
+      "description": "Draft sequence: define observation/metric/diagnostic contracts and selected baseline semantics; prepare the true read-only report; implement and verify timing/request terminal outcomes once approved; add deterministic repeated-partial-search and phase-concentration signals; then add matched correctness/resource regressions with explicit calibrated thresholds and no behavioral gates. Prefer end-of-turn and after-check reporting initially; live in-flight notices are a separate choice. Measure detector overhead and validate noisy/insufficient controls before claiming benefit. No timer/detector runtime is implemented by planning.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Stage requested diagnosis behind trustworthy evidence and explicit policy choices."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep modules small, optional where applicable and source-linked."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Preserve proposed build order and the next material choices."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0008",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Verify timer and diagnostic boundaries against known failure and unchanged controls",
+      "description": "Draft actual-consumer matrix in docs/timing-detection-design.md: correct duration boundaries and nested/overlapping intervals; cancellation, killed process, partial tail, restart and reused IDs; absent usage and clock jumps; byte-identical closed-journal reads and concurrent active-tail handling without recovery; explicit candidate/baseline varied factors; cold/warm cache and noisy small-sample controls; previously passing protected correctness check now failing; repeat calls with and without observed progress; disabled detector isolation, deduplication, no automatic actions and measured observer overhead. Use deterministic fixtures plus narrow real-boundary sanity checks, not arbitrary timing caps or full product runs.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prove observations and diagnostic limits before effective-detection claims."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Specify positive and negative acceptance cases while implementation is still draft."
         }
       ],
       "evidence": []
