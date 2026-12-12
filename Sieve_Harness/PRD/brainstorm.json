@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 71,
+  "revision": 73,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2159,7 +2159,7 @@
     },
     {
       "id": "BRN-0074",
-      "revision": 3,
+      "revision": 5,
       "kind": "decision",
       "title": "Publish the first MVP checkpoint through the monorepo branch and PR",
       "description": "Owner authorized the prepared first MVP commit, branch push and pull request, using the existing nonpersonal monorepo Git convention inspected in sibling history. This supersedes the initial BRN-0072 no-commit/no-push restriction for this checkpoint. Use the shared organization author/committer convention with actual executing-model attribution; do not copy another model identity or change global/shared Git configuration. Fetched origin/main diverged from the old bootstrap base, so preserve that branch and carry the identical staged project blobs onto the fresh sieve-harness/mvp branch from current origin/main. Publish only Sieve_Harness changes and no unrelated history. Review staged content and outgoing commits, retain bounded verification and privacy evidence, and open the PR against main. Merge, release and destructive cleanup are outside this approval; the separate disposable-project trial remains paused.",
@@ -2180,6 +2180,14 @@
         {
           "revision": 3,
           "summary": "Owner approved the concrete commit/push/PR proposal and directed use of the established sibling Git convention."
+        },
+        {
+          "revision": 4,
+          "summary": "The authorized first checkpoint was committed, pushed and opened as the project-only pull request."
+        },
+        {
+          "revision": 5,
+          "summary": "Record actual publication evidence separately from preparation and preserve the original checkpoint SHA."
         }
       ],
       "evidence": [
@@ -2187,6 +2195,17 @@
           "path": "docs/checkpoint-review.md",
           "check": "The project-only checkpoint scope and exact proposed commit/PR text are prepared. Existing primary-clone private patterns and actual configured credential/endpoint/home-path checks found no matches in the candidate files; JSON and Python syntax checks passed. Commit/push authorization and a nonpersonal Git email remain unresolved.",
           "result": "pass"
+        },
+        {
+          "path": "docs/checkpoint-review.md",
+          "check": "First checkpoint 72639b5977615bbb998e090d9e8267a175ed4d98 was published on sieve-harness/mvp, exactly matched the remote branch, and opened as PR 3 against main. The established nonpersonal organization identity and actual-model co-author attribution were used. The earlier preparation-only authorization and identity gaps are resolved.",
+          "result": "pass"
+        }
+      ],
+      "sources": [
+        {
+          "ref": "https://github.com/weyaisoft/weyaisoft-workspace/pull/3",
+          "checked": "2026-12-12"
         }
       ]
     }

@@ -53,3 +53,9 @@ Existing runtime and live acceptance evidence is retained; the runtime suite was
 The inspected recent sibling commits use the nonpersonal organization identity `weyaisoft <noreply@weyaisoft.com>`. Owner authorized following that convention. The executing model is identified separately in the co-author trailer and artifact metadata. No personal identity or sibling model identity is copied, and no global/shared Git setting changes. BRN-0074 records this later scoped authorization, superseding the initial MVP prompt's no-commit/no-push clause for this checkpoint; merge/release/cleanup are not authorized by it.
 
 The worktree's normal public-content hook lacks its local private pattern file and would skip. Reading the existing primary-clone patterns supports a manual staged scan without installing hooks or modifying shared/private configuration. That observed hook-readiness limit remains explicit.
+
+## Publication result
+
+The first checkpoint is commit `72639b5977615bbb998e090d9e8267a175ed4d98`, published on `sieve-harness/mvp` and opened as [PR 3](https://github.com/weyaisoft/weyaisoft-workspace/pull/3) against `main`. The remote branch matched the local commit exactly. Its only outgoing commit introduced the 72 reviewed project files; no unrelated history was published. The original bootstrap branch remains preserved.
+
+HTTPS pushing was unavailable through the PR tool and local credential setup. Existing SSH authentication succeeded, so the branch was pushed to the same repository through a command-scoped transport override; the configured remote URL and credentials were not changed. The connected GitHub app created the PR and it was linked to the active workspace. No merge, release or cleanup was performed. Follow-up record changes use an ordinary scoped commit on the same branch.
