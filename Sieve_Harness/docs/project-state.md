@@ -15,6 +15,7 @@ Configuration v1 and its published schema remain unchanged. The terminal has one
 ## Current verification
 
 - The final 70-test automated suite passed: 22 legacy runtime, 8 hooks, 12 progress, 23 integrated and 5 evaluator checks. A subsequent scoped mixed-version check restored a v1 journal/tool history through v2.
+- Publication follow-up reran all 70 automated tests successfully and validated the canonical records and revision links. The outgoing content scan loaded ten active patterns and found no matches; retained live-model cases were inspected rather than rerun.
 - All 12 required cases in the complete local-model matrix passed: six enhanced coding cases and six enabled-assessment cases. Both baseline coding cases also passed. The two disabled corrupted-summary controls produced incorrect decisions and remain reported as observed controls.
 - All eight refined coding cases passed after fixing source citations that resembled file paths and advertising actual configured runners. Both context-enabled cases acted on the delivered project instruction by writing the independently checked receipt.
 - Exact subsequent requests matched committed compaction context and dispatch digests. Corrupt/unchanged/later-correction behavior was checked independently. Failure, cancellation, invalid findings, exhaustion, unknown outcomes and repeated provider IDs preserve history and non-replay.
@@ -35,7 +36,7 @@ Follow [integrated setup](integrated-runtime.md) for another workspace and [MVP 
 
 The [live graph](progress/README.md) derives states from canonical records and evidence: fifteen bounded groups are implemented; optional code identity and bucket/retrieval groups are not started. Schema preparation is separate from runtime evidence. Current projection/HTTP checks do not claim a fresh browser-layout inspection or a released GUI.
 
-Canonical record changes use the existing shared editor with `--root .` under [PRD/README.md](../PRD/README.md). No sibling implementation, shared hook, authentication configuration, remote or global installation was changed. [Rule adoption](monorepo-rules.md) and [attribution](../ATTRIBUTION.md) remain active.
+Canonical record changes use the existing shared editor with `--root .` under [PRD/README.md](../PRD/README.md). No sibling implementation, shared hook, authentication configuration or remote was changed. Owner subsequently authorized installing the GitHub CLI; version 2.46.0 is installed through the system package manager. [Rule adoption](monorepo-rules.md) and [attribution](../ATTRIBUTION.md) remain active.
 
 ## Limits and next step
 
@@ -45,6 +46,6 @@ Accounting estimates serialized bytes rather than model tokens; responses are bu
 
 Earlier [compaction research](compaction-research.md), [tool/transcript foundations](tool-transcript-foundation.md) and [SemAtlas research](sematlas-research.md) are references with their own historical limits. Their implementations are not imported or treated as current measured benefit.
 
-Work remains in the dedicated task worktree. The connected GitHub PR tools reported authentication required; this increment is not claimed merged. The adopted workflow still covers ordinary commit/push/review/merge without another permission hold when authentication is available. Preserve the operational progress worktree and private evidence; shared main stays on main and only fast-forwards. The previously divergent local history is archived under BRN-0075 and remote history was not rewritten.
+The established SSH push and connected GitHub app route is working. [PR 5](https://github.com/weyaisoft/weyaisoft-workspace/pull/5) is the authoritative publication/merge record for the integrated increment. BRN-0082 and AGENTS.md preserve the requirement to distinguish connector failures from actual repository access. The authorized GitHub CLI installation is complete; CLI authentication is separate from the working app connection. No duplicate credential, shared authentication change or persistent remote override was needed. Review is by the executing agent; no independent review is claimed.
 
-Next operational step is normal reviewed publication when GitHub authentication permits it. The next recommended product step is a bounded real-project trial of the opt-in build to investigate remaining command guesses and context cost before choosing defaults.
+Preserve the operational progress worktree and private evidence; shared main only fast-forwards, and the earlier divergence remains archived under BRN-0075. The next recommended product work is a bounded real-project trial of the opt-in build to investigate remaining command guesses and context cost before choosing defaults. That trial is a recommendation, not an executed result or newly approved product scope.

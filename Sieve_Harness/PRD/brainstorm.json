@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 85,
+  "revision": 86,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2594,6 +2594,25 @@
         {
           "revision": 1,
           "summary": "Owner approves the concrete reviewed implementation scope and its verification."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0082",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Reuse established repository access and distinguish connector failures",
+      "description": "Owner requires reuse of the established working repository workflow rather than repeated claims that one connector failure blocks GitHub. Existing SSH authentication successfully pushes the task branch without changing remote configuration. The previous PR route used the connected GitHub app. Owner now authorizes installation of the GitHub CLI and states a GitHub token has been supplied to T3 Code. Verify the actual failing boundary before reporting a blocker; a T3 tool authentication error is not evidence of missing or invalid GitHub credentials. Do not request a duplicate token before checking the authorized existing integration.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0082"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit workflow correction and CLI installation authorization."
         }
       ],
       "evidence": []
