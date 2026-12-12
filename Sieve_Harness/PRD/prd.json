@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 73,
+  "revision": 75,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -443,10 +443,10 @@
     },
     {
       "id": "REQ-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "Expose the next actionable step during ongoing work",
-      "description": "Apply the accepted continuation policy in BRN-0066. Substantive replies during ongoing work or planning identify the concrete recommended next step or the specific decision or blocker needed to advance. Already-authorized actionable work continues without an offer-only handoff. Completed tasks, pauses and direct answers do not require invented follow-up work or a forced question. This requirement applies to repository collaboration; no host hook delivery or measured adherence is claimed.",
+      "description": "Apply the accepted continuation policy in BRN-0066. Substantive replies during ongoing work or planning identify the concrete recommended next step or the specific decision or blocker needed to advance. Already-authorized actionable work continues without an offer-only handoff. Completed tasks, pauses and direct answers do not require invented follow-up work or a forced question. This requirement applies to repository collaboration; no host hook delivery or measured adherence is claimed. The required next action applies to substantive completion handoffs after merges as well as ongoing milestones. The recommendation must have a concrete purpose and must not be presented as implementation approval. Explicit pauses and direct-answer requests remain respected. Restore the omitted active instruction under the existing accepted scope; no automatic gate is added.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0066"
@@ -455,14 +455,18 @@
         {
           "id": "BRN-0066",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Translate the accepted standing instruction into a traceable collaboration constraint."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed recurrence, the root-unification omission and restoration including completed-task handoffs; future adherence remains unproven."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record the explicitly requested next-step behavior without changing runtime implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Make the observed completion-boundary failure explicit within the existing collaboration requirement."
         }
       ],
       "evidence": []

@@ -19,6 +19,7 @@ Author metadata: see ATTRIBUTION.md. Follow [root AGENTS.md](../AGENTS.md), its 
 - Resolve substantive open choices and obtain approval of the relevant revisions before implementation. One approval may cover the agreed set and verification; ordinary steps do not require renewed confirmation.
 - Keep durable choices in decisions.json, verified traps in pitfalls.json and docs/project-state.md as a short consistent summary. Do not add competing progress logs or conversation exports.
 - Respect pauses and corrections. Record unfinished authorized work and the next concrete step; do not silently abandon it.
+- Every substantive work or planning handoff must state the next concrete action and its purpose, including after a completed merge. Continue remaining authorized work; when the current task is complete, recommend the next slice and distinguish that recommendation from approval to implement it. Identify a specific advancing decision or blocker when needed. Do not end with status alone or a generic offer to continue, invent follow-up work, or force a question. Respect explicit pauses and direct-answer requests.
 - Treat established relevant modern harness capabilities as expected foundation needs. Prepare shared schema/extension seams early while phasing runtime features separately; ask about material behavior, cost, privacy or scope rather than demanding an immediate use case.
 - Record approval only when actually given, against the agreed content. A link to a draft does not approve its implementation.
 
