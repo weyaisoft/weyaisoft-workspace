@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 77,
+  "revision": 78,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2257,6 +2257,36 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0076",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Discuss hierarchical agent and tool transcripts",
+      "description": "Propose linked hierarchical transcripts: agent transcripts retain the conversation and which tools were invoked and when; tool-owned transcripts retain detailed execution history, diffs, timing and outcomes. The current MVP stores tool requests/results in a flat journal and does not implement separate tool histories or captured diffs. Explore stable parent/call/attempt/source identities, per-invocation versus persistent tool-instance history, and logical child streams versus separate physical storage while preserving authoritative evidence, configured-credential exclusion and recovery without replay. Ownership of detailed tool evidence and partial/unknown diff coverage must remain explicit. This is discussion and draft planning only; no runtime or schema change is approved.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0055",
+        "BRN-0076"
+      ],
+      "links": [
+        {
+          "id": "BRN-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Explore a hierarchical extension while retaining the existing authoritative-history and recovery constraints."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Capture the proposed transcript hierarchy as an unimplemented discussion item."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

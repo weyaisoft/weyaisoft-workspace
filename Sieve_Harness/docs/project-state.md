@@ -19,11 +19,13 @@ The runtime owns a direct configurable local model/tool loop, workspace read/wri
 - A reproduced configuration defect accepted unresolved summary provider/model references. The loader now resolves both references and rejects conflicting active-model configuration; regression and selection-consumer checks pass.
 - Follow-up PR self-review reproduced a UTF-8 file truncation failure. The new actual-consumer regression failed before the fix; incremental decoding now preserves complete characters, and five scoped runtime/tool/privacy checks passed. The original 41-check suite remains historical acceptance evidence rather than a claimed rerun.
 - The approved [fresh CSV-project trial](disposable-project-trial.md) passed six independent CLI cases with unchanged protected files, eight model calls and 9.301 seconds. Two unavailable-command attempts and one seeded-test failure preceded recovery; all remain recorded. TST-0004 is verified, and private evidence stays retained.
-- Current shared record/planning validation passed for 111 items with current dependency reviews. Projection/HTTP tests passed after fixture repair; production evidence requirements were preserved.
+- Current shared record/planning validation passed for 112 items with current dependency reviews. Projection/HTTP tests passed after fixture repair; production evidence requirements were preserved.
 
 [Acceptance details](mvp-acceptance.md) distinguish fixture/schema results, live behavior, timings, context volume and limitations. [The sanitized live report](mvp-live-results.json) records the exact served model identifier and observations. Private journals/configurations/workspaces are retained outside Git until manual deletion. No provider credentials or machine configuration are included in that report.
 
 ## Planning and live monitor
+
+Current discussion: BRN-0076 proposes hierarchical agent/tool transcripts. Agent history would link tool invocations to tool-owned detailed evidence such as outputs, diffs and timestamps. Per-invocation versus persistent tool-instance history and logical streams versus separate physical journals remain open. This is a draft idea, not implementation approval; the MVP remains flat and does not capture independent tool histories/diffs.
 
 The four canonical documents retain draft status for broader planning, not as a block on the separately approved MVP. IMP-0004–0008 record completed bounded contracts, runtime, continuity, hooks and acceptance. IMP-0001, TST-0001 and TST-0002 retain the broader uncompleted conformance/fidelity matrix and point to the executed subset. A successful bounded MVP does not approve unrelated candidates or establish general reliability.
 
