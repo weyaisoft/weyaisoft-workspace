@@ -2,7 +2,9 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: Owner accepts the metric families and staged direction under BRN-0088/REQ-0021 and timer/detection direction under BRN-0089/REQ-0022. ARC-0010/0011 own those modular boundaries. The [standalone scorecard](observability-first-slice.md) under IMP-0022/TST-0009 is implemented and merged in PR 11; [acceptance](scorecard-acceptance.md) records its checks. Monotonic timing, explicit request terminal observations, task evaluation/lineage and automatic findings remain following work. No collector, dashboard, exporter or enforcement is included. The objective remains independently verified useful work with understood time, resource use and intervention.
+Status: Owner accepts the metric families and staged direction under BRN-0088/REQ-0021 and timer/detection direction under BRN-0089/REQ-0022. ARC-0010/0011 own those modular boundaries. The [standalone scorecard](observability-first-slice.md) under IMP-0022/TST-0009 is implemented and merged in PR 11; [acceptance](scorecard-acceptance.md) records its checks. The supervised-development increment subsequently delivered a bounded subset of monotonic timing, explicit request outcomes, native task/evaluation linkage and advisory findings; broader coverage remains staged. No collector, dashboard, exporter or enforcement is included. The objective remains independently verified useful work with understood time, resource use and intervention.
+
+The delivered subset now includes report v2, request outcomes, monotonic observations, native task/evaluation linkage, count parity and optional advisory findings/comparisons under IMP-0030/0031. Wider repository-health/cleanup metrics, live notices, independent multi-agent lineage and calibrated performance-regression confidence remain staged. See [current acceptance](supervised-development-acceptance.md); the design below describes the full direction rather than claiming every family is implemented.
 
 ## Separate the measurement owners
 

@@ -374,12 +374,13 @@
       "id": "supervised-handoffs",
       "label": "Handoffs and diagnosis",
       "subtitle": "Native work and advisory reports",
-      "detail": "Native task/attempt/handoff/evaluation links observed artifacts and protected checks. Three real harness repairs were worker-authored and independently checked. Recorded findings reach report/CLI; explicit correctness controls pass. Broad worker suitability, performance benefit and subscription savings remain unproven.",
+      "detail": "Native task/attempt/handoff/evaluation links observed artifacts and protected checks. Three real harness repairs were worker-authored and independently checked. Recorded findings reach report/CLI; explicit correctness controls pass. Broad worker suitability, performance benefit and subscription savings remain unproven. The authorized real-project follow-up is validating report/evaluation lineage and measuring search-enabled discovery; its evidence is tracked separately.",
       "column": 1,
       "row": 8,
       "phase": "runtime",
       "work_refs": [
-        "IMP-0031"
+        "IMP-0031",
+        "IMP-0035"
       ],
       "design_refs": [
         "REQ-0026",
