@@ -1,8 +1,8 @@
-# Proposed milestone: supervised local development with trustworthy evidence
+# Approved milestone: supervised local development with trustworthy evidence
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: proposed for Owner approval. BRN-0094, REQ-0026 and ARC-0015 coordinate this milestone; IMP-0027–0032 and TST-0012–0014 describe the delivery sequence. Approval has not been recorded. This planning increment contains a preliminary source audit and an authorized read-only local-worker contribution; it does not implement the proposed runtime changes.
+Status: Owner approved the reviewed proposal at PR 15 head `a3b4edd62aae35f50e80ea2675b64212fb012d65`. BRN-0094, REQ-0026 and ARC-0015 coordinate this milestone; IMP-0027–0032 and TST-0012–0014 describe the delivery sequence. Approval is recorded against the reviewed revisions; implementation and qualification remain work in progress. This planning increment contains a preliminary source audit and an authorized read-only local-worker contribution; it does not implement the proposed runtime changes.
 
 ## Meaningful outcome
 
@@ -83,4 +83,4 @@ This milestone includes the audits and necessary scoped repairs, additive contra
 
 Deferred: GUI/dashboard construction, SemAtlas/bucket/retrieval engines, automatic memory extraction, internal parallel-agent scheduling, recursive delegation, new command privileges, cloud/metered fallback, hardware profiling/export, release/package publication and automatic remediation or workflow gates. Existing extension seams remain available; deferred does not mean their foundations are removed.
 
-Owner approval should cover the reviewed milestone record revisions and their scoped implementation/evaluation sequence. Ordinary technical choices, suitable local delegation, relevant checks and normal integration/cleanup then proceed without repeated permission holds. Material scope/privacy/cost changes still require an explicit decision. Until approval, the next action is review of this proposal; the first implementation action after approval is the scoped rule/contract audit and its finite corrective backlog, followed by contracts and active-task continuity.
+Owner approval covers the reviewed milestone record revisions and their scoped implementation/evaluation sequence. Ordinary technical choices, suitable local delegation, relevant checks and normal integration/cleanup then proceed without repeated permission holds. Material scope/privacy/cost changes still require an explicit decision. Approval is now recorded. The first implementation action is the scoped rule/contract audit and its finite corrective backlog, followed by contracts and active-task continuity.

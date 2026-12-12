@@ -10,7 +10,7 @@ BRN-0081 approves the opt-in integrated increment: scoped source context, logica
 
 The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provider-managed v3 budgets](docs/provider-managed-budgets.md) are implemented and merged through [PR 11](https://github.com/weyaisoft/weyaisoft-workspace/pull/11). Timers and automatic bottleneck/regression detection remain planned. [Project state](docs/project-state.md) owns the current result and next work; dated acceptance reports retain the scope of the runs they describe.
 
-The [proposed next milestone](docs/supervised-development-milestone.md) is supervised local development with independently verified changes, active-task continuity and trustworthy operational evidence. Its audit, delegation and acceptance plan is pending Owner approval; draft work does not imply implementation.
+The [approved next milestone](docs/supervised-development-milestone.md) is supervised local development with independently verified changes, active-task continuity and trustworthy operational evidence. Owner approved its audit, delegation and acceptance plan; implementation and qualification are in progress.
 
 ## Runtime settings and scorecard
 
