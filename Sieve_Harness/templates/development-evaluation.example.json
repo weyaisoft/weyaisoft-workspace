@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-EXAMPLE-0001",
+  "attempt_id": "ATTEMPT-EXAMPLE-0001",
+  "evaluator": "lead-evaluator",
+  "artifact_revision": "0000000000000000000000000000000000000000",
+  "assertions": [
+    {
+      "check_id": "CHECK-EXAMPLE-0001",
+      "outcome": "pass",
+      "evidence_ref": "ARTIFACT-EXAMPLE-0001",
+      "evaluator_revision": "1"
+    }
+  ],
+  "accepted": true,
+  "interventions": [],
+  "active_effort_seconds": 120.5
+}

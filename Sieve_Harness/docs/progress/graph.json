@@ -324,13 +324,14 @@
     {
       "id": "milestone-contracts",
       "label": "Milestone contracts",
-      "subtitle": "Proposed milestone \u00b7 approval pending",
-      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "subtitle": "Approved milestone \u00b7 integration in progress",
+      "detail": "Approved work under REQ-0026/ARC-0015. Source-run implementation and bounded verification are recorded in docs/supervised-development-acceptance.md; canonical evidence determines completion.",
       "column": 1,
       "row": 7,
       "phase": "schema_preparation",
       "work_refs": [
-        "IMP-0028"
+        "IMP-0028",
+        "IMP-0033"
       ],
       "design_refs": [
         "REQ-0026",
@@ -340,8 +341,8 @@
     {
       "id": "active-task-continuity",
       "label": "Active-task continuity",
-      "subtitle": "Proposed milestone \u00b7 approval pending",
-      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "subtitle": "Approved milestone \u00b7 integration in progress",
+      "detail": "Approved work under REQ-0026/ARC-0015. Source-run implementation and bounded verification are recorded in docs/supervised-development-acceptance.md; canonical evidence determines completion.",
       "column": 2,
       "row": 7,
       "phase": "runtime",
@@ -356,8 +357,8 @@
     {
       "id": "operation-evidence",
       "label": "Outcomes and timing",
-      "subtitle": "Proposed milestone \u00b7 approval pending",
-      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "subtitle": "Approved milestone \u00b7 integration in progress",
+      "detail": "Approved work under REQ-0026/ARC-0015. Source-run implementation and bounded verification are recorded in docs/supervised-development-acceptance.md; canonical evidence determines completion.",
       "column": 0,
       "row": 8,
       "phase": "runtime",
@@ -372,8 +373,8 @@
     {
       "id": "supervised-handoffs",
       "label": "Handoffs and diagnosis",
-      "subtitle": "Proposed milestone \u00b7 approval pending",
-      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "subtitle": "Approved milestone \u00b7 integration in progress",
+      "detail": "Approved work under REQ-0026/ARC-0015. Source-run implementation and bounded verification are recorded in docs/supervised-development-acceptance.md; canonical evidence determines completion.",
       "column": 1,
       "row": 8,
       "phase": "runtime",

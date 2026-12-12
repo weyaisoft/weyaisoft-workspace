@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:metrics-report:2",
+  "title": "Operational evidence scorecard",
+  "description": "Read-only observations. Inclusive sums can overlap; unions combine only intervals in the same clock domain. Unattributed time excludes the union of observed direct children, not unobserved work. Missing terminals never acquire fabricated durations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "definition_revision",
+    "source",
+    "sessions",
+    "turns",
+    "requests",
+    "usage",
+    "request_bytes",
+    "tools",
+    "compactions",
+    "warnings",
+    "unavailable",
+    "operations",
+    "request_outcomes",
+    "counting",
+    "task",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "definition_revision": {
+      "const": "2"
+    },
+    "source": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/source"
+    },
+    "sessions": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/sessions"
+    },
+    "turns": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/turns"
+    },
+    "requests": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/requests"
+    },
+    "usage": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/usage"
+    },
+    "request_bytes": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/request_bytes"
+    },
+    "tools": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/tools"
+    },
+    "compactions": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/compactions"
+    },
+    "warnings": {
+      "$ref": "urn:sieve-harness:metrics-report:1#/properties/warnings"
+    },
+    "unavailable": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "monotonic_durations",
+          "task_acceptance",
+          "intervention_effort",
+          "task_lineage",
+          "cleanup"
+        ]
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started",
+        "finished",
+        "unresolved",
+        "orphan_terminals",
+        "observed_time_ns",
+        "coverage",
+        "by_kind",
+        "items"
+      ],
+      "properties": {
+        "started": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "finished": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "unresolved": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "orphan_terminals": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "observed_time_ns": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "by_kind": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "inclusive_ns",
+              "union_ns",
+              "completed"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inclusive_ns": {
+                "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+              },
+              "union_ns": {
+                "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+              },
+              "completed": {
+                "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+              }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        }
+      }
+    },
+    "request_outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "failed",
+        "cancelled",
+        "unknown",
+        "orphan_terminals",
+        "by_purpose"
+      ],
+      "properties": {
+        "completed": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "failed": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "cancelled": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "unknown": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "orphan_terminals": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "by_purpose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn",
+            "summary",
+            "assessment"
+          ],
+          "properties": {
+            "turn": {
+              "$ref": "#/$defs/request_outcomes"
+            },
+            "summary": {
+              "$ref": "#/$defs/request_outcomes"
+            },
+            "assessment": {
+              "$ref": "#/$defs/request_outcomes"
+            }
+          }
+        }
+      }
+    },
+    "counting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurements",
+        "peak_input_tokens",
+        "matched",
+        "mismatch",
+        "missing",
+        "orphan_comparisons"
+      ],
+      "properties": {
+        "measurements": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "peak_input_tokens": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matched": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "mismatch": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "missing": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "orphan_comparisons": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        }
+      }
+    },
+    "task": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/task"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "$defs": {
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "parent_operation_id",
+        "clock_domain",
+        "kind",
+        "purpose",
+        "started_ns",
+        "ended_ns",
+        "elapsed_ns",
+        "unattributed_ns",
+        "status",
+        "started_ref",
+        "finished_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_operation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clock_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "purpose": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_ns": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ended_ns": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsed_ns": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unattributed_ns": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timeout",
+            "unknown"
+          ]
+        },
+        "started_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:sieve-harness:metrics-report:1#/$defs/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "attempt_id",
+        "session_id",
+        "base_revision",
+        "handoff_status",
+        "accepted",
+        "evaluation_ref",
+        "parent_task_id",
+        "artifact_revision",
+        "evaluator",
+        "active_effort_seconds",
+        "interventions_recorded",
+        "assertions",
+        "branch"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handoff_status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "accepted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "evaluation_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifact_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evaluator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active_effort_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "interventions_recorded": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:development:1#/$defs/assertion"
+          }
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "evidence_refs",
+        "message_code",
+        "next_action"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "phase_concentration",
+            "tool_friction",
+            "count_mismatch",
+            "continuity_failure",
+            "regression",
+            "insufficient_evidence"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:metrics-report:1#/$defs/reference"
+          }
+        },
+        "message_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_action": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "request_outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "failed",
+        "cancelled",
+        "unknown",
+        "orphan_terminals"
+      ],
+      "properties": {
+        "completed": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "failed": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "cancelled": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "unknown": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        },
+        "orphan_terminals": {
+          "$ref": "urn:sieve-harness:metrics-report:1#/$defs/count"
+        }
+      }
+    }
+  }
+}

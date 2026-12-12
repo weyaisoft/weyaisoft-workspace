@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:runtime:5",
+  "title": "Exchange-retained runtime with explicit observability",
+  "$defs": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/workspace"
+        },
+        "state_dir": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/state_dir"
+        },
+        "instructions": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/instructions"
+        },
+        "hooks": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/hooks"
+        },
+        "summarizer": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/summarizer"
+        },
+        "tools": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/tools"
+        },
+        "schema_version": {
+          "const": 5
+        },
+        "provider": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/provider"
+        },
+        "summary_provider": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/summary_provider"
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "continuity": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/continuity"
+        },
+        "turn_max_requests": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/config/properties/turn_max_requests"
+        },
+        "observability": {
+          "$ref": "#/$defs/observability"
+        }
+      },
+      "required": [
+        "workspace",
+        "state_dir",
+        "instructions",
+        "hooks",
+        "summarizer",
+        "tools",
+        "schema_version",
+        "provider",
+        "context",
+        "continuity",
+        "turn_max_requests",
+        "observability"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "auto_compact": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/auto_compact"
+        },
+        "recent_exchanges": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "summary_output_tokens": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/summary_output_tokens"
+        },
+        "summary_hook_id": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/summary_hook_id"
+        },
+        "accounting": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/accounting"
+        },
+        "counter": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/counter"
+        },
+        "context_window_tokens": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/context_window_tokens"
+        },
+        "headroom_tokens": {
+          "$ref": "urn:sieve-harness:runtime:4#/$defs/context/properties/headroom_tokens"
+        }
+      },
+      "required": [
+        "auto_compact",
+        "recent_exchanges",
+        "summary_output_tokens",
+        "accounting",
+        "counter",
+        "context_window_tokens",
+        "headroom_tokens"
+      ]
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timing": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "timing",
+        "diagnostics"
+      ]
+    }
+  },
+  "$ref": "#/$defs/config"
+}

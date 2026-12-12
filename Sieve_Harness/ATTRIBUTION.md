@@ -6,6 +6,8 @@ The provider response-shape guards and focused real-HTTP regression under IMP-00
 
 The scorecard reader began with a local-worker contribution, identified in [scorecard acceptance](docs/scorecard-acceptance.md). The executing lead model, gpt-6.1-sol, rewrote that reader and authored the projection, CLI, independent checks and provider-managed budget correction. The retained original contribution and failed attempts remain private evidence.
 
+The supervised-development milestone began with local-worker audit and contract/template drafts. The lead authored the initial planner, timing/runtime integration, operational report and task consumers. Subsequent artifact-binding and report-delivery repairs and their focused tests were delegated through the native harness to the served model identified in [milestone acceptance](docs/supervised-development-acceptance.md); the lead independently checked and integrated those contributions. Qualification runs are not counted as implementation authorship, and this history does not establish subscription savings.
+
 This attribution covers authored project records, documentation and configuration without an attribution field, including the schema-constrained PRD, decisions, pitfalls and adoption records. Historical archives retain their original metadata.
 
 Authorship records identify the model that produced the recorded artifact; they do not select a model or prescribe attribution for later agents. New additions use the actual executing model identity supplied by the runtime. Standing instructions remain model-agnostic.

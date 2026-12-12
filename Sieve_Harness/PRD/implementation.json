@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 262,
+  "revision": 268,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2564,11 +2564,11 @@
     },
     {
       "id": "IMP-0027",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Audit and reconcile the milestone rules, PRD and contract consumers",
       "description": "Stage 1 in docs/supervised-development-milestone.md. Review relevant root/project rules, shared skills, accepted exceptions, canonical PRD coverage, schema/template owners, real consumers, caps/defaults and historical evidence. Extend the preliminary audit into a finite requirement/defect/acceptance map and correct scoped documentation or contract drift. Local workers gather bounded inventories; lead resolves scope and claims. Preliminary source checks do not complete this implementation task. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2604,9 +2604,23 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the approved targeted audit without claiming broader runtime conformance."
+        },
+        {
+          "revision": 4,
+          "summary": "The scoped rule/PRD/contract map and corrective backlog were reviewed; implementation evidence is tracked separately."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/milestone-audit-map.md",
+          "check": "Reviewed the local-worker baseline map, current schema/template/consumer inventory, accepted rules and finite scoped backlog. Historical conformance and future agent adherence remain separate from this audit.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0028",
@@ -2644,8 +2658,8 @@
         {
           "id": "IMP-0027",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed completed targeted audit and finite backlog; contract/runtime completion remains independently evidenced."
         }
       ],
       "history": [
@@ -2993,6 +3007,62 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "IMP-0033",
+      "revision": 3,
+      "kind": "task",
+      "title": "Prepare additive supervised-development contracts and examples",
+      "description": "Bounded preparation under IMP-0028: observation/development/v5/report-v2 schemas and minimal examples, reviewed worker drafts, closed invalid forms and the actual Journal validation boundary. Three focused checks pass. This preparation does not claim runtime v5 or task/report operational integration is merged; those consumers remain separately tracked.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Prepare the approved shared data contracts."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reuse authoritative definitions and preserve published revisions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track verified contract preparation separately from dependent runtime readiness."
+        },
+        {
+          "revision": 2,
+          "summary": "Record completed preparation separately from the pending operational integration."
+        },
+        {
+          "revision": 3,
+          "summary": "Owned contract preparation and its actual validator/Journal consumers passed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Three focused preparation checks validate the new examples, useful invalid forms and the actual Journal payload boundary. Worker draft review and compatible binding fields are included; runtime/task/report readiness is tracked by parent work packages.",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }

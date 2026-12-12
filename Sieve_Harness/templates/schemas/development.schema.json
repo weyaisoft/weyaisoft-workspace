@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:development:1",
+  "title": "Reusable development task, handoff, evaluation and baseline packets",
+  "description": "Closed packet definitions for supervised local development. A handoff is an agent claim linked to its journal, not independent acceptance. Acceptance requires at least one assertion and every assertion pass; unknown never becomes pass. Evidence references identify externally retained verification artifacts, not copied worker content. Baseline selection is explicit and immutable per comparison.",
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_task_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owned_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allowed_effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "config_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "check_id",
+              "command"
+            ]
+          }
+        },
+        "cleanup_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "parent_task_id",
+        "title",
+        "prompt",
+        "workspace",
+        "base_revision",
+        "owned_paths",
+        "allowed_effects",
+        "config_ref",
+        "checks",
+        "cleanup_conditions"
+      ]
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "blocked"
+          ]
+        },
+        "changed_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "artifact_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Observed workspace artifact digest persisted at completion; optional for readability of older handoffs. Evaluation rejects acceptance when it is missing or differs from the observed digest."
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "session_id",
+        "base_revision",
+        "status",
+        "changed_paths",
+        "summary",
+        "limitations"
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "check_id",
+        "outcome",
+        "evidence_ref",
+        "evaluator_revision"
+      ]
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "interventions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "active_effort_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "binding_rejections": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "artifact_revision_missing",
+              "artifact_revision_changed",
+              "base_revision_changed",
+              "branch_changed"
+            ]
+          },
+          "description": "Safe structured reasons why the handoff artifact binding did not match the observed workspace; present only when a binding rejection contributed to non-acceptance."
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "evaluator",
+        "artifact_revision",
+        "assertions",
+        "accepted",
+        "interventions",
+        "active_effort_seconds"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "accepted": {
+                "const": true
+              }
+            },
+            "required": [
+              "accepted"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assertions": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "outcome": {
+                      "const": "pass"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "accepted": {
+                "const": true
+              }
+            },
+            "required": [
+              "accepted"
+            ]
+          },
+          "then": {
+            "properties": {
+              "binding_rejections": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "baseline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comparison_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "serving_revision": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "input_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "check_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cache_state": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "model",
+            "serving_revision",
+            "input_revision",
+            "check_revision",
+            "cache_state"
+          ]
+        },
+        "varied_factors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_id",
+        "task_class",
+        "artifact_revision",
+        "report_ref",
+        "evaluation_ref",
+        "comparison_profile",
+        "varied_factors"
+      ]
+    },
+    "task_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "parent_task_id",
+        "session_id",
+        "base_revision",
+        "config_ref"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "task_id": {
+          "$ref": "#/$defs/task/properties/task_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/task/properties/attempt_id"
+        },
+        "parent_task_id": {
+          "$ref": "#/$defs/task/properties/parent_task_id"
+        },
+        "session_id": {
+          "$ref": "#/$defs/handoff/properties/session_id"
+        },
+        "base_revision": {
+          "$ref": "#/$defs/task/properties/base_revision"
+        },
+        "config_ref": {
+          "$ref": "#/$defs/task/properties/config_ref"
+        },
+        "workspace_snapshot": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Initial workspace mode and content digests, retained for intentional continuation of an unfinished attempt; not sent to the worker."
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "check_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "check_id",
+        "outcome",
+        "exit_code",
+        "elapsed_ns",
+        "artifact_revision",
+        "evaluator_revision",
+        "stdout_sha256",
+        "stderr_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "task_id": {
+          "$ref": "#/$defs/task/properties/task_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/task/properties/attempt_id"
+        },
+        "check_id": {
+          "$ref": "#/$defs/assertion/properties/check_id"
+        },
+        "outcome": {
+          "$ref": "#/$defs/assertion/properties/outcome"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "elapsed_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifact_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stdout_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "stderr_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_id",
+        "candidate_id",
+        "correctness",
+        "reasons",
+        "observed_deltas",
+        "performance",
+        "varied_factors",
+        "next_action",
+        "baseline_sha256",
+        "candidate_sha256",
+        "baseline_artifact_revision",
+        "candidate_artifact_revision",
+        "baseline_evaluation_ref",
+        "candidate_evaluation_ref",
+        "failed_assertions"
+      ],
+      "properties": {
+        "baseline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correctness": {
+          "enum": [
+            "insufficient_evidence",
+            "regression",
+            "no_regression_observed"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "observed_deltas": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "output_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "observed_time_ns": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "performance": {
+          "const": "insufficient_variability_evidence"
+        },
+        "varied_factors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "next_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "candidate_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "baseline_artifact_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_artifact_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_evaluation_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_evaluation_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failed_assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      }
+    }
+  }
+}
