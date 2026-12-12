@@ -320,6 +320,70 @@
         "REQ-0025",
         "ARC-0014"
       ]
+    },
+    {
+      "id": "milestone-contracts",
+      "label": "Milestone contracts",
+      "subtitle": "Proposed milestone \u00b7 approval pending",
+      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "column": 1,
+      "row": 7,
+      "phase": "schema_preparation",
+      "work_refs": [
+        "IMP-0028"
+      ],
+      "design_refs": [
+        "REQ-0026",
+        "ARC-0015"
+      ]
+    },
+    {
+      "id": "active-task-continuity",
+      "label": "Active-task continuity",
+      "subtitle": "Proposed milestone \u00b7 approval pending",
+      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "column": 2,
+      "row": 7,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0029"
+      ],
+      "design_refs": [
+        "REQ-0026",
+        "ARC-0015"
+      ]
+    },
+    {
+      "id": "operation-evidence",
+      "label": "Outcomes and timing",
+      "subtitle": "Proposed milestone \u00b7 approval pending",
+      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "column": 0,
+      "row": 8,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0030"
+      ],
+      "design_refs": [
+        "REQ-0026",
+        "ARC-0015"
+      ]
+    },
+    {
+      "id": "supervised-handoffs",
+      "label": "Handoffs and diagnosis",
+      "subtitle": "Proposed milestone \u00b7 approval pending",
+      "detail": "Approved work in docs/supervised-development-milestone.md. Planning and approval do not establish implementation; runtime evidence remains pending.",
+      "column": 1,
+      "row": 8,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0031"
+      ],
+      "design_refs": [
+        "REQ-0026",
+        "ARC-0015"
+      ]
     }
   ],
   "edges": [
@@ -460,6 +524,24 @@
       "to": "compaction",
       "kind": "flow",
       "label": "preflight"
+    },
+    {
+      "from": "milestone-contracts",
+      "to": "active-task-continuity",
+      "kind": "flow",
+      "label": "planned"
+    },
+    {
+      "from": "milestone-contracts",
+      "to": "operation-evidence",
+      "kind": "flow",
+      "label": "planned"
+    },
+    {
+      "from": "operation-evidence",
+      "to": "supervised-handoffs",
+      "kind": "flow",
+      "label": "planned"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 112,
+  "revision": 114,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3071,6 +3071,60 @@
         {
           "revision": 1,
           "summary": "Prioritize the identified core continuity gap under the existing automatic-compaction goal."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0094",
+      "revision": 2,
+      "kind": "decision",
+      "title": "Propose a supervised local development milestone with trustworthy evidence",
+      "description": "Owner requests a meaningful next harness milestone and a complete plan covering current PRD alignment, rules, schema/template workflows, delegation and limit stewardship, summarized before implementation approval. Propose docs/supervised-development-milestone.md: independently verified local-worker changes with active-task continuity, measured operational outcomes, evidence-linked handoff and advisory diagnostics/comparison. The preliminary audit found single-prompt compaction cannot select completed tool cycles and the scorecard omits count-comparison trust signals. The proposal is draft; planning and read-only local audit are authorized, runtime implementation is not approved by this request. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094"
+      ],
+      "links": [
+        {
+          "id": "BRN-0087",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Use only the authorized local-model route and demonstrated suitable delegation."
+        },
+        {
+          "id": "BRN-0088",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Evaluate useful work, costs and interventions rather than agent activity."
+        },
+        {
+          "id": "BRN-0089",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Include staged timing and advisory diagnosis."
+        },
+        {
+          "id": "BRN-0093",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extend bounded proactive continuity to active single-prompt work."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Give the next milestone an independently demonstrable development outcome rather than a list of isolated features."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
         }
       ],
       "evidence": []

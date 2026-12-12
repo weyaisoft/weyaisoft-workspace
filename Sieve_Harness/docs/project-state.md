@@ -36,6 +36,8 @@ Use [proactive setup](proactive-compaction.md) for v4, [integrated setup](integr
 
 ## Remaining work
 
+The next milestone is approved in [supervised local development](supervised-development-milestone.md), BRN-0094/REQ-0026/ARC-0015. Its six accepted work packages cover rule/PRD/contract audit, shared schemas/templates, active-task compaction, operation outcomes/timing/reporting, monitored handoffs/diagnostics and end-to-end qualification. The preliminary audit found a single-prompt worker can have no eligible old user turn despite completed tool cycles; count mismatches are also absent from the scorecard view. These are proposed corrective work, not newly implemented behavior. Owner approved PR 15 head a3b4edd62; implementation now proceeds through the six stages. Existing bounded acceptance is unchanged.
+
 The collaboration continuation rule in BRN-0066/REQ-0012 is explicitly restored in AGENTS.md. Root unification at `fede41cda` removed its user-facing wording while the canonical records still described it as active. Instruction presence does not prove future adherence; work handoffs must include the next concrete action, including after a merge. The conditional host-reminder proposal BRN-0067 remains separate from this instruction restoration.
 
 IMP-0022/TST-0009 (scorecard), IMP-0024/TST-0010 (v3 correction) and IMP-0025/TST-0011 (counted proactive compaction) are verified. Request terminal observations and monotonic phase durations are the next planned code slice, then advisory bottleneck patterns and selected-baseline comparisons. Counter calls do not implement those timers or detectors.

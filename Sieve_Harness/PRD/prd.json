@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 75,
+  "revision": 78,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -957,6 +957,42 @@
         {
           "revision": 1,
           "summary": "Define the required behavior and preservation boundary before code."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0026",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Qualify supervised local development from task brief to independently verified handoff",
+      "description": "Draft milestone acceptance in docs/supervised-development-milestone.md. Audit current PRD/rules/contract consumers; preserve single-task instructions, complete tool groups and later corrections across repeated compaction/restart; record outcomes and trustworthy durations; provide versioned task/attempt/evaluation/baseline packets and read-only evidence reports with count mismatch visibility. A scoped local-worker change must pass protected independent checks and an unseen task must exercise another demonstrated task class. Diagnose known friction and baseline regressions without arbitrary thresholds, replay, automatic remediation, provider changes or workflow gates. Keep worker commands restricted and broad memory/GUI/scheduling deferred. No implementation approval is inferred. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094"
+      ],
+      "links": [
+        {
+          "id": "BRN-0094",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Tie delivery to useful supervised work and evidence, with explicit boundaries and acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
         }
       ],
       "evidence": []
