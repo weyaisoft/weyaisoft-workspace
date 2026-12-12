@@ -74,6 +74,16 @@
         "tests/test_runtime.py",
         "docs/mvp-acceptance.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A source-to-rule comparison omitted the explicit lead-owned merge-on-ready instruction and treated it as an unconditional publication exception. A later base change also made the recorded local-pattern-file skip inference obsolete because the current checker inherits primary-checkout patterns.",
+      "fix": "Read the complete relevant source sections, distinguish conditional completion from releases, and recheck changed shared sources after a checkout/base update. Record effective current behavior and genuine ancestry or review blockers without introducing another approval hold.",
+      "files": [
+        "AGENTS.md",
+        "docs/monorepo-rules.md",
+        "PRD/brainstorm.json"
+      ]
     }
   ]
 }

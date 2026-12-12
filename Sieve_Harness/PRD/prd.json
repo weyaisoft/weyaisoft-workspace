@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 49,
+  "revision": 51,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -149,10 +149,10 @@
     },
     {
       "id": "REQ-0006",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "Preserve project and professionalism boundaries",
-      "description": "Develop only within Sieve_Harness in a dedicated monorepo worktree; keep the shared checkout on main with fetch/fast-forward updates only. Apply the existing origin/main task-branch, focused project-only commit, branch push, reviewed PR and merge-commit workflow within actual authorization. Inspect staged content and the entire outgoing range, preserve existing shared public-content safeguards, and distinguish a missing/skipped scan from a clean result. Keep repository/GitHub content professional and free of private identifiers, credentials, runtime state and conversation excerpts. Maintain the source-to-rule adoption comparison and explicit exceptions in docs/monorepo-rules.md; preserve the project-specific delegation and enforcement boundaries. The MVP-specific exclusion of commits/pushes is not reversed by rule adoption.",
+      "description": "Develop only within Sieve_Harness in a dedicated monorepo worktree; keep the shared checkout on main with fetch/fast-forward updates only. Apply the existing origin/main task-branch, focused project-only commit, branch push, reviewed PR and merge-commit workflow within actual authorization. Inspect staged content and the entire outgoing range, preserve existing shared public-content safeguards, and distinguish a missing/skipped scan from a clean result. Keep repository/GitHub content professional and free of private identifiers, credentials, runtime state and conversation excerpts. Maintain the source-to-rule adoption comparison and explicit exceptions in docs/monorepo-rules.md; preserve the project-specific delegation and enforcement boundaries. The MVP-specific exclusion of commits/pushes is not reversed by rule adoption. The lead owns merging ready approved work after review/checks without a repeated Owner prompt; repository merge is distinct from release/tag/package publication. Recheck active shared instructions/checker behavior after a base change, including effective inherited private patterns. Preserve a divergent shared checkout rather than forcing an update.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0003",
@@ -175,8 +175,8 @@
         {
           "id": "BRN-0073",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed revision 4: the adopted workflow now has retained comparison evidence; task authorization, explicit exclusions and the missing private scan-pattern observation are unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the completed conditional merge-on-ready rule and active publication checker with inherited patterns; prior staffing/enforcement exclusions remain explicit."
         }
       ],
       "history": [
@@ -191,6 +191,10 @@
         {
           "revision": 3,
           "summary": "Trace the clarified repository constraint to its current standing-rule revision."
+        },
+        {
+          "revision": 4,
+          "summary": "Carry the complete merge-on-ready and source-refresh semantics into the existing repository constraint."
         }
       ],
       "evidence": []

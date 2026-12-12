@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 95,
+  "revision": 98,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1066,10 +1066,10 @@
     },
     {
       "id": "TST-0005",
-      "revision": 3,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Verify complete shared monorepo rule adoption",
-      "description": "Instruction/source inspection passed for the complete worktree, origin/main, checkpoint, outgoing-range, PR, merge-commit, cleanup and shared-checkout workflow, along with existing explicit delegation/enforcement exclusions. A deliberately removed workflow failed the coverage check. Source links/fingerprints and CLAUDE import passed; inspected shared sources/hooks/scanner and the tracked monorepo/index stayed unchanged. Canonical record/planning validation passed. These are instruction/configuration checks, not proof of future adherence or a commit/push test. The private public-content pattern file is absent in this worktree, so configured hooks do not establish an active scan.",
+      "description": "The initial sixteen instruction checks and deliberately removed-workflow rejection covered the listed adoption snapshot but missed lead-owned merge-on-ready and newer checker inheritance. Active-source follow-up now checks those rules, the current shared README/publication instructions/checker, effective inherited patterns, preserved delegation limits and the divergent-main fast-forward boundary. Current source links, CLAUDE import and canonical validators are verified separately from future behavioral adherence. No skipped scan is counted as passing and no independent review is claimed.",
       "status": "verified",
       "origin_ids": [
         "BRN-0003",
@@ -1080,8 +1080,8 @@
         {
           "id": "REQ-0006",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Verify complete adopted shared Git/content rules and preserved project-specific boundaries without performing Git publication."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the clarified lead-owned merge, active-source refresh, inherited scan patterns and protected shared-checkout ancestry requirements."
         }
       ],
       "history": [
@@ -1096,12 +1096,25 @@
         {
           "revision": 3,
           "summary": "The scoped instruction/source/configuration and canonical-record checks were executed successfully; Git publication remains unperformed."
+        },
+        {
+          "revision": 4,
+          "summary": "Correct the completeness claim instead of treating earlier static coverage as proof of full current rule adoption."
+        },
+        {
+          "revision": 5,
+          "summary": "Retain the corrected current-source verification rather than the earlier incomplete adoption claim."
         }
       ],
       "evidence": [
         {
           "path": "docs/monorepo-rules.md",
           "check": "Sixteen explicit instruction checks passed; removing the Git-workflow section was correctly rejected. Source links/fingerprints, shared CLAUDE import, unchanged tracked shared files/index and canonical validators passed. Missing worktree scan patterns are an observed readiness gap, not a passing scan.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/monorepo-rules.md",
+          "check": "Active-source follow-up passed six merge-ownership/source-refresh/delegation/cleanup assertions and rejected a deliberately removed merge rule. The current checker loaded ten inherited patterns. Source links, CLAUDE import and canonical validators passed. Historical omission/skip claims are explicitly superseded.",
           "result": "pass"
         }
       ]

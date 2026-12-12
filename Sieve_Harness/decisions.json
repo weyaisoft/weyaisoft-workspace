@@ -185,6 +185,17 @@
         "docs/checkpoint-review.md",
         "PRD/brainstorm.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Complete approved repository work through the lead-owned reviewed merge once checks pass, without a repeated Owner prompt. Treat release/tag/package publication separately, and preserve actual Owner restrictions rather than agent-inferred approval holds. Recheck active shared policy and checker behavior after changing bases.",
+      "why": "The inspected monorepo workflow expressly requires merge-on-ready. Earlier local adoption misclassified that conditional step and retained stale checker behavior after a base change; Owner reaffirmed proper monorepo operation.",
+      "files": [
+        "AGENTS.md",
+        "docs/monorepo-rules.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 73,
+  "revision": 76,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2104,10 +2104,10 @@
     },
     {
       "id": "BRN-0073",
-      "revision": 4,
+      "revision": 6,
       "kind": "standing_rule",
       "title": "Apply the shared monorepo workflow and relevant sibling guidance",
-      "description": "Complete the previously requested and approved shared-rule adoption. The shared README owns the main-only primary checkout, dedicated task worktrees, existing origin/main, focused project-only commits, branch pushes and reviewed pull requests. Adopt the Evo_Auth/Synapse_HUD merge-commit sequence and current shared-checkout update, staged/outgoing content review and existing public-content safeguards. AGENTS.md now explicitly requires these rules and the source-to-rule comparison in docs/monorepo-rules.md. Relevant schema, evidence, implementation, review and testing principles are reconciled; source-specific model presets, mandatory delegation/review loops, repeated approval gates, Fleet installation and product/deployment defaults remain excluded under prior project decisions. Scoped task restrictions remain distinct: the MVP goal excluded commits/pushes/publication, and this correction does not authorize those actions. No shared/sibling configuration or hooks are changed.",
+      "description": "Complete the previously requested and approved shared-rule adoption. The shared README owns the main-only primary checkout, dedicated task worktrees, existing origin/main, focused project-only commits, branch pushes and reviewed pull requests. Adopt the Evo_Auth/Synapse_HUD merge-commit sequence and current shared-checkout update, staged/outgoing content review and existing public-content safeguards. AGENTS.md now explicitly requires these rules and the source-to-rule comparison in docs/monorepo-rules.md. Relevant schema, evidence, implementation, review and testing principles are reconciled; source-specific model presets, mandatory delegation/review loops, repeated approval gates, Fleet installation and product/deployment defaults remain excluded under prior project decisions. Scoped task restrictions remain distinct: the MVP goal excluded commits/pushes/publication, and this correction does not authorize those actions. No shared/sibling configuration or hooks are changed. Active-source correction: the shared workflow explicitly assigns merging ready approved work to the lead after review/checks without another Owner prompt. This conditional completion rule must not be classified as an unconditional publication exception. The refreshed shared checker inherits primary-checkout patterns; local-file absence alone does not show a skip. Recheck relevant shared sources after a base change.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0073"
@@ -2129,6 +2129,14 @@
         {
           "revision": 4,
           "summary": "Record completed adoption rather than only a finding that adoption is missing."
+        },
+        {
+          "revision": 5,
+          "summary": "Apply the complete monorepo workflow reaffirmed by Owner and correct both the merge hold and stale-checker inference."
+        },
+        {
+          "revision": 6,
+          "summary": "Record the active publication/ancestry rules and inherited private-pattern behavior."
         }
       ],
       "evidence": [
@@ -2154,15 +2162,19 @@
         {
           "ref": "../Synapse_HUD/.agents/skills/synapse-hud-rules/SKILL.md",
           "checked": "2026-12-12"
+        },
+        {
+          "ref": "../docs/publication.md",
+          "checked": "2026-12-12"
         }
       ]
     },
     {
       "id": "BRN-0074",
-      "revision": 5,
+      "revision": 6,
       "kind": "decision",
       "title": "Publish the first MVP checkpoint through the monorepo branch and PR",
-      "description": "Owner authorized the prepared first MVP commit, branch push and pull request, using the existing nonpersonal monorepo Git convention inspected in sibling history. This supersedes the initial BRN-0072 no-commit/no-push restriction for this checkpoint. Use the shared organization author/committer convention with actual executing-model attribution; do not copy another model identity or change global/shared Git configuration. Fetched origin/main diverged from the old bootstrap base, so preserve that branch and carry the identical staged project blobs onto the fresh sieve-harness/mvp branch from current origin/main. Publish only Sieve_Harness changes and no unrelated history. Review staged content and outgoing commits, retain bounded verification and privacy evidence, and open the PR against main. Merge, release and destructive cleanup are outside this approval; the separate disposable-project trial remains paused.",
+      "description": "Owner authorized the prepared MVP commit, branch push and PR using the established nonpersonal monorepo convention and reaffirmed following the complete shared workflow. First checkpoint 72639b5977615bbb998e090d9e8267a175ed4d98 and later compatible fixes/evidence are published in PR 3 on sieve-harness/mvp, based on current origin/main with unrelated bootstrap history preserved. The earlier phased description excluding merge was an agent-introduced hold; ordinary final review and merge-on-ready belong to the adopted completion workflow and do not require another Owner prompt. Review/checks and exact outgoing-scope verification still apply. The disposable-project trial is verified. Release/tag/package publication, history rewrite, forced updates and deletion of active or unrelated work remain outside ordinary completion. The shared local main has divergent ancestry and must not be reset merely to complete a fast-forward update.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0074"
@@ -2188,6 +2200,10 @@
         {
           "revision": 5,
           "summary": "Record actual publication evidence separately from preparation and preserve the original checkpoint SHA."
+        },
+        {
+          "revision": 6,
+          "summary": "Correct the agent-inferred merge restriction while preserving real review, scope and destructive-action boundaries."
         }
       ],
       "evidence": [

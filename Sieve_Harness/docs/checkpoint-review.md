@@ -54,6 +54,8 @@ The inspected recent sibling commits use the nonpersonal organization identity `
 
 The worktree's normal public-content hook lacks its local private pattern file and would skip. Reading the existing primary-clone patterns supports a manual staged scan without installing hooks or modifying shared/private configuration. That observed hook-readiness limit remains explicit.
 
+Current-checkout correction: the newer shared checker inherits the primary clone's patterns, and the current worktree loads ten active patterns. The earlier skip statement describes the older checker inspected during preparation, not current hook readiness. The agent-introduced merge exclusion in the phased proposal is also superseded by the corrected adoption of lead-owned merge-on-ready after review/checks; repository merges remain distinct from releases.
+
 ## Publication result
 
 The first checkpoint is commit `72639b5977615bbb998e090d9e8267a175ed4d98`, published on `sieve-harness/mvp` and opened as [PR 3](https://github.com/weyaisoft/weyaisoft-workspace/pull/3) against `main`. The remote branch matched the local commit exactly. Its only outgoing commit introduced the 72 reviewed project files; no unrelated history was published. The original bootstrap branch remains preserved.
