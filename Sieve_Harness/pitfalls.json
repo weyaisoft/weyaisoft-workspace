@@ -209,6 +209,15 @@
         "sieve_harness/diagnostics.py",
         "tests/test_comparison_lineage.py"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A feature-filtered decision view dropped variants from another feature even though the retained decision still referenced them.",
+      "fix": "Preserve the related variant/feature closure rather than rewriting the decision or leaving dangling references. Validate filtered output through the actual CLI; retain exact actor and approval target revisions.",
+      "files": [
+        "scripts/feature_variants.py",
+        "tests/test_feature_variants.py"
+      ]
     }
   ]
 }

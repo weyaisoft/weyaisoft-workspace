@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 132,
+  "revision": 134,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3204,6 +3204,29 @@
         {
           "revision": 1,
           "summary": "Record the current Owner instruction and ordinary bounded experiment design without reopening settled authorization."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0096",
+      "revision": 2,
+      "kind": "standing_rule",
+      "title": "Preserve experimental feature variants and separate decision authors from approvers",
+      "description": "Owner directs development to retain discussed alternatives as explicit feature variants, implement controlled slices and compare advantages/disadvantages rather than silently converging on familiar harness methods. Record feature/variant identity, immutable revisions, brainstorm/requirement/architecture links, experiment evidence and selection rationale. Distinguish who proposed, decided, implemented, approved and recorded a choice. Owner approval of an agent decision never changes its author or decision maker. Current implementation is a candidate baseline, not a demonstrated winner. The tracking/source-assessment foundation is the first delivery increment. Discussed runtime variants and controlled comparisons remain requested work to deliver in explicit slices; this direction does not select a physical storage architecture or adopt a winning method.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0096"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the explicit Owner request for experimental development and correct attribution; routine implementation choices remain agent-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Preserve the full Owner experimental-development objective rather than treating metadata delivery as completion of runtime comparisons."
         }
       ],
       "evidence": []

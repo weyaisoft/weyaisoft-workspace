@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 333,
+  "revision": 346,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3411,11 +3411,11 @@
     },
     {
       "id": "IMP-0036",
-      "revision": 2,
+      "revision": 5,
       "kind": "task",
-      "title": "Reconcile separate agent and tool transcript ownership before implementation",
-      "description": "Owner requires separate agent/tool transcripts with tool-owned history, diffs, timestamps and invocation links. Reconcile ownership, independent history, lifecycle, hierarchy, access and retention before evaluating storage choices. The existing one-journal/logical-view arrangement was agent-proposed; no identified Owner statement selected it as the required architecture. A direct lookup alone must not be assumed sufficient. Preserve original evidence and distinguish current implementation from approved requirements. Propose explicit schemas, module boundaries and actual-consumer acceptance after reconciliation; no replacement architecture is selected by this correction.",
-      "status": "draft",
+      "title": "Compare tool-owned transcript variants through a scoped implementation",
+      "description": "Owner requests alternatives implemented and compared under BRN-0096/REQ-0027. Prepare a common tool-owned-history contract for inputs/results/diffs/timestamps, instance/call/attempt lifetimes, authority, retention, independent history and agent links. Implement the agent-proposed VAR-0002 separate tool journals/index and VAR-0003 owned partitions/shared-store candidates in an isolated experimental slice, retaining VAR-0001 as observational control. Compare correctness, selective delivery, context/storage cost, recovery, latency and intervention through actual consumers and the configured native worker. Do not adopt a method that fails the Owner ownership requirement on speed alone. Exact module/schema revisions remain to be prepared; no physical choice is attributed to Owner. This work remains unfinished; the configured local-worker connection currently resets before generation, and no provider/staffing fallback is authorized.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0004",
@@ -3444,7 +3444,8 @@
         "BRN-0078",
         "BRN-0079",
         "BRN-0080",
-        "BRN-0081"
+        "BRN-0081",
+        "BRN-0096"
       ],
       "links": [
         {
@@ -3458,6 +3459,18 @@
           "relation": "implements",
           "reviewed_revision": 7,
           "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
+        },
+        {
+          "id": "ARC-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implement the explicit ownership/storage method comparison behind one behavioral contract."
+        },
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Deliver actual comparative runtime work after the tracking foundation."
         }
       ],
       "history": [
@@ -3468,6 +3481,157 @@
         {
           "revision": 2,
           "summary": "Correct the premature reduction of the Owner direction to a small lookup and preserve the real open architecture question."
+        },
+        {
+          "revision": 3,
+          "summary": "Preserve the requested architectural experiment as outstanding actionable work instead of reducing it to registry metadata or a lookup."
+        },
+        {
+          "revision": 4,
+          "summary": "Provide the required architecture support for the runtime experiment."
+        },
+        {
+          "revision": 5,
+          "summary": "Trace the Owner experimental-method requirement explicitly."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0037",
+      "revision": 3,
+      "kind": "task",
+      "title": "Implement feature variant provenance records and method comparison",
+      "description": "Build the authorized tracking foundation through a native local-worker contribution for the scoped record consumer/tests. Lead supplies the additive contract, actual source comparison and existing-method inventory, independent checks and attribution review. Register discussed transcript, continuity, repair and discovery alternatives with known/unknown implementation and evidence status. Compare actual methods with primary harness documentation/source without claiming undocumented absence or benchmark superiority. Preserve current runtime, published schemas, private evidence and explicit unresolved architecture choices. Implemented the additive owned variant/provenance contract, actual canonical inventory, append/validate/show consumer and primary-source method comparison. Native worker authored initial consumer/tests; lead repaired reviewed append/filter/reference/error and cleanup issues. Nine consumer, six protected CLI, three existing contract and three progress checks pass. Five families/twelve variants retain source/revision and actor distinctions. No transcript alternative, winner or specific Owner storage approval is invented. Fresh live comparison is separately inconclusive before generation because its inference route resets; historical evidence remains labelled.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the full experimental-development direction. Metadata/source comparison remains a bounded completed foundation; actual runtime alternatives and their comparisons remain unfinished. Attribution stays independent of approval."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the layout correction against the existing shared validator. Ownership, approval separation and method scope remain unchanged."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the explicit Owner request for experimental development and correct attribution; routine implementation choices remain agent-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Record the verified tracking/source-comparison foundation separately from unimplemented runtime alternatives and blocked live evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the explicitly requested local tracking mechanism and source comparison without converting implementation into adoption."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/feature-variants.md",
+          "check": "Implemented the additive owned variant/provenance contract, actual canonical inventory, append/validate/show consumer and primary-source method comparison. Native worker authored initial consumer/tests; lead repaired reviewed append/filter/reference/error and cleanup issues. Nine consumer, six protected CLI, three existing contract and three progress checks pass. Five families/twelve variants retain source/revision and actor distinctions. No transcript alternative, winner or specific Owner storage approval is invented. Fresh live comparison is separately inconclusive before generation because its inference route resets; historical evidence remains labelled.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0016",
+      "revision": 3,
+      "kind": "method",
+      "title": "Verify variant identity and independent decision/approval attribution",
+      "description": "Exercise actual registry validation, append and display consumers. Confirm Owner approval leaves agent decision maker unchanged, targets exact revisions, and does not approve a later version. Reject invalid actors, dangling PRD/variant/decision references, duplicate or rewritten versions and invalid append without changing original bytes. Preserve unknown attribution and historical reviewed revisions. Validate examples through the maintained contract; distinguish source inspection from measured comparisons and proposals from implemented variants. Actual CLI checks preserve agent decision maker when Owner approval is appended, pin approval to the earlier decision revision, reject malformed/dangling/replaced references without writes, preserve unknown attribution and maintain filtered cross-feature source links. Original missing-feature append and cross-feature filter regressions were reproduced before repair. Actual project data was appended and validated. Source comparison is not a competitor benchmark; failed fresh transport probes produce no semantic result.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the full experimental-development direction. Metadata/source comparison remains a bounded completed foundation; actual runtime alternatives and their comparisons remain unfinished. Attribution stays independent of approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the explicit Owner request for experimental development and correct attribution; routine implementation choices remain agent-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Record the verified tracking/source-comparison foundation separately from unimplemented runtime alternatives and blocked live evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the explicitly requested local tracking mechanism and source comparison without converting implementation into adoption."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/feature-variants.md",
+          "check": "Actual CLI checks preserve agent decision maker when Owner approval is appended, pin approval to the earlier decision revision, reject malformed/dangling/replaced references without writes, preserve unknown attribution and maintain filtered cross-feature source links. Original missing-feature append and cross-feature filter regressions were reproduced before repair. Actual project data was appended and validated. Source comparison is not a competitor benchmark; failed fresh transport probes produce no semantic result.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0017",
+      "revision": 1,
+      "kind": "method",
+      "title": "Compare tool-owned history implementations against explicit requirements",
+      "description": "For CMP-0001, freeze source/model/task/check revisions and the common ownership/access behavior before implementations. Verify real tool inputs/results/diffs/timing, cross-history references, restart/unknown effects, compaction/correction, missing artifacts and supported shared-instance behavior. Inspect actual receiving requests and independently checked actions. Measure source fidelity, selective retrieval, prompt/storage/write cost, latency and intervention with failed and inconclusive cases retained. The central-journal control is not presumed conforming or a winner. Use the configured native local worker; genuine route failure remains a blocker, not a reason to silently switch provider or fabricate results.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Verify actual methods rather than novelty by feature count."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Preserve tool ownership, source authority and useful context boundaries."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the actual comparison verification still owed separately from the completed metadata/source inventory."
         }
       ],
       "evidence": []

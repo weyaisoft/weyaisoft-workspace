@@ -1,0 +1,568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:feature-variants:1",
+  "title": "Feature variants, comparison evidence and separate decision/approval provenance",
+  "description": "Additive planning metadata. Immutable variant revisions differ from configuration schema versions and product milestones. Approval references a decision revision and never changes its maker. The registry selects no runtime behavior and installs no workflow enforcement.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "recorded_by": {
+      "$ref": "#/$defs/actor"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decision"
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/approval"
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/comparison"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "recorded_by",
+    "features",
+    "variants",
+    "decisions",
+    "approvals",
+    "comparisons"
+  ],
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "owner",
+            "agent",
+            "unknown"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ]
+    },
+    "planning_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(BRN|REQ|ARC|IMP|TST)-[0-9]{4,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ]
+    },
+    "version_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ]
+    },
+    "evidence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_inspection",
+            "historical_report",
+            "fixture",
+            "live",
+            "proposal"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "git_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "git_revision",
+        "claim"
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^FTR-[0-9]{4,}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planning_ref"
+          },
+          "minItems": 1
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/actor"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "requirement_refs"
+      ]
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^VAR-[0-9]{4,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "feature_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposed_by": {
+          "$ref": "#/$defs/actor"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planning_ref"
+          },
+          "minItems": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "proposed",
+                "implemented",
+                "retired"
+              ]
+            },
+            "git_revision": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "implemented_by": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/actor"
+              }
+            }
+          },
+          "required": [
+            "state",
+            "git_revision",
+            "paths"
+          ]
+        },
+        "hypotheses": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "advantages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "disadvantages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "advantages",
+            "disadvantages"
+          ]
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/actor"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "feature_id",
+        "name",
+        "proposed_by",
+        "source_refs",
+        "method",
+        "implementation",
+        "hypotheses"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{4,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "decided_by": {
+          "$ref": "#/$defs/actor"
+        },
+        "kind": {
+          "enum": [
+            "proposal",
+            "experiment_selection",
+            "implementation_selection",
+            "adoption",
+            "rejection"
+          ]
+        },
+        "variant_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/version_ref"
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planning_ref"
+          },
+          "minItems": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_ref"
+          }
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/actor"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "decided_by",
+        "kind",
+        "variant_refs",
+        "source_refs",
+        "rationale",
+        "evidence_refs"
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^APR-[0-9]{4,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approved_by": {
+          "$ref": "#/$defs/actor"
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/version_ref"
+        },
+        "scope": {
+          "enum": [
+            "experiment",
+            "implementation",
+            "adoption"
+          ]
+        },
+        "state": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "source_ref": {
+          "$ref": "#/$defs/planning_ref"
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/actor"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "approved_by",
+        "decision_ref",
+        "scope",
+        "state",
+        "source_ref"
+      ]
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CMP-[0-9]{4,}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "designed_by": {
+          "$ref": "#/$defs/actor"
+        },
+        "feature_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "variant_ref": {
+                "$ref": "#/$defs/version_ref"
+              }
+            },
+            "required": [
+              "label",
+              "variant_ref"
+            ]
+          }
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "completed",
+            "inconclusive"
+          ]
+        },
+        "controlled_factors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "varied_factors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_ref"
+          }
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "advantages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "disadvantages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "unknowns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "advantages",
+            "disadvantages",
+            "unknowns"
+          ]
+        },
+        "selection_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/version_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planning_ref"
+          },
+          "minItems": 1
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/actor"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "designed_by",
+        "feature_id",
+        "arms",
+        "status",
+        "controlled_factors",
+        "varied_factors",
+        "measures",
+        "evidence_refs",
+        "findings",
+        "selection_ref",
+        "source_refs"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed",
+                  "inconclusive"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

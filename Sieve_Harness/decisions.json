@@ -295,6 +295,16 @@
         "PRD/architecture.json",
         "docs/project-state.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Keep exact feature-variant revisions, comparison evidence, proposal/decision authors and scoped approvals as separate additive planning records. Owner approval of an agent choice never changes who proposed or decided it; unknown historical attribution remains unknown. An implemented slice is a candidate baseline, not a silent winner.",
+      "why": "Owner explicitly requires experimental method comparison and rejects attribution of agent decisions to Owner. The maintained consumer now proves actor/revision separation and preserves historical alternatives without selecting runtime behavior.",
+      "files": [
+        "feature-variants.json",
+        "docs/feature-variants.md",
+        "AGENTS.md"
+      ]
     }
   ]
 }
