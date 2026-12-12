@@ -191,6 +191,24 @@
         "tests/test_diagnostic_delivery.py",
         "docs/supervised-development-acceptance.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The normal local-worker profile omitted the implemented search_files capability. In the matched real-project baseline, file-only discovery stalled in nonexistent schema filename guesses and required an observed-nonprogress cancellation without producing a change.",
+      "fix": "Choose task-appropriate discovery capabilities explicitly; verify the exact dispatched tool definitions rather than assuming a registered tool is enabled. Preserve failed attempts and operator interventions. A search-enabled trial is separate evidence and does not establish a general speed or reliability benefit.",
+      "files": [
+        "docs/local-delegation.md",
+        "docs/supervised-development-acceptance.md"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The comparator accepted unrelated report/evaluation lineage and could present usage or timing deltas for a different task or artifact.",
+      "fix": "Check supplied report task/attempt/artifact/session and attached evaluation identity before comparison. Preserve legacy explicit correctness assertions without treating unbound usage/time as certified deltas. Validate the actual CLI on protected matching/conflicting inputs and preserve original failures.",
+      "files": [
+        "sieve_harness/diagnostics.py",
+        "tests/test_comparison_lineage.py"
+      ]
     }
   ]
 }

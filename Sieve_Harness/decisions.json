@@ -276,6 +276,15 @@
         "sieve_harness/development.py",
         "docs/supervised-development.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Comparison correctness uses explicitly bound independent assertions. Contradictory supplied report/evaluation task, attempt, artifact, known session or evaluation digest yields insufficient evidence; legacy unbound reports remain readable for explicit correctness without certifying cost deltas.",
+      "why": "The actual CLI accepted unrelated report lineage before repair. Protected matching/conflicting controls now verify the smallest compatible correction without changing published schemas or inventing measurements.",
+      "files": [
+        "sieve_harness/diagnostics.py",
+        "docs/supervised-development-acceptance.md"
+      ]
     }
   ]
 }
