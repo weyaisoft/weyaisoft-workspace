@@ -45,4 +45,8 @@ Broader conformance and comparative evaluation remain drafts under IMP-0001, TST
 
 The current graph represents implemented MVP components, not completion of every broader design candidate. Its projection and running HTTP service were checked against current canonical data; historical browser interaction checks remain documented separately in [the monitor guide](progress/README.md). No fresh browser interaction or visual-layout claim is made by this acceptance run.
 
-The recommended next step is to use the terminal MVP on one small disposable project and record any real task failures before expanding scope.
+## Follow-up PR review and disposable-project trial
+
+A targeted self-review reproduced a normal file-tool failure: if the configured byte limit split a UTF-8 character, decoding could reject an otherwise valid text file. The regression in `tests/test_runtime.py` failed before the change. The reader now decodes its bounded input incrementally and returns only complete characters after redaction/truncation; complete malformed input remains rejected. No schema or tool interface changed. Five scoped runtime/tool/privacy checks passed, including the actual HTTP/tool consumer. The original 41-test acceptance run above is retained as historical evidence; it was not repeated for this scoped file-read correction.
+
+The approved [fresh CSV-project trial](disposable-project-trial.md) also passed through the real terminal harness: six independent CLI cases, unchanged protected files, eight model calls and 9.301 seconds. Two unavailable-command attempts and a test failure against the seeded defect preceded recovery; all three remain recorded. This is one additional synthetic project, not proof of general reliability. The review was performed by the executing agent; no independent review or merge is claimed.

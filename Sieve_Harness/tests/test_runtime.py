@@ -189,6 +189,18 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((self.root / "outside").exists())
         self.assertEqual(self.events(runtime, "runtime.tool.finished")[-1]["payload"]["status"], "failed")
 
+    async def test_utf8_file_truncation_preserves_complete_characters(self):
+        self.config["tools"]["max_file_bytes"] = 4
+        (self.work / "unicode.txt").write_text("abc€tail")
+        runtime, _ = await self.runtime([
+            call("read_file", {"path": "unicode.txt"}), answer("Read the truncated prefix"),
+        ])
+        await runtime.run_turn("Read unicode.txt")
+        result = self.events(runtime, "runtime.tool.finished")[-1]["payload"]
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["coverage"], "truncated")
+        self.assertEqual(result["message"]["content"].split("\n", 1)[1], "abc")
+
     async def test_compaction_commit_and_newer_correction(self):
         runtime, provider = await self.runtime([answer("Noted"), answer("Noted"), answer("Old store SQLite"), answer("PostgreSQL")])
         await runtime.run_turn("Use SQLite. " + "Earlier detail. " * 40)

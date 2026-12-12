@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 91,
+  "revision": 95,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -674,7 +674,7 @@
     },
     {
       "id": "IMP-0005",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Build the local model, tools and journal vertical slice",
       "description": "Implement terminal invocation, replaceable local provider, workspace read/edit/command tools and private durable event journal. Verify the actual local tool/model path and configured credential exclusion.",
@@ -748,6 +748,10 @@
         {
           "revision": 5,
           "summary": "Correct the per-suite count against the actual test definitions; test outcomes are unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Record the compatible file-reader correction and actual consumer verification."
         }
       ],
       "evidence": [
@@ -764,6 +768,11 @@
         {
           "path": "docs/mvp-acceptance.md",
           "check": "Current parsed suite contains 21 runtime tests, all passing; the earlier 20-runtime count in the closeout evidence is superseded. The full automated total remains 41.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Targeted self-review reproduced UTF-8 truncation failure through the real read_file consumer. Its new regression failed before the fix; five scoped runtime/tool/privacy checks passed afterward. The fresh live CSV repair also exercised read/write/command tools and passed independent checks.",
           "result": "pass"
         }
       ]
@@ -1009,11 +1018,11 @@
     },
     {
       "id": "TST-0004",
-      "revision": 2,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Trial the terminal MVP on a fresh disposable CLI project",
-      "description": "Run one bounded local-model repair task on a new synthetic CSV command-line project through the real terminal/runtime tools. Confirm the seeded defect before the run; verify protected fixtures are unchanged and independently check normal, decimal, filtering and refund cases outside the agent workspace. Retain private journals and sanitized timing/context/tool/outcome evidence. This is a follow-up trial, not a general reliability comparison or a new feature direction. Execution has not begun. The trial is paused while Git tracking, checkpoint and publication policy are reviewed; no trial outcome is claimed.",
-      "status": "accepted",
+      "description": "The approved fresh CSV command-line project trial is complete and passed through the real terminal/local-model tools. The seeded baseline failed the supplied tests and passed only one of six independent CLI cases; the repaired source passed all six. Protected specification/tests/sample files were unchanged. Eight model calls took 9.301 seconds; the agent recovered from two unavailable python command attempts and one seeded-test failure, with no failed/cancelled turn. Private journals/configuration/source remain retained; sanitized evidence is in docs/disposable-project-trial.md and the reproducible runner is tests/live_project_trial.py. This is a bounded synthetic trial, not a general reliability comparison.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0072"
       ],
@@ -1033,9 +1042,27 @@
         {
           "revision": 2,
           "summary": "Preserve the unfinished authorized trial at the explicit pause."
+        },
+        {
+          "revision": 3,
+          "summary": "Continue the already approved trial after the publication interruption; preserve its original scope and verification."
+        },
+        {
+          "revision": 4,
+          "summary": "Record the executed approved disposable-project trial without hiding intermediate failures."
+        },
+        {
+          "revision": 5,
+          "summary": "Finish the previously approved trial and preserve its actual outcomes and limits."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/disposable-project-trial.md",
+          "check": "The fresh real-model terminal trial passed all six independent CSV CLI cases after the agent repaired the source. Protected specification/tests/sample hashes stayed unchanged. Baseline was rejected, dispatch hashes matched and configured credentials were absent from journals. Eight model calls took 9.301 seconds; two unavailable-command attempts and one seeded-test failure were retained as observed recovery/friction.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0005",

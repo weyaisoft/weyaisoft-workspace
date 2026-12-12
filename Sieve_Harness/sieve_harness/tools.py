@@ -1,4 +1,5 @@
 import asyncio
+import codecs
 import os
 from pathlib import Path
 
@@ -48,8 +49,10 @@ class Tools:
             lookahead = max((len(value.encode()) for value in self.redactor.secrets), default=0)
             with path.open("rb") as source:
                 data = source.read(limit + lookahead + 1)
-            safe = self.redactor.text(data.decode("utf-8"))
-            captured = safe.encode()[:limit].decode("utf-8", errors="replace")
+                at_end = not source.read(1)
+            text = codecs.getincrementaldecoder("utf-8")().decode(data, final=at_end)
+            safe = self.redactor.text(text)
+            captured = codecs.getincrementaldecoder("utf-8")().decode(safe.encode()[:limit], final=False)
             return "completed", captured, None, len(data) > limit
         if name == "write_file":
             path = self.path(arguments["path"])

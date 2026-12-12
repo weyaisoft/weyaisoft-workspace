@@ -64,6 +64,16 @@
         "docs/monorepo-rules.md",
         "PRD/brainstorm.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A bounded UTF-8 file read decoded an arbitrary byte slice as a complete document. A multibyte character split at the capture boundary made read_file fail on otherwise valid text; truncating decoded output could also insert a replacement character.",
+      "fix": "Decode bounded input incrementally, finalize only at observed EOF, redact before applying the output byte cap, and return complete UTF-8 characters with explicit truncated coverage. The actual-consumer regression must fail on the original behavior.",
+      "files": [
+        "sieve_harness/tools.py",
+        "tests/test_runtime.py",
+        "docs/mvp-acceptance.md"
+      ]
     }
   ]
 }

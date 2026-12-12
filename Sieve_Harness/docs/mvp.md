@@ -65,3 +65,5 @@ python3 -B tests/live_acceptance.py --report docs/mvp-live-results.json --author
 ```
 
 The live runner explicitly reads existing private local-provider settings and creates isolated synthetic workspaces plus retained private journals. It does not require that source of configuration for normal runtime use. It writes only sanitized aggregate evidence to the requested repository report. Repeated runs retain their private data until manual deletion. See [acceptance evidence](mvp-acceptance.md) for what passed and what remains unproven.
+
+The separate fresh-project trial is reproducible with `python3 -B tests/live_project_trial.py --report docs/disposable-project-trial.md --author EXECUTING_MODEL`. It repairs a disposable invoice CSV CLI, verifies protected files and checks additional CLI cases independently. Its report retains failed tool outcomes as well as the final verdict. Its private configuration is retained separately from the original acceptance workspace.
