@@ -274,17 +274,34 @@
     {
       "id": "session-scorecard",
       "label": "Session scorecard",
-      "subtitle": "Selected next slice",
-      "detail": "Planned standalone read-only CLI over journal evidence. Working report behavior requires implementation and actual-consumer verification; timers and automatic diagnosis follow separately.",
+      "subtitle": "Verified read-only reporting",
+      "detail": "Standalone text/JSON CLI validates captured journal prefixes and reports requests, usage, tool outcomes, coverage and uncertainty. Synthetic checks and nine retained worker sessions passed without source mutation. Timers and automatic diagnosis follow separately.",
       "column": 2,
       "row": 5,
       "phase": "runtime",
       "work_refs": [
-        "IMP-0022"
+        "IMP-0022",
+        "IMP-0023"
       ],
       "design_refs": [
         "REQ-0023",
         "ARC-0012"
+      ]
+    },
+    {
+      "id": "provider-budgets",
+      "label": "Provider-managed budgets",
+      "subtitle": "Verified opt-in v3 correction",
+      "detail": "Separates service token capacity from serialized bytes and configurable output/request/transport policies. Handles reported output limits and service-driven compaction with restoration. Focused checks and live smoke passed; proactive counting and full-window usability remain unverified. Worker auto-compaction is currently disabled in its private profile.",
+      "column": 0,
+      "row": 6,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0024"
+      ],
+      "design_refs": [
+        "REQ-0024",
+        "ARC-0013"
       ]
     }
   ],
@@ -414,6 +431,12 @@
       "to": "session-scorecard",
       "kind": "flow",
       "label": "observations"
+    },
+    {
+      "from": "provider-budgets",
+      "to": "provider",
+      "kind": "contract",
+      "label": "explicit policies"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 66,
+  "revision": 68,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -642,10 +642,10 @@
     },
     {
       "id": "ARC-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Separate immutable journal reading, scorecard projection and CLI rendering",
-      "description": "Selected slice architecture in docs/observability-first-slice.md: reuse Contracts and strict JSON for current v1/v2 events; a reader captures a per-segment byte cutoff and validates/deduplicates complete records without importing Journal or taking its writer lock. Projection correlates request and attempt identities, preserves unresolved/orphan/conflicting evidence, normalizes supported usage with missing counts, and references an owned versioned metrics report contract that reuses source references. JSON and text render the same validated report. No runtime mutation or automatic analysis is introduced.",
+      "description": "Selected slice architecture in docs/observability-first-slice.md: reuse Contracts and strict JSON for current v1/v2/v3 events; a reader captures a per-segment byte cutoff and validates/deduplicates complete records without importing Journal or taking its writer lock. Projection correlates request and attempt identities, preserves unresolved/orphan/conflicting evidence, normalizes supported usage with missing counts, and references an owned versioned metrics report contract that reuses source references. JSON and text render the same validated report. No runtime mutation or automatic analysis is introduced.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -672,6 +672,36 @@
         {
           "revision": 1,
           "summary": "Choose ordinary modular boundaries for the selected slice."
+        },
+        {
+          "revision": 2,
+          "summary": "Acknowledge additive budget-correction payload compatibility without changing report scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0013",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Add explicit provider-managed budget configuration",
+      "description": "Use a new owned runtime v3 configuration and additive payload definitions referencing immutable v1/v2 contracts. Do not rewrite old schemas. Preserve configured finite budgets and permit null to omit unsupported harness caps. In provider-managed mode, actual service capacity rejection drives optional compaction; reject and restore a nonfitting replacement without dropping original/later input. Keep finish reason separate from usage and no new timer/detector service.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091"
+      ],
+      "links": [
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use explicit units/policy and preserve legacy consumers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Choose the smallest supported mechanism after the counting mismatch probe."
         }
       ],
       "evidence": []

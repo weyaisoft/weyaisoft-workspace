@@ -3,10 +3,10 @@ import hashlib
 import os
 import uuid
 
-from .contracts import EXTENSION, load_config, read_credential
+from .contracts import BUDGET, EXTENSION, load_config, read_credential
 from .journal import Journal
 from .privacy import Redactor, canonical
-from .provider import LocalProvider
+from .provider import LocalProvider, ProviderError
 
 
 class ContextExhausted(RuntimeError):
@@ -35,7 +35,7 @@ class Runtime:
         self.closed = False
         self.turn_active = False
         try:
-            if config["schema_version"] == 2:
+            if config["schema_version"] >= 2:
                 from .toolset import WorkspaceTools
                 self.tools = WorkspaceTools(config, contracts, self.redactor, self.journal.path)
                 from .context import SourceContext
@@ -53,6 +53,7 @@ class Runtime:
                 kind, payload = event["event_type"], event["payload"]
                 if kind == "runtime.message.accepted" or kind == "runtime.tool.finished" or (
                     kind == "runtime.model.responded" and payload["purpose"] == "turn"
+                    and payload.get("finish_reason") != "length"
                 ):
                     self.history.append(payload["message"])
                     self.history_refs.append([self.journal.reference(event)])
@@ -62,6 +63,11 @@ class Runtime:
                     if len(self.history) != len(self.history_refs):
                         raise ValueError("Compaction source/context length mismatch")
                     self.context_ref = payload["new_context_ref"]
+                elif kind == "runtime.context.restored":
+                    self.history, self.history_refs = payload["messages"], payload["message_sources"]
+                    if len(self.history) != len(self.history_refs):
+                        raise ValueError("Restored source/context length mismatch")
+                    self.context_ref = payload["context_ref"]
             await self.emit("runtime.session.resumed" if self.journal.events else "runtime.session.started",
                             {"config_ref": self.config_ref,
                              "workspace_ref": hashlib.sha256(config["workspace"].encode()).hexdigest(),
@@ -108,6 +114,8 @@ class Runtime:
             "max_tokens": context["summary_output_tokens"] if summary else provider["output_tokens"],
             "temperature": provider["temperature"], "stream": False,
         }
+        if body["max_tokens"] is None:
+            body.pop("max_tokens")
         if self.context and not summary:
             body["messages"] = body["messages"][:1] + self.context.messages() + body["messages"][1:]
         definitions = self.tools.definitions()
@@ -120,21 +128,31 @@ class Runtime:
         return self.redactor.value(body)
 
     def estimate(self, body):
-        return len(canonical(body).encode()) + self.config["context"]["protocol_overhead"]
+        return len(canonical(body).encode()) + self.config["context"].get("protocol_overhead", 0)
 
     def fits(self, body):
+        if self.config["schema_version"] == 3:
+            return True
         context = self.config["context"]
         return self.estimate(body) + body["max_tokens"] + context["tool_reserve"] <= context["limit_tokens"]
 
     async def request(self, body, purpose="turn", provider=None, source_refs=None):
         request_id = str(uuid.uuid4())
+        if self.config["schema_version"] == 3:
+            await self.emit("runtime.context.budgeted", {"request_id": request_id,
+                "accounting": "provider_managed", "serialized_request_bytes": len(canonical(body).encode()),
+                "advertised_context_tokens": self.config["context"]["advertised_context_tokens"],
+                "output_limit_tokens": body.get("max_tokens")}, BUDGET + "budget_payload")
         sources = self.source_refs() if source_refs is None else source_refs
         if self.context and purpose == "turn":
             sources = list({canonical(reference): reference for reference in sources + self.context.references()}.values())
             await self.emit("runtime.context.composed", {"request_id": request_id,
                 "context_epoch_id": self.context_ref, "serialized_sha256": hashlib.sha256(canonical(body).encode()).hexdigest(),
                 "selections": self.context.manifest(), "active_paths": sorted(self.context.paths)}, EXTENSION + "composition_payload")
-        schema = lambda name: EXTENSION + name if self.config["schema_version"] == 2 else name
+        def schema(name):
+            if self.config["schema_version"] == 3 and name in {"request_payload", "response_payload"}:
+                return BUDGET + name
+            return EXTENSION + name if self.config["schema_version"] >= 2 else name
         self.contracts.validate(schema("request_payload"), {"request_id": request_id, "purpose": purpose,
             "config_ref": self.config_ref, "source_refs": sources, "body": body})
         request = await self.emit("runtime.model.requested", {
@@ -151,7 +169,7 @@ class Runtime:
         message = self.redactor.value(message)
         self.contracts.validate("message", message)
         aliases = []
-        if purpose == "turn" and self.config["schema_version"] == 2:
+        if purpose == "turn" and self.config["schema_version"] >= 2:
             for call in message.get("tool_calls", []):
                 if call["id"] in self.call_ids:
                     provider_id = call["id"]
@@ -162,11 +180,16 @@ class Runtime:
             "request_id": request_id, "purpose": purpose, "message": message,
             "part_id": str(uuid.uuid4()), "usage": self.redactor.value(usage),
         }
+        if self.config["schema_version"] == 3:
+            payload["finish_reason"] = getattr(provider or self.provider, "last_finish_reason", None)
         if aliases:
             payload["call_aliases"] = aliases
         event = await self.emit("runtime.model.responded", payload, schema("response_payload"), actor="agent", actor_id="main-agent",
-            derived=self.config["schema_version"] == 2,
+            derived=self.config["schema_version"] >= 2,
             sources=[self.journal.reference(request)])
+        if payload.get("finish_reason") == "length":
+            raise ProviderError("Provider output reached its reported limit; incomplete response was retained only as evidence",
+                                code="output_length_exceeded")
         if purpose == "turn":
             self.last_response_event_id = event["event_id"]
             self.history.append(message)
@@ -177,7 +200,7 @@ class Runtime:
         if self.context:
             await self.context.refresh()
         body = self.body()
-        if self.config["context"]["auto_compact"] and self.estimate(body) > self.config["context"]["compaction_trigger"]:
+        if self.config["schema_version"] < 3 and self.config["context"]["auto_compact"] and self.estimate(body) > self.config["context"]["compaction_trigger"]:
             from .compaction import compact
             await compact(self)
             if self.context:
@@ -186,6 +209,36 @@ class Runtime:
         if not self.fits(body):
             raise ContextExhausted("Context exhausted; original history and previous context are retained")
         return body
+
+    async def next_response(self):
+        try:
+            return await self.request(await self.prepare())
+        except ProviderError as error:
+            if self.config["schema_version"] != 3 or error.code != "context_length_exceeded":
+                raise
+        if not self.config["context"]["auto_compact"]:
+            raise ContextExhausted("Service context exhausted; original history is retained")
+        previous = list(self.history), list(self.history_refs), self.context_ref, self.journal.sequence
+        from .compaction import compact
+        if not await compact(self):
+            raise ContextExhausted("Service context exhausted; compaction did not replace the previous context")
+        try:
+            return await self.request(await self.prepare())
+        except ProviderError as error:
+            if error.code != "context_length_exceeded":
+                raise
+        messages, references, epoch, cutoff = previous
+        for event in self.journal.events:
+            if event["seq"] > cutoff and event["event_type"] == "runtime.message.accepted":
+                messages.append(event["payload"]["message"])
+                references.append([self.journal.reference(event)])
+        restored = {"context_ref": epoch, "messages": messages, "message_sources": references,
+                    "reason": "provider_rejected_compacted_context"}
+        restored_event = self.journal.append("runtime.context.restored", restored, BUDGET + "restored_payload")
+        self.history, self.history_refs, self.context_ref = messages, references, epoch
+        if self.hooks:
+            await self.hooks.observe(restored_event)
+        raise ContextExhausted("Service rejected compacted context; previous context and original history are retained")
 
     async def tool_result(self, call_id, attempt_id, status, output, exit_code, coverage):
         message = {"role": "tool", "tool_call_id": call_id,
@@ -196,7 +249,7 @@ class Runtime:
             "exit_code": exit_code, "coverage": coverage,
         }
         schema = "tool_result_payload"
-        if self.config["schema_version"] == 2:
+        if self.config["schema_version"] >= 2:
             payload["evidence"] = self.tools.evidence or {"tool": getattr(self, "active_tool_name", "unknown"), "manifest_revision": "unavailable"}
             schema = EXTENSION + schema
         intent = next((event for event in reversed(self.journal.events)
@@ -228,8 +281,10 @@ class Runtime:
         accepted = await self.accept_input(text)
         await self.emit("runtime.turn.started", {"input_event_id": accepted["event_id"]})
         try:
-            for _ in range(self.config["turn_max_requests"]):
-                response = await self.request(await self.prepare())
+            requests = 0
+            while self.config["turn_max_requests"] is None or requests < self.config["turn_max_requests"]:
+                response = await self.next_response()
+                requests += 1
                 calls = response.get("tool_calls", [])
                 if not calls:
                     if not response["content"]:

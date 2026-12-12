@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 181,
+  "revision": 199,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2151,11 +2151,11 @@
     },
     {
       "id": "IMP-0022",
-      "revision": 1,
+      "revision": 5,
       "kind": "task",
       "title": "Implement the standalone read-only journal scorecard",
-      "description": "Next implementation task in docs/observability-first-slice.md. Define the owned report schema/minimal synthetic template; implement the read-only reader, projection and explicit CLI; prove source immutability and data-quality semantics through the real command. Delegate suitable reader/projection/test work to the authorized local model with exact file ownership; lead owns contracts, independent adversarial checks, review and integration. Current turn selects and documents this task; implementation has not started.",
-      "status": "draft",
+      "description": "Implemented standalone read-only journal reader, report projection and text/JSON CLI. Twenty-three focused scorecard checks and independent reporting of nine retained local-worker sessions verify read-only operation, source cutoffs/recovery, identity conflicts, unresolved/orphan evidence, usage availability, privacy and runtime isolation. Lead rewrote the worker reader after reproducing three defects and authored projection/CLI and independent verification. See docs/scorecard-acceptance.md. No timer or detector is implemented.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2173,25 +2173,47 @@
         {
           "id": "ARC-0012",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Keep reader, derived report and renderers separated."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed additive v3 request/response support from the separately approved budget correction; read-only scorecard scope and boundaries remain unchanged."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Prepare the concrete next task without reporting planned code as implemented."
+        },
+        {
+          "revision": 2,
+          "summary": "Record approval to implement the previously selected scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Replace selection-time wording with verified consumer behavior and retained-history evidence."
+        },
+        {
+          "revision": 4,
+          "summary": "Attach verified implementation and consumer evidence."
+        },
+        {
+          "revision": 5,
+          "summary": "Standalone scorecard acceptance passed; diagnostic benefit and later instrumentation remain unproven."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/scorecard-acceptance.md",
+          "check": "23 scorecard checks pass through reader/projection and actual CLI consumers. Nine retained sessions independently reconcile 440 events, 41 requests, 40 responses and 69 tool results with unchanged source files.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0009",
-      "revision": 1,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Verify the scorecard CLI against valid, partial, conflicting and missing evidence",
       "description": "Selected-slice acceptance in docs/observability-first-slice.md: real CLI text/JSON outputs validate and agree; closed source bytes/files remain unchanged; active writer lock and partial tail are tolerated without mutation/recovery; missing zero and invalid usage differ; incomplete requests/attempts stay unknown; exact duplicate events count once and conflicts/invalid schema fail clearly; repeated provider IDs do not merge attempts; recovery boundaries preserve unresolved outcomes; summaries are separated without disappearing from totals. No raw content leakage, provider/module execution or arbitrary caps. Include retained local journals as read-only live-history input and known passing/failing fixtures.",
-      "status": "draft",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2211,9 +2233,163 @@
         {
           "revision": 1,
           "summary": "Define focused positive/negative checks for the selected implementation."
+        },
+        {
+          "revision": 2,
+          "summary": "Owner approval covers the selected slice and its focused verification."
+        },
+        {
+          "revision": 3,
+          "summary": "Record executed acceptance instead of planned tests."
+        },
+        {
+          "revision": 4,
+          "summary": "Focused positive/negative consumer and retained-journal checks passed."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/scorecard-acceptance.md",
+          "check": "Actual CLI text/JSON, held writer lock, partial/growing cutoffs, safe failures, usage availability, attempt correlation and import/process/write isolation passed. Independent retained-history checks preserved all source bytes and modes.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0023",
+      "revision": 3,
+      "kind": "task",
+      "title": "Prepare the scorecard report contract and synthetic template",
+      "description": "Bounded subtask of IMP-0022: define the authoritative metrics-report v1 schema, reusable usage/count/source shapes and a minimal synthetic report template; verify schema/template and rejected invalid forms before delegating the consumer. Contract preparation is not a working scorecard.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0090"
+      ],
+      "links": [
+        {
+          "id": "REQ-0023",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Prepare the selected scorecard data contract."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed additive v3 journal compatibility; the report v1 schema and synthetic contract preparation remain valid and separate from runtime verification."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track actual schema preparation separately from runtime completion."
+        },
+        {
+          "revision": 2,
+          "summary": "Attach verified contract preparation evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Contract preparation passed its bounded checks; reader and CLI remain pending."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/scorecard-acceptance.md",
+          "check": "Owned report schema and synthetic example validate. Two focused contract tests reject wrong units, negative counts, false zero for unavailable usage and raw payload fields. No CLI behavior is claimed.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0024",
+      "revision": 3,
+      "kind": "task",
+      "title": "Correct provider-managed worker budgets before scorecard continuation",
+      "description": "Implement and verify the v3 budget prerequisite, retain source/response evidence, migrate the private high-reasoning profile and prove dispatched bodies omit inherited caps. The available count endpoint differs from OpenAI prompt usage; record that limitation rather than using an unsupported conversion. Complete this lead-owned correction before further local delegation.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091"
+      ],
+      "links": [
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Repair the observed budget defect."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep new configuration/version compatibility explicit."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track corrective implementation separately from read-only reporting."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual v3 consumer and compatibility evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Provider-managed correction, private-profile migration and focused verification are complete."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/provider-managed-budgets.md",
+          "check": "10 corrective budget checks and 18 affected legacy checks pass. Two retained live requests use high reasoning, omit max_tokens and finish normally. Shared length-response guard regression controls fail without the fix; no full-window claim.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0010",
+      "revision": 3,
+      "kind": "automated_test",
+      "title": "Verify provider-managed limits and recovery through actual consumers",
+      "description": "Verify omitted/finite output settings, nullable transport limits and request count, finish reasons, capacity rejection, compaction retry/restore, cancellation and legacy behavior through real HTTP fixtures. Compare the exact live dispatched worker request and provider usage; no full-window or counter precision claim.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091"
+      ],
+      "links": [
+        {
+          "id": "REQ-0024",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Test the observed mismatch and explicit policy boundaries."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define focused corrective acceptance before code."
+        },
+        {
+          "revision": 2,
+          "summary": "Attach exercised HTTP/runtime boundaries and known counting limitations."
+        },
+        {
+          "revision": 3,
+          "summary": "Corrective acceptance passed without weakening caps or claiming tokenizer precision."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/provider-managed-budgets.md",
+          "check": "Omitted/finite output, nullable and finite HTTP transport policies across three framings, request counts, finish reasons, failed/cancelled compaction, restoration with newer input, restart, invalid configuration and live smoke bodies verified.",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }

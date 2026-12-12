@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "definition_revision": "1",
+  "source": {
+    "journal_id": null, "session_id": null, "stream_id": null,
+    "cutoff_kind": "per_segment_prefix", "segments": [], "event_count": 0,
+    "duplicate_event_count": 0, "partial_tail_bytes": 0, "first_event": null, "last_event": null
+  },
+  "sessions": {"started": 0, "resumed": 0, "closed": 0, "journal_recoveries": 0},
+  "turns": {"started": 0, "finished": 0, "failed": 0, "cancelled": 0, "unresolved": 0, "orphan_terminals": 0},
+  "requests": {
+    "total": {"requested": 0, "dispatched": 0, "responded": 0, "unresolved": 0, "orphan_dispatches": 0, "orphan_responses": 0},
+    "turn": {"requested": 0, "dispatched": 0, "responded": 0, "unresolved": 0, "orphan_dispatches": 0, "orphan_responses": 0},
+    "summary": {"requested": 0, "dispatched": 0, "responded": 0, "unresolved": 0, "orphan_dispatches": 0, "orphan_responses": 0},
+    "assessment": {"requested": 0, "dispatched": 0, "responded": 0, "unresolved": 0, "orphan_dispatches": 0, "orphan_responses": 0}
+  },
+  "usage": {
+    "mapping_revision": "openai_compatible:1", "response_count": 0,
+    "input_tokens": {"total": null, "reported_count": 0, "missing_count": 0, "invalid_count": 0, "unit": "tokens", "basis": "provider_reported"},
+    "output_tokens": {"total": null, "reported_count": 0, "missing_count": 0, "invalid_count": 0, "unit": "tokens", "basis": "provider_reported"},
+    "cached_input_tokens": {"total": null, "reported_count": 0, "missing_count": 0, "invalid_count": 0, "unit": "tokens", "basis": "provider_reported"},
+    "reasoning_tokens": {"total": null, "reported_count": 0, "missing_count": 0, "invalid_count": 0, "unit": "tokens", "basis": "provider_reported"}
+  },
+  "request_bytes": {"total": 0, "peak": 0, "unit": "bytes", "basis": "canonical_recorded_request_body"},
+  "tools": {
+    "requested": 0, "started": 0, "finished": 0, "unresolved": 0, "orphan_starts": 0, "orphan_results": 0,
+    "outcomes": {"completed": 0, "failed": 0, "cancelled": 0, "timed_out": 0, "unknown": 0},
+    "coverage": {"complete": 0, "partial": 0, "redacted": 0, "truncated": 0}, "by_tool": []
+  },
+  "compactions": {"requested": 0, "prepared": 0, "committed": 0, "failed": 0, "cancelled": 0},
+  "unavailable": ["monotonic_durations", "task_acceptance", "intervention_effort", "task_lineage", "cleanup"],
+  "warnings": []
+}

@@ -115,6 +115,16 @@
         "sieve_harness/toolset.py",
         "docs/integrated-tool-delivery-results.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A development profile reused advertised model tokens as a serialized-byte context limit and inherited an unsupported output allowance. Converted tool-bearing token counts also differed from actual provider usage.",
+      "fix": "Keep byte observations and token capacity separate, record counting uncertainty, and use explicit provider-managed policy until exact counting is available. Preserve service finish reasons and reject length-limited outputs before tools or derived-context commits.",
+      "files": [
+        "docs/provider-managed-budgets.md",
+        "tests/test_budget.py",
+        "sieve_harness/runtime.py"
+      ]
     }
   ]
 }

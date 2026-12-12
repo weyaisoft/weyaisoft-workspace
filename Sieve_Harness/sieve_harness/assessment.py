@@ -55,7 +55,11 @@ class LocalSummaryAssessor:
         config = runtime.config.get("summary_provider", runtime.config["provider"])
         provider = runtime.provider if config is runtime.config["provider"] else runtime.provider_factory(config)
         body = runtime.body([{"role": "user", "content": prompt}], summary=True, provider_config=config)
-        body["max_tokens"] = runtime.config["continuity"]["assessment"]["output_tokens"]
+        output_limit = runtime.config["continuity"]["assessment"]["output_tokens"]
+        if output_limit is None:
+            body.pop("max_tokens", None)
+        else:
+            body["max_tokens"] = output_limit
         body["response_format"] = {"type": "json_object"}
         if not runtime.fits(body):
             raise ValueError("Assessment source exceeds the configured request budget")

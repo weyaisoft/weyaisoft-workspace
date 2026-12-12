@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 99,
+  "revision": 100,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2954,6 +2954,25 @@
         {
           "revision": 1,
           "summary": "Exercise the delegated slice choice with the smallest useful, verifiable consumer."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0091",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Correct unsupported development-worker context and output budgets",
+      "description": "Owner challenges inherited limits and requires evidence-backed budget handling before scorecard delegation continues. The previous profile confused a 196608-token advertised service capacity with a serialized-byte estimator and inherited an unsupported output allowance. Correct that prerequisite while preserving failed runs and existing published configuration contracts. Service overflow rejects input without truncation at its reported capacity; the available count endpoint uses a different tool/message format and is not an exact OpenAI request counter. Implement an opt-in provider-managed configuration with no harness context/output/request-count cap unless explicitly configured; preserve external limit outcomes, finish reasons, cancellation and compaction failure semantics. Resume the already approved scorecard afterward; this is not approval of general timers or detectors.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit Owner correction and necessary budget prerequisite to the approved worker task."
         }
       ],
       "evidence": []
