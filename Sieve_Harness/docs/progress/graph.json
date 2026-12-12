@@ -270,6 +270,22 @@
       "design_refs": [
         "ARC-0001"
       ]
+    },
+    {
+      "id": "session-scorecard",
+      "label": "Session scorecard",
+      "subtitle": "Selected next slice",
+      "detail": "Planned standalone read-only CLI over journal evidence. Working report behavior requires implementation and actual-consumer verification; timers and automatic diagnosis follow separately.",
+      "column": 2,
+      "row": 5,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0022"
+      ],
+      "design_refs": [
+        "REQ-0023",
+        "ARC-0012"
+      ]
     }
   ],
   "edges": [
@@ -392,6 +408,12 @@
       "to": "source-context",
       "kind": "flow",
       "label": "candidates"
+    },
+    {
+      "from": "journal",
+      "to": "session-scorecard",
+      "kind": "flow",
+      "label": "observations"
     }
   ]
 }

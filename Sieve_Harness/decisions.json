@@ -207,6 +207,15 @@
         "sieve_harness/toolset.py",
         "docs/integrated-runtime.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Keep observability reading and projection separate from the runtime writer/recovery path. The first scorecard consumes immutable journal prefixes and existing schema references without creating writer state, repairing history, loading runtime capabilities or inferring missing measurements.",
+      "why": "The current Journal constructor creates locks/append files and may recover a partial segment. A separate read-only consumer is necessary to make observation nonmutating and to provide trustworthy inputs for later timers and advisory detectors.",
+      "files": [
+        "docs/observability-first-slice.md",
+        "sieve_harness/journal.py"
+      ]
     }
   ]
 }

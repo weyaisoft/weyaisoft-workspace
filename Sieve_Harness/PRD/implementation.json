@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 174,
+  "revision": 181,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2041,10 +2041,10 @@
     },
     {
       "id": "IMP-0020",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
-      "title": "Agree the first metrics definitions and minimal actual-consumer increment",
-      "description": "The recommended metrics are accepted into the plan. Next agree exact definitions and minimal contracts: a truly read-only journal report first; then monotonic elapsed timing, request terminal outcomes, usage availability, verification and task lineage where needed. Preserve immutable published schemas, current single-stream limits and actual-consumer checks for success/failure, cancellation, missing data, interruption and restart. The reader must not open Journal as a writer or perform recovery. Expensive resource profiling/export remain optional. This task remains draft; Owner requested planning, not runtime implementation.",
+      "title": "Deliver metrics incrementally from a read-only scorecard foundation",
+      "description": "The metric and timing/detection directions are accepted into the plan. Lead selects the standalone read-only journal scorecard as the next bounded implementation slice in docs/observability-first-slice.md. It uses current evidence and exposes unavailable measurements honestly. Follow with monotonic durations/request terminal outcomes, then deterministic bottleneck findings and matched regression comparisons. Keep source/configuration/definition provenance, privacy, current single-stream limits and immutable published contracts. This parent remains unimplemented; detailed selected-slice tasks carry actual progress.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2061,8 +2061,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the accepted planning baseline and revised draft read-only storage boundary."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed accepted evidence/reporting architecture and the first-slice selection."
         }
       ],
       "history": [
@@ -2073,16 +2073,20 @@
         {
           "revision": 2,
           "summary": "Advance the plan from selecting metric families to defining precise observation contracts without starting code."
+        },
+        {
+          "revision": 3,
+          "summary": "Replace the resolved metric-family selection step with the concrete chosen implementation order."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0021",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
-      "title": "Agree timer boundaries and initial automatic detection policies before implementation",
-      "description": "Draft sequence: define observation/metric/diagnostic contracts and selected baseline semantics; prepare the true read-only report; implement and verify timing/request terminal outcomes once approved; add deterministic repeated-partial-search and phase-concentration signals; then add matched correctness/resource regressions with explicit calibrated thresholds and no behavioral gates. Prefer end-of-turn and after-check reporting initially; live in-flight notices are a separate choice. Measure detector overhead and validate noisy/insufficient controls before claiming benefit. No timer/detector runtime is implemented by planning.",
+      "title": "Stage timers and advisory detectors after the scorecard reader",
+      "description": "Draft sequence: define observation/metric/diagnostic contracts and selected baseline semantics; prepare the true read-only report; implement and verify timing/request terminal outcomes once approved; add deterministic repeated-partial-search and phase-concentration signals; then add matched correctness/resource regressions with explicit calibrated thresholds and no behavioral gates. Prefer end-of-turn and after-check reporting initially; live in-flight notices are a separate choice. Measure detector overhead and validate noisy/insufficient controls before claiming benefit. No timer/detector runtime is implemented by planning. Owner accepts this direction into the plan. Implement the selected read-only scorecard first; subsequent stages add timer/request observations, pattern findings and then baseline regression comparison. This planning turn does not claim any detector is implemented.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2094,20 +2098,24 @@
         {
           "id": "REQ-0022",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Stage requested diagnosis behind trustworthy evidence and explicit policy choices."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed folded timing/detector scope and staged read-only prerequisite."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Keep modules small, optional where applicable and source-linked."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed folded timing/detector scope and staged read-only prerequisite."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Preserve proposed build order and the next material choices."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the detector work with accepted direction and chosen prerequisite slice."
         }
       ],
       "evidence": []
@@ -2129,14 +2137,80 @@
         {
           "id": "REQ-0022",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Prove observations and diagnostic limits before effective-detection claims."
+          "reviewed_revision": 2,
+          "review_note": "Retain the broad draft verification matrix for accepted direction; execute only checks relevant to each implemented slice."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Specify positive and negative acceptance cases while implementation is still draft."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0022",
+      "revision": 1,
+      "kind": "task",
+      "title": "Implement the standalone read-only journal scorecard",
+      "description": "Next implementation task in docs/observability-first-slice.md. Define the owned report schema/minimal synthetic template; implement the read-only reader, projection and explicit CLI; prove source immutability and data-quality semantics through the real command. Delegate suitable reader/projection/test work to the authorized local model with exact file ownership; lead owns contracts, independent adversarial checks, review and integration. Current turn selects and documents this task; implementation has not started.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0090"
+      ],
+      "links": [
+        {
+          "id": "REQ-0023",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the selected read-only report consumer."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep reader, derived report and renderers separated."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Prepare the concrete next task without reporting planned code as implemented."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0009",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Verify the scorecard CLI against valid, partial, conflicting and missing evidence",
+      "description": "Selected-slice acceptance in docs/observability-first-slice.md: real CLI text/JSON outputs validate and agree; closed source bytes/files remain unchanged; active writer lock and partial tail are tolerated without mutation/recovery; missing zero and invalid usage differ; incomplete requests/attempts stay unknown; exact duplicate events count once and conflicts/invalid schema fail clearly; repeated provider IDs do not merge attempts; recovery boundaries preserve unresolved outcomes; summaries are separated without disappearing from totals. No raw content leakage, provider/module execution or arbitrary caps. Include retained local journals as read-only live-history input and known passing/failing fixtures.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0090"
+      ],
+      "links": [
+        {
+          "id": "REQ-0023",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Verify the next actual consumer and its safety boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define focused positive/negative checks for the selected implementation."
         }
       ],
       "evidence": []
