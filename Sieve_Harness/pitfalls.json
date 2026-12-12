@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "pitfalls": [
+    {
+      "date": "2026-12-11",
+      "text": "Historical Sieve read-back and approval holds imposed repeated confirmations and could obstruct their own disabling path; the audit records this failure mode.",
+      "fix": "Keep continuity advisory and modular. Do not import automatic holds, tool vetoes or completion gates; any enforcement requires a separately approved direction.",
+      "files": [
+        "AGENTS.md",
+        "docs/feature-audit.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "A standalone HTML/SVG graph using host-supplied theme variables rendered blank black nodes in the file viewer because those variables were absent. Inline themed preview alone did not detect the failure.",
+      "fix": "Supply missing theme tokens without replacing existing host values; verify the saved document in an isolated unthemed frame in dark and light modes, including visible node text and graph interactions.",
+      "files": [
+        "PRD/mockups/REQ-0014.html",
+        "docs/mockups/README.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "A successful xdg-open exit was reported as a visible browser launch without checking the desktop. Subsequent inspection found no browser process.",
+      "fix": "Launch the configured browser directly when needed and check desktop window identity before claiming it opened. Keep a launched process, loaded window title and visible page content as separate observations.",
+      "files": [
+        "docs/mockups/README.md",
+        "docs/project-state.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "An SVG sized to 100 percent of an unconstrained desktop document enlarged a graph intended for an inline preview into oversized nodes. Earlier narrow preview checks did not cover the external desktop viewport.",
+      "fix": "Constrain graph and document widths independently and test the served page at desktop and narrow viewport sizes.",
+      "files": [
+        "PRD/mockups/REQ-0014.html",
+        "docs/mockups/README.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Illustrative release tabs with implemented states remained accessible after a graph became a working progress view. Example labels were insufficient to prevent confusion with actual implementation.",
+      "fix": "Exclude illustrative data from the live monitor. Derive status from scoped work records and evidence, display exact record revisions, and distinguish schema preparation from runtime behavior.",
+      "files": [
+        "docs/progress/README.md",
+        "scripts/serve_progress.py"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Progress tests inherited canonical work references and evidence assumptions from the earlier planning baseline; adding implemented runtime tasks caused fixture errors and invalid status expectations.",
+      "fix": "Build explicit synthetic work states in isolated record copies and derive phase references from the graph; keep production evidence requirements intact.",
+      "files": [
+        "tests/test_live_progress.py",
+        "docs/mvp-acceptance.md"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A prior shared-rule migration adopted staged records and worktree isolation but omitted the documented commit/push/PR sequence. Differing sibling planning and review formats were described too broadly as absence of a shared workflow.",
+      "fix": "Compare shared README rules separately from sibling-specific policy, map each relevant rule into active instructions, document exclusions explicitly and verify adoption coverage. Preserve task-specific publication restrictions without treating the standing workflow as unresolved.",
+      "files": [
+        "AGENTS.md",
+        "docs/monorepo-rules.md",
+        "PRD/brainstorm.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0003",
+  "revision": 47,
+  "document": "architecture",
+  "status": "draft",
+  "title": "Sieve Harness architecture",
+  "items": [
+    {
+      "id": "ARC-0001",
+      "revision": 6,
+      "kind": "interface",
+      "title": "Lifecycle event and hook interface",
+      "description": "Draft boundary: the runtime emits ordered immutable lifecycle events after the relevant durable state transition. A registry owns explicit subscriptions, versions/dependencies and disposal. Internal module and external process bindings use the same native event/source definitions; observers and selected result providers have separate outcome contracts. The runtime validates, sequences and commits. Prepare shared registration/invocation/outcome schemas and a minimal template now; stage runner implementation independently. The external protocol proposal uses versioned JSON stdin/stdout with explicit argv, private environment policy, invocation IDs, deadlines/cancellation and output/failure coverage. No optional observer is required for journaling; disabled registrations do not load or launch. Process execution does not imply sandboxing. Detailed draft: docs/hook-contract.md. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved foundation scope: prepare contracts for expected capabilities, including both hook execution modes; detailed APIs and runtime delivery remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 5,
+          "summary": "Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 6,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0002",
+      "revision": 8,
+      "kind": "data_model",
+      "title": "Session journal and context projection",
+      "description": "Draft boundary: docs/transcript-contract.md specifies the proposed native envelope and lifecycle information. A replaceable journal backend exposes ordered append and source/range lookup; one owner serializes each physical journal while preserving per-stream sequence and causality. Context projections and artifacts cite stable source content and complete/redacted/truncated coverage. A checkpoint names the journal/stream and last completed event, with a versioned consumer view; results resolve call/attempt identity even across checkpoints. Recovery loads a valid committed boundary and marks unresolved external outcomes unknown. JSONL is the proposed backend. REQ-0015 settles private local retention outside Git until manual deletion, with no automatic expiry and configured credentials excluded. docs/storage-recovery-contract.md proposes acknowledged durable boundaries, credential-safe persistence and deletion ownership. Exact schema names, synchronization, flush guarantees, deletion/export mechanisms and broader arbitrary-secret handling remain draft. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved retention/credential constraint; detailed storage and runtime implementation remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Keep the new native contract linked to its requirement."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the journal architecture with native-source provenance and reader invariants."
+        },
+        {
+          "revision": 4,
+          "summary": "Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 6,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 7,
+          "summary": "Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 8,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0003",
+      "revision": 10,
+      "kind": "component",
+      "title": "Compaction policy and summary provider",
+      "description": "Draft boundary: a replaceable budget policy selects a safe source range and a summarizer provider produces a candidate. The harness validates references, causal tool groups, current retained tail and request size, then records the commit through the journal. Summary generation does not own or rewrite transcript files. Cancellation and source cutoffs prevent losing newer input; semantic-fidelity evaluation remains separate from transaction validity. Use the refined source-cutoff, summary-identity, assessment-cache and request-composition contract in docs/transcript-contract.md. Optional bucket state must not be the only input when it has not yet read current source events. Any semantic repair remains a fallible module without tool vetoes. REQ-0016 approves local summarizer selection and previous-context/exhaustion behavior. templates/schemas/summarizer.schema.json owns the draft configuration/request/outcome contract, and templates/summarizer.json is the default scaffold; source/content references reuse shared native lookups. The consumer still needs local-reference resolution, safe delivery, candidate/source matching, fit checks and durable commit. Schema checks are not runtime recovery evidence. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 8,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved local summarizer policy and safe previous-context/exhaustion outcome; concrete runtime consumers remain unimplemented."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Keep the new native contract linked to its requirement."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile compaction boundaries with the examined historical failures."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 5,
+          "summary": "Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 6,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 7,
+          "summary": "Origins follow the links: Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 8,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        },
+        {
+          "revision": 9,
+          "summary": "Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 10,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0004",
+      "revision": 7,
+      "kind": "interface",
+      "title": "Native transcript reader and modular derived views",
+      "description": "Draft boundary: a native reader exposes typed events/segments, exact source spans, instruction snapshots, correlated tool observations, artifacts, compaction metadata and consumer checkpoints. Rebuilt Sieve_Harness modules consume the native contract. Namespaced extractors publish versioned derived views with coverage and uncertainty; they do not rewrite raw source or grant origin authority. The historical bucket mapping is documentation, not a mandatory ten-bucket core. Existing Sieve implementations are references; no Sieve_Core compatibility adapter or sibling change is planned. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 8,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 4,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 6,
+          "summary": "Origins follow the links: Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 7,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0005",
+      "revision": 1,
+      "kind": "component",
+      "title": "Local live progress projection and viewer",
+      "description": "Owner-authorized progress tooling: a loopback-only server resolves a versioned graph definition against canonical PRD records, validates inputs and emits a derived graph with exact record revisions, phase-specific aggregate statuses and a stable revision digest. The renderer polls this data, preserves selection and marks failed/stale refresh visibly. Design references never establish completed work; implementation sources require retained evidence. Serve only the viewer, schema and derived progress endpoints. Preserve original mock evidence separately; no illustrative versions appear in the active monitor. This component is development visibility tooling, not harness runtime implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0069"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Reviewed live-monitor acceptance and bounded verification; original mock approval remains historical, and release history is not claimed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the concrete live monitoring boundary within the requested feature scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0006",
+      "revision": 1,
+      "kind": "component",
+      "title": "Small terminal runtime and local provider/tool boundary",
+      "description": "Use Python standard-library asynchronous HTTP/subprocess capabilities plus the existing JSON Schema validator. Own the terminal/model loop and expose separate provider, tools, journal, context/compaction and hook interfaces. Workspace file tools resolve paths within their root; command tools run in that workspace with cancellation and explicit status. Local provider configuration and credentials remain private, with no metered fallback. Provider request composition is observed at dispatch. Validate configuration/data through owned schemas. Runtime state and actual endpoint/model choices are not committed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0070",
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implement the approved terminal/model/tool acceptance."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Use the authoritative journal for actual execution and request history."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Apply private retention and configured-credential exclusions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Choose the minimal runtime stack within the delegated MVP scope."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

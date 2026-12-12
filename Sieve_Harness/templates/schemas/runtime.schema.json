@@ -1,0 +1,1254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:runtime:1",
+  "title": "MVP runtime and public module contracts",
+  "description": "Owned MVP definitions. Event payloads name an owned schema and are validated through the local registry. Existing summarizer draft primitives/configuration are referenced rather than duplicated.",
+  "$defs": {
+    "event_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "journal_id",
+        "stream_id",
+        "event_id"
+      ],
+      "properties": {
+        "journal_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "stream_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "event_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "coverage": {
+      "enum": [
+        "complete",
+        "partial",
+        "redacted",
+        "truncated"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "owner",
+            "agent",
+            "tool",
+            "harness",
+            "peer",
+            "external",
+            "unknown"
+          ]
+        },
+        "id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "runtime",
+            "adapter",
+            "tool",
+            "addon"
+          ]
+        },
+        "id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "part_id",
+        "captured_sha256",
+        "start_byte",
+        "end_byte"
+      ],
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/event_ref"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "captured_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "start_byte": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_byte": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "journal_id",
+        "stream_id",
+        "event_id",
+        "seq",
+        "consumer_ref",
+        "projection_version"
+      ],
+      "properties": {
+        "journal_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "stream_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "event_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "consumer_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "projection_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "function_call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "function"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "type": {
+          "const": "function"
+        },
+        "function": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "arguments"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arguments": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "content"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ]
+        },
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/function_call"
+          }
+        },
+        "tool_call_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tool_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "function"
+      ],
+      "properties": {
+        "type": {
+          "const": "function"
+        },
+        "function": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "description",
+            "parameters"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_url",
+        "model",
+        "timeout_seconds",
+        "output_tokens",
+        "max_response_bytes",
+        "temperature"
+      ],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential_env": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_response_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reasoning_effort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "credential_file": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "not": {
+        "required": [
+          "credential_env",
+          "credential_file"
+        ]
+      }
+    },
+    "read_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "write_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "content"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "command_args": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hook_registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "events",
+        "capability",
+        "execution",
+        "timeout_seconds",
+        "max_output_bytes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "capability": {
+          "enum": [
+            "observer",
+            "summary_provider"
+          ]
+        },
+        "execution": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "module",
+                "entrypoint"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "internal"
+                },
+                "module": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "entrypoint": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "argv",
+                "cwd_ref",
+                "environment_allowlist"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "external"
+                },
+                "argv": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cwd_ref": {
+                  "enum": [
+                    "workspace"
+                  ]
+                },
+                "environment_allowlist": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "workspace",
+        "state_dir",
+        "provider",
+        "instructions",
+        "context",
+        "tools",
+        "hooks",
+        "summarizer",
+        "turn_max_requests"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "workspace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auto_compact",
+            "limit_tokens",
+            "output_reserve",
+            "tool_reserve",
+            "protocol_overhead",
+            "compaction_trigger",
+            "recent_turns",
+            "summary_output_tokens"
+          ],
+          "properties": {
+            "auto_compact": {
+              "type": "boolean"
+            },
+            "limit_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_reserve": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tool_reserve": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "protocol_overhead": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compaction_trigger": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "recent_turns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "summary_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "summary_hook_id": {
+              "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "command_timeout_seconds",
+            "kill_grace_seconds",
+            "max_output_bytes",
+            "max_file_bytes"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "read_file",
+                  "write_file",
+                  "run_command"
+                ]
+              }
+            },
+            "command_timeout_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "kill_grace_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max_output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_file_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hook_registration"
+          }
+        },
+        "summarizer": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/config"
+        },
+        "summary_provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "turn_max_requests": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "event_type",
+        "event_version",
+        "event_id",
+        "journal_id",
+        "session_id",
+        "stream_id",
+        "seq",
+        "recorded_at",
+        "producer",
+        "actor",
+        "provenance",
+        "causes",
+        "coverage",
+        "payload_schema",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "journal_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "session_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "stream_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "$ref": "#/$defs/producer"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "attribution",
+            "sources"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "native",
+                "imported",
+                "derived"
+              ]
+            },
+            "attribution": {
+              "enum": [
+                "observed",
+                "declared",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/event_ref"
+              }
+            }
+          }
+        },
+        "causes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event_ref"
+          }
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "payload_schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "lifecycle_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "config_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "workspace_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "input_event_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "output_event_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "context_epoch_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "message_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message",
+        "part_id"
+      ],
+      "properties": {
+        "message": {
+          "$ref": "#/$defs/message"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "request_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "purpose",
+        "config_ref",
+        "source_refs",
+        "body"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary"
+          ]
+        },
+        "config_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event_ref"
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "messages",
+            "max_tokens",
+            "stream",
+            "temperature"
+          ],
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "messages": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/message"
+              }
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stream": {
+              "const": false
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tool_definition"
+              }
+            },
+            "reasoning_effort": {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "response_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "purpose",
+        "message",
+        "usage",
+        "part_id"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary"
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/message"
+        },
+        "usage": {
+          "type": "object"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "tool_request_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call_id",
+        "attempt_id",
+        "name",
+        "arguments_json"
+      ],
+      "properties": {
+        "call_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments_json": {
+          "type": "string"
+        }
+      }
+    },
+    "tool_started_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call_id",
+        "attempt_id"
+      ],
+      "properties": {
+        "call_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "tool_result_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call_id",
+        "attempt_id",
+        "status",
+        "message",
+        "exit_code",
+        "coverage",
+        "part_id"
+      ],
+      "properties": {
+        "call_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timed_out",
+            "unknown"
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/message"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "part_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        }
+      }
+    },
+    "compaction_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compaction_id",
+        "source_snapshot_ref",
+        "prior_context_ref",
+        "source_refs"
+      ],
+      "properties": {
+        "compaction_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_snapshot_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "prior_context_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event_ref"
+          }
+        },
+        "new_context_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "summary_text": {
+          "type": "string"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "error": {
+          "type": "string"
+        },
+        "input_estimate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_estimate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message_sources": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/event_ref"
+            }
+          }
+        }
+      }
+    },
+    "compaction_commit_payload": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/compaction_payload"
+        },
+        {
+          "required": [
+            "new_context_ref",
+            "summary_text",
+            "messages",
+            "message_sources"
+          ]
+        }
+      ]
+    },
+    "summary_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "compaction_id",
+        "source_snapshot_ref",
+        "prior_context_ref",
+        "source_refs",
+        "messages",
+        "instructions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "compaction_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_snapshot_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "prior_context_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event_ref"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "summary_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compaction_id",
+        "source_snapshot_ref",
+        "summary_text"
+      ],
+      "properties": {
+        "compaction_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "source_snapshot_ref": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "summary_text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hook_invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "protocol_version",
+        "invocation_id",
+        "attempt_id",
+        "hook_id",
+        "capability",
+        "event"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "protocol_version": {
+          "const": 1
+        },
+        "invocation_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "hook_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "capability": {
+          "enum": [
+            "observer",
+            "summary_provider"
+          ]
+        },
+        "event": {
+          "$ref": "#/$defs/event"
+        },
+        "request": {
+          "$ref": "#/$defs/summary_input"
+        }
+      }
+    },
+    "hook_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "protocol_version",
+        "invocation_id",
+        "attempt_id",
+        "hook_id",
+        "status"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "protocol_version": {
+          "const": 1
+        },
+        "invocation_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "hook_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timed_out",
+            "unknown"
+          ]
+        },
+        "proposal": {
+          "$ref": "#/$defs/summary_proposal"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "hook_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hook_id",
+        "invocation_id",
+        "attempt_id"
+      ],
+      "properties": {
+        "hook_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "invocation_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "attempt_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timed_out",
+            "unknown"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/hook_result"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "recovery_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous_segment",
+        "partial_bytes",
+        "captured_sha256"
+      ],
+      "properties": {
+        "previous_segment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partial_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "captured_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "dispatch_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "purpose",
+        "serialized_sha256"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:summarizer:draft:1#/$defs/opaque_ref"
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary"
+          ]
+        },
+        "serialized_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

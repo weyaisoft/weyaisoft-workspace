@@ -1,0 +1,2194 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0001",
+  "revision": 71,
+  "document": "brainstorm",
+  "status": "draft",
+  "title": "Sieve Harness brainstorm",
+  "items": [
+    {
+      "id": "BRN-0001",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Small standalone harness",
+      "description": "A small standalone harness with full control of the agent loop and replaceable feature modules.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0002",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Own the agent runtime",
+      "description": "Own the agent loop, tool execution, context and compaction; do not depend on another harness.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0003",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Isolated project worktree",
+      "description": "Develop within Sieve_Harness in an isolated monorepo worktree.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0003"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0004",
+      "revision": 1,
+      "kind": "decision",
+      "title": "First continuity validation milestone",
+      "description": "Validate compaction recovery, restart continuity and context deduplication as the first continuity milestone.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0004"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0005",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Modular features without recurring holds",
+      "description": "Keep features modular and avoid recurring approval holds or workflow gates.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0005"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0006",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Professional repository content",
+      "description": "Keep repository content professional, impersonal and free of conversation excerpts.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0006"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0007",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Approve settled planning before implementation",
+      "description": "Settle the brainstorm and plan before implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0007"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0008",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review needs before selecting core",
+      "description": "Map agent needs and inspect other harness mechanisms before selecting the final core.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0008"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0009",
+      "revision": 2,
+      "kind": "decision",
+      "title": "Local inference experiment target",
+      "description": "Use configurable local inference for initial experiments. The model selected for the first bounded verification is recorded in docs/strata-verification.json; it is an experiment target, not a permanent runtime requirement. OpenCode remains an optional reference harness.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0009"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Separate replaceable experiment selections from durable requirements; preserve exact tested build identity in evidence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0010",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Passive tool-result evidence",
+      "description": "Passive tool-result evidence. Planning state: later_candidate. No implementation approval.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0010"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0011",
+      "revision": 2,
+      "kind": "idea",
+      "title": "Configurable efficiency prompt",
+      "description": "Owner approved adding efficiency guidance to active repository instructions. AGENTS.md contains focused reading, concise communication and tool output, batching of independent work, fail-fast checks and evidence-based stopping; CLAUDE.md imports the guidance. Approval covers this standing instruction change only. The configurable runtime prompt remains a draft without implementation approval; delivery and measured benefit are untested.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0011"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Record approval and adoption of the repository efficiency header while retaining the separate runtime feature as an unapproved draft."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0012",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Shared record alignment",
+      "description": "Owner approved the selective monorepo tracking migration on 2026-12-11. This approves record/tool/rule alignment only; harness implementation remains unapproved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0012"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0013",
+      "revision": 1,
+      "kind": "open_question",
+      "title": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met?",
+      "description": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met?",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0013"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0014",
+      "revision": 1,
+      "kind": "open_question",
+      "title": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later?",
+      "description": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later?",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0014"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0015",
+      "revision": 1,
+      "kind": "open_question",
+      "title": "What single end-to-end task and interface should the first usable version provide?",
+      "description": "What single end-to-end task and interface should the first usable version provide?",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0015"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0016",
+      "revision": 1,
+      "kind": "open_question",
+      "title": "What are the minimum runtime/module boundaries, implementation stack and success criteria?",
+      "description": "What are the minimum runtime/module boundaries, implementation stack and success criteria?",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0016"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0017",
+      "revision": 2,
+      "kind": "standing_rule",
+      "title": "Configurable provider and model selection",
+      "description": "Treat provider, model and server-build choices as replaceable experiment configuration rather than standing runtime requirements. Exact observed versions, capabilities and unverified limits belong in experiment evidence. A successful smoke check establishes only the behavior actually exercised.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0017"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Separate replaceable experiment selections from durable requirements; preserve exact tested build identity in evidence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0018",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning constraint 2",
+      "description": "Historical test results are evidence to assess, not proof that a feature belongs in the new core.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0018"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0019",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning constraint 3",
+      "description": "Project-root AGENTS.md contains the active repository instructions; CLAUDE.md imports them.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0019"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0020",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning constraint 4",
+      "description": "Keep the brainstorm, plan and project-state summary aligned as decisions and verified progress change.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0020"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0021",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning constraint 5",
+      "description": "Needs buckets are a design checklist, not an approved fixed memory schema or a requirement for one module per bucket.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0021"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0022",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning constraint 6",
+      "description": "Documented mechanisms in other harnesses are not evidence that adopting them improves outcomes here.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0022"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0023",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Bounded Strata verification",
+      "description": "Qwen4-35B-A3B UD-IQ4_XS. Configured model alias matches live server metadata; weight provenance and hash have not been verified.\n\nLocal inference; selected to avoid metered provider charges during experiments.\n\nCall Strata directly over its chat-completions HTTP interface from a provider adapter; the standalone harness owns the agent loop and tools.\n\nOptional external baseline for comparison, not the model server or a required dependency.\n\nObserved smoke behavior: Server reports Strata 0.1.76 with the configured Qwen4 model loaded.; Direct plain and streamed responses.; JSON response mode.; Automatic tool selection and checked arguments.; Ordinary and streamed tool-call roundtrips.; Separate reasoning content with a correct final answer.; A small generated function passed seven independent cases..\n\nUnverified: Weight-file provenance and hash; Long-context behavior; Server-side cancellation; Concurrent requests; General coding and agent reliability; Reasoning effort differences and budget enforcement.\n\nOwner-authorized live verification passed ten smoke checks using nine model requests; no harness implementation or broad benchmark was performed.\n\nCompare matched tasks and observable outcomes using the same model artifact and controlled settings; distinguish model, runtime and harness failures.\n\nEvidence: docs/strata-verification.json.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0023"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/strata-verification.json",
+          "check": "Ten bounded live smoke checks passed using nine model requests; no broad reliability or long-context claim.",
+          "result": "pass"
+        }
+      ],
+      "sources": [
+        {
+          "ref": "docs/strata-verification.json",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0024",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Intent and acceptance",
+      "description": "Know the desired outcome, scope, constraints and observable definition of success.\n\nCandidate support: A task contract linking requirements to acceptance criteria.\n\nGap to validate: A technically correct change can still solve the wrong problem.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0024"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://aider.chat/docs/usage/lint-test.html",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0025",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Discovery and understanding",
+      "description": "Find relevant code, documents, dependencies, environment details and available capabilities.\n\nCandidate support: Search, targeted reads and optional structural indexes with source locations.\n\nGap to validate: A search result or plausible match does not establish current behavior or authority.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0025"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://aider.chat/docs/repomap.html",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0026",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Planning and task state",
+      "description": "Track the next action, dependencies, progress and unresolved choices without losing scope.\n\nCandidate support: A small revisable plan and explicit active, blocked and completed states.\n\nGap to validate: Plans must reflect actual progress and changed requirements without becoming approval bureaucracy.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0026"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/arch/overview",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0027",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Tools and execution",
+      "description": "Act in a known workspace and observe outcomes, partial failures and continuing processes.\n\nCandidate support: Typed tool inputs/results, execution identity, workspace ownership and cancellation.\n\nGap to validate: A successful tool call does not necessarily mean the intended external effect occurred.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0027"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/arch/overview",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0028",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Context and continuity",
+      "description": "Retain current decisions and work across long runs, compaction, restart and handover.\n\nCandidate support: Durable task records, source-backed recovery and delivery tracking by revision.\n\nGap to validate: Preserving history is different from delivering the right current information to the model.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0028"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/convo-persistence",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0029",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Testing",
+      "description": "Exercise relevant behavior and regressions using appropriate checks on the actual changed artifact.\n\nCandidate support: Discover and select checks; run them in the right environment; retain scope, revision, result and failure details.\n\nGap to validate: Tests can pass while missing the changed behavior; a missing runner, skipped test or stale result must not count as a pass.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0029"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://aider.chat/docs/usage/lint-test.html",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0030",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Evaluation",
+      "description": "Judge whether the artifact meets the actual goal and quality criteria beyond passing tests.\n\nCandidate support: Criterion-linked deterministic checks, live artifact inspection and optional independent rubric review.\n\nGap to validate: A second model can share the first model's blind spots; a score or confident self-assessment is not ground truth.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0030"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/iterative-refinement",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://code.claude.com/docs/en/best-practices",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0031",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Evidence and provenance",
+      "description": "Know which claims are supported, by what source, against which version and with what uncertainty.\n\nCandidate support: Link each criterion to an observation and artifact revision; distinguish met, unmet, not checked and inconclusive.\n\nGap to validate: Unrelated checks, another workspace's result or evidence collected before a later edit must not silently justify completion.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0031"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/convo-persistence",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://code.claude.com/docs/en/best-practices",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0032",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Diagnosis and correction",
+      "description": "Explain a failure, choose a useful next experiment and avoid repeating unsuccessful attempts.\n\nCandidate support: Separate implementation faults, infrastructure failures, reference errors and evaluator errors; preserve concise verified findings.\n\nGap to validate: Repeated retries or weakening an assertion can hide the cause rather than fix it.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0032"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://aider.chat/docs/usage/lint-test.html",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/iterative-refinement",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0033",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Recovery and isolation",
+      "description": "Explore safely, recover interrupted work and undo owned changes without overwriting unrelated work.\n\nCandidate support: Isolated workspaces, explicit side-effect ownership and scoped checkpoints where supported.\n\nGap to validate: Conversation rewind, file rollback and reversing an external action are different capabilities.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0033"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://code.claude.com/docs/en/checkpointing",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/arch/overview",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0034",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Authority and human control",
+      "description": "Know applicable instructions and authorization, distinguish untrusted content and respond to stop or changed direction.\n\nCandidate support: Explicit task scope, capability boundaries, interruption and concise progress/status interfaces.\n\nGap to validate: Control must remain effective without repeatedly inferring approvals from ordinary conversation or blocking authorized work.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0034"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://code.claude.com/docs/en/best-practices",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/usage.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0035",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Resources and capability fit",
+      "description": "Understand available models/tools, environment readiness, context pressure, cost, latency and service limits.\n\nCandidate support: Provider capability descriptions, observed resource usage and explicit handling of unavailable capabilities.\n\nGap to validate: More context, retries or agents can increase cost without increasing useful work; provider features are not interchangeable.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0035"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/arch/overview",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/usage.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0036",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Three distinct verification loops",
+      "description": "work testing: Run relevant checks against the produced artifact and record their real outcomes.\n\ntask evaluation: Assess each acceptance criterion using appropriate evidence; keep unsupported criteria unknown.\n\nharness evaluation: Measure whether a harness change improves outcomes on new tasks against a baseline, including cost, latency and interaction friction.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0037",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Criterion-to-evidence chain",
+      "description": "Requirement and acceptance criterion → Artifact and workspace revision → Selected test or evaluation method → Observed result and evidence reference → Criterion status and remaining uncertainty. This is a proposed evaluation design, not an implemented gate.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0037"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0038",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Aider mechanisms",
+      "description": "Lint feedback after edits, configurable automatic test commands, and a symbol-based repository map.\n\nLesson: Make feedback cheap and relevant. Running a command alone does not prove adequate test coverage.\n\nBasis: documentation inspection; effectiveness in this harness is unmeasured.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0038"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://aider.chat/docs/usage/lint-test.html",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://aider.chat/docs/repomap.html",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0039",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Claude Code mechanisms",
+      "description": "Tool-based verification, fresh spec-focused review, live application inspection and scoped file checkpoints.\n\nLesson: Separate running checks from inspecting the actual result. Checkpoint scope does not cover every shell edit or external effect.\n\nBasis: documentation inspection; effectiveness in this harness is unmeasured.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0039"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://code.claude.com/docs/en/checkpointing",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://code.claude.com/docs/en/best-practices",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0040",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Codex mechanisms",
+      "description": "A model/tool feedback loop and compaction; a separate documented eval recipe grades captured events and artifacts with deterministic checks and rubrics.\n\nLesson: Agent behavior and harness evaluation are separate layers. An eval recipe is not an automatic guarantee of task acceptance.\n\nBasis: documentation inspection; effectiveness in this harness is unmeasured.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0040"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://developers.openai.com/blog/eval-skills",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0041",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Pi mechanisms",
+      "description": "A small extensible harness with lifecycle/tool extensions, customizable compaction, saved sessions and steering controls.\n\nLesson: Keep workflow policy replaceable. In-process extensions are not isolation or proof of safe behavior.\n\nBasis: documentation inspection; effectiveness in this harness is unmeasured.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0041"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/usage.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0042",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "OpenHands SDK mechanisms",
+      "description": "Separate agent, tool, workspace and server packages; typed observations; persisted state/events; an example producer/critic refinement workflow.\n\nLesson: Explicit state and workspace boundaries help recovery. A critic's rubric score still needs calibration against actual outcomes.\n\nBasis: documentation inspection; effectiveness in this harness is unmeasured.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0042"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://docs.openhands.dev/sdk/arch/overview",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/convo-persistence",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "https://docs.openhands.dev/sdk/guides/iterative-refinement",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0043",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Needs research scope and next step",
+      "description": "2026-12-11\n\nPrimary documentation inspection for the five-harness comparison; no comparative benchmark or full source audit. Local Strata smoke verification is recorded separately.\n\nFirst-pass needs map and mechanism comparison. Proposed support and gaps are design hypotheses, not claims that all other harnesses lack them.\n\nReview the bucket boundaries and work through Testing, Evaluation and Evidence before selecting core versus optional modules.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0043"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0044",
+      "revision": 2,
+      "kind": "decision",
+      "title": "Adopt shared tracking without workflow enforcement",
+      "description": "Evo_Auth, Synapse_HUD and Capsuleer share staged PRD JSON records, stable item IDs and common editing/validation tools. E-Profiles uses a separate evidence-centred format; Sieve_Core uses its own design and commitment records. Planning formats and project-specific review policies differ. The shared monorepo Git workflow still applies; those differences do not remove its branch, commit, push, pull-request and shared-checkout rules.\n\nApproved scope: Use the common document/item structure, permanent IDs, item revisions and explicit dependency/evidence links. Populate later stages only when substantive content exists; empty stage containers are permitted only where the selected validator requires them. Distinguish draft, accepted, implemented and verified items; a link to a draft does not approve it. Verification must reference retained technical evidence. Reconcile downstream records when an upstream meaning changes; track the upstream revision actually reviewed instead of blindly changing a document-level pointer. Reuse the compatible existing schemas, record editor and validators rather than create a competing tracking format. Review their dependencies and behavior before adopting them; installing the full Fleet runtime is a separate decision. Use Git for implementation history and eventual issue/PR references for work tracking; do not add manually duplicated memory/changelog or file-to-requirement maps. Keep evidence basis, measured effectiveness and lifecycle distinct; preserve unknowns, contradictory evidence and superseded decisions. Retain the shared-checkout worktree boundary, project-only edits, scoped fail-fast checks, professional GitHub content and one shared AGENTS.md imported by CLAUDE.md.\n\nExcluded: Mandatory conversational read-backs, repeated approval holds or automatic Stop gates. Fixed agent/model rosters, concurrent lane counts, alternating reviewer loops, mandatory delegation or project-specific VM/deployment rules. Legacy trace comments, retired tracking files, automatically installed hooks or a full Fleet installation merely to obtain the JSON format. Another project's product content, acceptance claims, release permissions or live configuration.\n\nCompatibility: schema author metadata moves to ATTRIBUTION.md; initial migration uses file-editing tools, subsequent canonical record edits use the shared editor. Shared tools are invoked read-only from Evo_Auth with --root pointing here; no new source comments, hooks, installation or sibling edits. Owner approved this direction on 2026-12-11; product planning remains draft.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0044"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct an overbroad workflow statement while preserving the approved selective adoption and explicit exclusions."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../README.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Evo_Auth/AGENTS.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Evo_Auth/PRD/README.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Evo_Auth/templates/schemas/planning.schema.json",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Evo_Auth/scripts/records.py",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Synapse_HUD/AGENTS.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Synapse_HUD/PRD/README.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Capsuleer/AGENTS.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Capsuleer/PRD/README.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../E-Profiles/AGENTS.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../E-Profiles/docs/EVIDENCE.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Sieve_Core/CLAUDE.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0045",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Historical feature audit",
+      "description": "Feature timelines, measured use, failures and unknowns are retained in docs/feature-audit.md. Historical results do not establish a feature belongs in the new core.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0045"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "docs/feature-audit.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0046",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Implementation start condition",
+      "description": "The current brainstorm and plan revisions are settled and explicitly approved by Owner. They may be approved together in one decision. Harness implementation has not started. Product brainstorm and implementation-plan document revisions remain draft and unapproved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0046"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0047",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Tracking alignment migration",
+      "description": "Owner authorized this migration on 2026-12-11. Adoption verification is recorded separately in PRD/adoption.json. This authorization does not settle the product needs or architecture.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0047"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0048",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Proposed step P0",
+      "description": "Review the proposed agent-needs buckets, other harness mechanisms and unresolved gaps. Develop Testing, Evaluation and Evidence before choosing the final core.\n\nPrior planning state: planning. Preserved as a planning candidate until requirements and architecture are settled; no implementation authorization.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0048"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0049",
+      "revision": 2,
+      "kind": "idea",
+      "title": "Proposed step P1",
+      "description": "Use the observed protocol capabilities of the configured local provider and the reviewed needs map to settle the initial task/interface, remaining provider limits, core versus optional modules, stack and acceptance criteria. Exact tested builds are recorded in experiment evidence. OpenCode may serve as an optional external baseline.\n\nPrior planning state: planning. Preserved as a planning candidate until requirements and architecture are settled; no implementation authorization.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0049"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Separate replaceable experiment selections from durable requirements; preserve exact tested build identity in evidence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0050",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Proposed step P2",
+      "description": "Build the smallest agreed standalone model/tool loop against the local inference server, with replaceable adapters and reliable cancellation and error handling. Do not require OpenCode for execution.\n\nPrior planning state: blocked. Preserved as a planning candidate until requirements and architecture are settled; no implementation authorization.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0050"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0051",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Proposed step P3",
+      "description": "Add the approved continuity modules with source-backed records, revision handling and session isolation.\n\nPrior planning state: blocked. Preserved as a planning candidate until requirements and architecture are settled; no implementation authorization.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0051"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0052",
+      "revision": 2,
+      "kind": "idea",
+      "title": "Proposed step P4",
+      "description": "Validate continuity against a disabled baseline on new tasks using the same configured model artifact and controlled settings; record correctness, latency, context volume and interaction friction. Record the exact model and serving build as experiment inputs. Evaluate an OpenCode comparison separately if adopted.\n\nPrior planning state: blocked. Preserved as a planning candidate until requirements and architecture are settled; no implementation authorization.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0052"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Separate replaceable experiment selections from durable requirements; preserve exact tested build identity in evidence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0053",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Planning and repository limits",
+      "description": "No harness implementation or dependency installation during the planning phase. Only specifically authorized model verification is permitted; the bounded Strata verification is complete.\n\nNo changes outside Sieve_Harness and no unapproved publication or workflow enforcement.\n\nRoutine work within the eventual approved plan does not require repeated confirmations.\n\nUpdate planning records in the same turn as relevant changes; reconcile the plan with the current brainstorm and retain unfinished work.\n\nThe approved tracking migration is the narrow exception for record/tool adoption; it does not authorize harness dependencies.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0053"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0054",
+      "revision": 3,
+      "kind": "idea",
+      "title": "Typed lifecycle hooks with explicit contracts",
+      "description": "Proposal: expose versioned session, turn, tool, context and compaction lifecycle events through one public module API. Events carry stable IDs, a per-session sequence, correlation IDs and immutable payloads. The harness owns ordering and persistence. Disabled modules are not imported.\n\nSeparate observation hooks from result-producing extension points. Observers receive durable event notifications and cannot return tool vetoes or approval holds. Selected context/compaction providers return schema-checked proposals; the harness validates and commits them. Declare ordering/dependencies, cancellation, time budgets, state ownership and failure behavior. Keep observer work bounded and avoid per-token hook dispatch. In-process timeouts do not provide isolation or forcibly stop arbitrary code.\n\nOwner requires preparing contracts for both internal module hooks and external process hooks now. Shared event/source definitions, registration bindings, versioned process input/output, invocation correlation, cancellation/deadlines, output coverage and failure semantics are drafted in docs/hook-contract.md. Runtime rollout may be phased; the external runner is not required to execute in the first increment. Optional observer failure is visible and does not become a permission question. Required persistence or projection failures are explicit runtime errors; optional hooks cannot be required for journal integrity.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0054",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves optional modules without inherited workflow enforcement."
+        },
+        {
+          "id": "BRN-0027",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Lifecycle events expose actual execution and failure outcomes."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved foundation scope: prepare contracts for expected capabilities, including both hook execution modes; detailed APIs and runtime delivery remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 3,
+          "summary": "Make the foundation policy and hook contract preparation traceable."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0055",
+      "revision": 3,
+      "kind": "idea",
+      "title": "One authoritative append-only transcript journal",
+      "description": "Proposal: the harness writes its own versioned JSONL event journal for each session, with ordered IDs and explicit session/branch identity. The readable conversation and provider context are projections of that journal, not separate competing histories. Record user input, assistant output, tool intent/results, interruption and compaction lifecycle. Provider credentials and authentication headers are never transcript payloads.\n\nUse one serialized writer per session. Persist tool intent before executing it and capture its actual outcome afterward. On restart, an intent without a confirmed result is unknown; replay must not rerun an external side effect automatically. Streaming uses bounded persisted chunks or checkpoints plus explicit completion/interruption markers, without making each token a permanent hook event. Large content may use durable referenced artifacts with integrity metadata; a pointer is not proof the model received its contents.\n\nStore private runtime history outside tracked project content in a configurable location. Make flush guarantees, partial-tail recovery, schema migration and branching explicit. BRN-0070/REQ-0015 settle retention: private local history outside Git until manual deletion, no automatic expiry, and configured credentials excluded. Never silently skip interior corruption or erase historical events during compaction. Exact storage durability and broader handling of arbitrary secrets inside user/tool text remain design choices. Proposed mechanisms: docs/storage-recovery-contract.md. The refined native information contract is docs/transcript-contract.md. Capture native source origin rather than provider-role guesses; serialize each physical journal through one owner and correlate executions across reader checkpoints. Historical source identity and evidence coverage are required even when no bucket readers are enabled.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "BRN-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The standalone runtime owns its transcript independently of external harnesses."
+        },
+        {
+          "id": "BRN-0028",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Durable source events support restart and compaction recovery."
+        },
+        {
+          "id": "BRN-0031",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Source identity and uncertainty remain recoverable."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the lifecycle brainstorm with the focused source review and native-format proposal."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0056",
+      "revision": 3,
+      "kind": "idea",
+      "title": "Automatic compaction with source-linked summaries",
+      "description": "Proposal: derive each provider request from current applicable instructions, a committed summary of older events, and an unmodified recent tail. Keep original journal events available. Treat summaries as derived, fallible context rather than new authority or original evidence. Summary content should preserve the current goal, constraints, changed decisions, unfinished work, exact relevant values, evidence limits and next action; this is a coverage checklist, not a fixed memory-bucket schema.\n\nCompute the context budget before requests using the configured/observed provider limit, system and tool-schema overhead, projected history, output reserve and safety margin. Recheck after tool results. Prefer safe boundaries that retain complete tool-call/result groups; bound individual tool output and summarize from source ranges when input is too large. Trigger and target sizes are configurable, not fixed model names or a universal percentage.\n\nCompaction captures an immutable source cutoff. A candidate summary records source event ranges, prior summary identity, summarizer/config identity and a proposed retained boundary. Validate structure, references, complete tool groups and resulting request size, then append a durable commit and atomically advance the active projection. Restart reconstructs from the last valid commit. Events arriving during compaction remain in the tail; current Owner input and stop signals remain effective.\n\nA failed/cancelled summary never replaces the active context. If the old request still fits, continue with a visible failure; otherwise report context exhaustion without silently dropping history or repeating tools. Repeated compaction must not treat prior summaries as original evidence: retain original references and measure drift on unseen cases. Structural checks do not establish semantic fidelity. Use bounded recovery attempts rather than retry loops. The source-review lessons and refined transaction contract are docs/compaction-research.md and docs/transcript-contract.md. Identify summaries by immutable compaction/source identity independently of rendered wrappers. Include unfiled current source input, preserve later explicit changes and cache bounded assessments by exact inputs. Item references alone do not prove delivered content or semantic fidelity. BRN-0071/REQ-0016 approve the configured local-model default through a replaceable interface and previous-context/exhaustion failure behavior. The concrete draft schema and template are documented in docs/summarizer-contract.md; this does not establish working runtime compaction.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0035",
+        "BRN-0056"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Supports the approved continuity-validation direction without approving a concrete implementation."
+        },
+        {
+          "id": "BRN-0028",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves source-backed continuity across context replacement."
+        },
+        {
+          "id": "BRN-0035",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Budget decisions depend on the selected provider and observed resource limits."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the lifecycle brainstorm with the focused source review and native-format proposal."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0057",
+      "revision": 3,
+      "kind": "idea",
+      "title": "Lifecycle and compaction acceptance experiments",
+      "description": "Proposed checks: run with zero addons and with a disabled addon whose dependency is unavailable; verify deterministic event ordering and correlation; simulate observer failure and journal write failure; recover an interrupted stream and partial final journal entry; refuse to treat an uncertain tool side effect as a completed or retryable action.\n\nExercise compaction at a tool boundary, a large tool result, summary failure/cancellation, interruption before commit, restart after commit, and a new Owner correction arriving during summarization. Verify that old source events remain readable and delivered context corresponds to the committed source range and recent tail. Include repeated compaction, revised exact values and stale-summary cases on previously unseen tasks.\n\nMeasure context volume, summarization calls, latency, recovery correctness and interaction friction against a disabled baseline with controlled model settings. Verify delivery at the actual provider-request boundary and task behavior separately. No test is recorded as performed by this proposal. Add the native conformance corpus in docs/transcript-contract.md: queue origin, backwards clocks, cross-checkpoint tool results, repeated occurrences, typed unknowns, incomplete artifacts, independent streams and semantic negative controls. The 43 rerun historical fixtures are evidence about old code only; new native conformance and live behavior checks remain proposed.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0054",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "BRN-0055",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed manual-retention and configured-credential constraints. Source identity, optional modules and compaction preservation remain unchanged; detailed storage mechanisms and consumer checks are still draft. Historical test observations are not new runtime evidence."
+        },
+        {
+          "id": "BRN-0056",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved local summarizer policy and failure/exhaustion behavior. The draft summarizer schema is separate from unstarted native runtime consumers and historical evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the lifecycle brainstorm with the focused source review and native-format proposal."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0058",
+      "revision": 7,
+      "kind": "open_question",
+      "title": "Initial hook, persistence and compaction choices",
+      "description": "Foundation scope includes internal module and external process hook contracts; support is expected without an immediate script use case. Resolve before runtime implementation: external runner rollout and transport details, not whether to prepare its schemas. Where should private session storage live, and what flush/durability contract is required? How should user/tool text containing secrets be redacted while recording that source fidelity changed? The configured local model is the approved default summarizer under BRN-0071/REQ-0016, with an explicit configurable local override and no automatic metered fallback. Token accounting/capacity and budget policy still need definition when limits or counts are unknown. What recent-tail budget, summary coverage and bounded failure behavior meet the first task? Which storage/stream and compaction features are necessary for v1 rather than later addons? Also resolve BRN-0063 before freezing the native envelope. Rebuild useful Sieve capabilities as native Sieve_Harness modules; existing Sieve projects supply reference evidence. No Sieve_Core compatibility adapter is planned. Retention is settled by BRN-0070/REQ-0015: private local transcripts outside Git until manual deletion, without automatic expiry, excluding configured credentials. Exact storage, durability, deletion/export and broader text-secret handling remain draft in docs/storage-recovery-contract.md.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0058",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0054",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "BRN-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed manual-retention and configured-credential constraints. Source identity, optional modules and compaction preservation remain unchanged; detailed storage mechanisms and consumer checks are still draft. Historical test observations are not new runtime evidence."
+        },
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved local summarizer policy and failure/exhaustion behavior. The draft summarizer schema is separate from unstarted native runtime consumers and historical evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Reconcile the lifecycle brainstorm with the focused source review and native-format proposal."
+        },
+        {
+          "revision": 3,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 4,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 6,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 7,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0059",
+      "revision": 2,
+      "kind": "research_finding",
+      "title": "Compaction and parsing findings from both Sieve references",
+      "description": "Source review and fresh checks are recorded in docs/compaction-research.md and docs/compaction-research-results.json. Original Python source at revision 2a4060dae81bd863b602cf58878252c5ae0edb6f and rebuilt Sieve_Core at monorepo revision 76289d41acbde6848609469306af8240a21728ef were inspected. Saved controlled summary-corruption trials include a deliberate-change control; their file-existence scores do not establish natural failure rates or new-harness behavior. Recall fitness probes are a separate outcome.\n\n43 historical offline summary, integrity, mechanical-parser, ordering and scoring fixtures passed. No live experiment, model request, active hook installation or dependency installation was performed. TypeScript tests and installed-hook recovery cases were inspected, not rerun. Source fingerprints and raw-artifact limits are retained without copying private conversations.\n\nRelevant failures: timestamp order differs from journal order; queued notices and derived summaries resemble human input; callbacks can select a previous compaction; separate agent histories share state; decorated summaries cause repeated comparisons; current input may be unfiled; reader tool lookups may lose cross-checkpoint correlation. These motivate explicit identities and source contracts, not inheritance of approval holds or tool vetoes.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059"
+      ],
+      "links": [
+        {
+          "id": "BRN-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed manual-retention and configured-credential constraints. Source identity, optional modules and compaction preservation remain unchanged; detailed storage mechanisms and consumer checks are still draft. Historical test observations are not new runtime evidence."
+        },
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved local summarizer policy and failure/exhaustion behavior. The draft summarizer schema is separate from unstarted native runtime consumers and historical evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain the bounded evidence actually collected, without claiming native implementation validation."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/compaction-research-results.json",
+          "check": "43 historical Python fixture checks passed; pinned source inspection and saved historical result aggregates are explicitly distinguished from new runtime behavior.",
+          "result": "pass"
+        }
+      ],
+      "sources": [
+        {
+          "ref": "original-python@2a4060dae81bd863b602cf58878252c5ae0edb6f:stages/stage-01.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "original-python@2a4060dae81bd863b602cf58878252c5ae0edb6f:stages/stage-06.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "original-python@2a4060dae81bd863b602cf58878252c5ae0edb6f:experiment/summary_trial.py",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/repair.ts",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/reading.ts",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0060",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Native transcript contract instead of provider-shape imitation",
+      "description": "Draft information contract: docs/transcript-contract.md. Capture explicit event/schema versions, immutable occurrence identity, session/stream identity, per-stream sequence and causality, producer versus actor/provenance, exact content parts and coverage. Capture turn/queue/stream lifecycle, tool logical call versus execution attempt, and original event references across reader checkpoints. Native origin is set by the input surface, never granted by a role label or payload text.\n\nThe harness can remove format ambiguity by owning these facts, but cannot mechanically determine every pasted passage, semantic decision or summary omission. Keep unknown origin/coverage explicit. Serialize physical journal writes, retain partial-tail diagnostics and prevent automatic replay of uncertain external actions. The draft is not a production JSON schema or an approved API.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060"
+      ],
+      "links": [
+        {
+          "id": "BRN-0059",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Native capture addresses documented parser and identity failures."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0061",
+      "revision": 2,
+      "kind": "idea",
+      "title": "Native source views support rebuilt modular capabilities",
+      "description": "Draft: provide versioned reader/source-lookup and checkpoint contracts over the native journal for capabilities rebuilt within Sieve_Harness. Existing Sieve projects are references for demonstrated benefit and failure cases; no Sieve_Core compatibility adapter is planned. The ten historical memory buckets are optional derived views; the twelve agent-needs areas are a separate checklist, not a fixed raw memory schema. Expose instruction snapshots, exact original spans, tool execution/results, lifecycle and uncertainty through native contracts. Bucket extraction owns its schema, producer version, read coverage, source links and status interpretation. Detailed APIs and implementation remain draft.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061"
+      ],
+      "links": [
+        {
+          "id": "BRN-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Consumer contracts preserve native provenance instead of reintroducing text heuristics."
+        },
+        {
+          "id": "BRN-0021",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Needs and memory schemas remain independently extensible."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0062",
+      "revision": 3,
+      "kind": "idea",
+      "title": "Capture irrecoverable facts now and defer derived features",
+      "description": "Prioritize source origin, stable occurrence/stream/call identity, ordering, source coverage, instruction revisions and compaction transaction identity in the first format: missing historical facts cannot be reconstructed reliably. Define namespaced versioning, source span lookup, artifact access, request-composition observations and per-consumer checkpoints so later features do not require rewriting original history.\n\nDefer implementations of broad bucket extraction, semantic judges, search indexes, per-tool filesystem snapshots, external-process hooks, multimodal adapters, cross-agent coordination and replication/signing until useful and separately approved. Prepare relevant established capabilities' shared schemas and extension points early under BRN-0068, including external script bindings and their protocol. Deferring a runtime implementation does not defer its necessary foundation contracts; preparing those contracts does not require shipping all capabilities. Rebuilt native modules benefit from a shared conformance corpus and explicit origins; no Sieve_Core compatibility bridge, old enforcement or fixed model assumptions are planned.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062"
+      ],
+      "links": [
+        {
+          "id": "BRN-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Initial capture is separated from future feature implementations."
+        },
+        {
+          "id": "BRN-0061",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the standalone rebuild scope: native modules and consumer checks remain draft; no Sieve_Core adapter or sibling changes are planned."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 3,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0063",
+      "revision": 5,
+      "kind": "open_question",
+      "title": "Freeze native journal and module-reader semantics",
+      "description": "Before implementation, settle exact v1 envelope/event names and required versus optional fields; single-writer/durability behavior; safe reader checkpoints and unknown-kind handling; input/output redaction versus preserved fidelity; and which request-composition observations are retained privately. Define the native reader contract for modules rebuilt within Sieve_Harness. Existing Sieve projects remain reference material; a Sieve_Core compatibility adapter is outside the plan. Do not silently broaden v1 to all historical buckets. Prepare both internal and external hook execution contracts. Existing stack, first task, external runner rollout, storage mechanisms and token-accounting details remain open. BRN-0071/REQ-0016 settle local summarizer selection and failure behavior. Retention and configured-credential policy are approved in BRN-0070/REQ-0015; remaining storage/privacy choices concern mechanisms and arbitrary user/tool secrets, not automatic expiry.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0063"
+      ],
+      "links": [
+        {
+          "id": "BRN-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The detailed native contract is still a draft."
+        },
+        {
+          "id": "BRN-0061",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the standalone rebuild scope: native modules and consumer checks remain draft; no Sieve_Core adapter or sibling changes are planned."
+        },
+        {
+          "id": "BRN-0062",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 3,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 4,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 5,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0064",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Sibling projects already define broader schema-driven development rules",
+      "description": "Synapse_HUD/AGENTS.md requires schema/data-driven configurable behavior. Synapse_HUD and Capsuleer each retain accepted BRN-0002 standing rules for schema-defined data/configuration/records with one defined home; additional Synapse rules require consistent shapes and new record kinds that reuse named code capabilities. Evo_Auth, Synapse_HUD and Capsuleer share byte-identical data-schemas skill copies (SHA-256 5db112cef615f37832b3af50165911b38404caa2353ea86fd92358621b512c7a).\n\nThe skill requires configurable values to come from existing schemas/records rather than one-off implementations; live-path proof that changed settings apply and invalid values are rejected; recorded reusable state; revision/history handling for contract changes and evidence for schema limits; and mutable ports/providers/models in configuration rather than instruction files. Sieve_Core/docs/design/core-config.md also separates settings, buckets, rules, hooks and instructions into editable data.\n\nThese are broader than the planning-format rules adopted here. The prior alignment did not carry across this general engineering policy. The inspected sources do not establish a universal requirement to generate all code/types/validators or add a general-purpose template engine. UI/compiler/release specifics and automatic reminder hooks remain reference-project policy, not active harness rules.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0044",
+        "BRN-0064"
+      ],
+      "links": [
+        {
+          "id": "BRN-0044",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed revision 2: shared Git workflow applies despite differing planning/review details; the existing schema-policy finding and excluded enforcement remain unchanged."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit schema-driven rules found by the requested focused sibling-project review."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../Synapse_HUD/AGENTS.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Synapse_HUD/PRD/brainstorm.json#BRN-0002",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Synapse_HUD/PRD/brainstorm.json#BRN-0010",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Capsuleer/PRD/brainstorm.json#BRN-0002",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Capsuleer/.agents/skills/data-schemas/SKILL.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/data-schemas/SKILL.md",
+          "checked": "2026-12-11"
+        },
+        {
+          "ref": "../Sieve_Core/docs/design/core-config.md",
+          "checked": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0065",
+      "revision": 2,
+      "kind": "standing_rule",
+      "title": "Schema and reusable-template engineering policy",
+      "description": "Owner approved this policy from BRN-0065 revision 1 on 2026-12-11. Define data/configuration/records and public module/event contracts through owned versioned schemas with one authoritative definition and location. Put changeable options and supported behavior selections in validated data/configuration over named code capabilities; keep provider/model/environment choices out of standing instructions.\n\nBefore a bespoke record, hook or module shape, reuse and extend the existing schema and maintained template where one fits. Treat templates as scaffolding, not a second copy of the contract. Keep generated types/validators/docs derived from the same definition where used; no universal code generator or bespoke template engine is assumed. Version contract changes, document compatibility/migration, and support schema bounds with evidence rather than arbitrary limits.\n\nVerify configurable behavior through the actual consuming path: a valid changed value takes effect and an invalid value is rejected. Keep reusable state/evidence where its consumers read it. Retain optional module ownership and disabled-feature isolation. Do not import fixed model rosters, framework-specific UI rules, release workflow or reminder/enforcement hooks. Approval covers adopting the engineering policy and reconciling instructions/planning only. Runtime designs, schema/template implementations and the proposed contract spike still require their existing implementation approval.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065"
+      ],
+      "links": [
+        {
+          "id": "BRN-0064",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Proposed harness wording is grounded in the inspected schema rules and distinguishes schema reuse from unrequired code generation."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Prepare a concrete scoped policy from the discovered rules without silently adopting sibling-project workflows."
+        },
+        {
+          "revision": 2,
+          "summary": "Owner approved the scoped policy in BRN-0065 revision 1; apply the rule without approving runtime implementation."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0066",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Keep the next action explicit in ongoing collaboration",
+      "description": "Owner requires substantive replies during ongoing work or planning to identify the concrete recommended next step, or the specific decision or blocker needed to advance. Continue actionable authorized work rather than ending with an offer to perform it. Avoid status-only endings and generic offers to continue. Respect pauses, completed tasks and direct-answer requests without inventing additional work or forced questions. This standing instruction is active in AGENTS.md and imported by CLAUDE.md; its behavioral effectiveness remains unverified.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0066"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Add an explicit user-facing continuation rule; the earlier instruction required only preserving the next unfinished step in project state."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0067",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Conditional follow-up reminder hook",
+      "description": "Owner conditionally requests a hook if the explicit continuation instruction proves insufficient. First observe adherence to BRN-0066 through actual user-facing replies. If a qualifying failure recurs, inspect the current host hook contract and implement a scoped response reminder where supported; preserve the task goal and concrete next action without fabricated questions or recursive continuation. Verify actual host delivery, resulting reply behavior and latency/friction, including completed-task and pause controls. This is a conditional fallback, not evidence that the new rule failed or that a hook exists. No hook is installed now; no unrelated tool veto, approval hold or commit/merge gate is authorized.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0066",
+        "BRN-0067"
+      ],
+      "links": [
+        {
+          "id": "BRN-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The hook fallback is conditional on the new explicit instruction proving insufficient."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Preserve the requested conditional escalation without prematurely installing enforcement or claiming effectiveness."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0068",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Prepare foundations for expected harness capabilities",
+      "description": "Owner directs planning to treat established modern harness capabilities with clear relevance as expected needs without requiring an immediate personal use case. Define the shared schema contracts and extension points early to avoid later rewrites; phase runtime implementations independently and keep disabled features inactive. Ask about material behavior, privacy, cost or scope choices instead of the existence of expected capabilities. External script hooks are explicitly included alongside internal module hooks in foundation preparation. This approves the design policy and contract preparation, not all draft field definitions, execution features or runtime implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0068"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the approved distinction between foundational capability coverage and phased runtime delivery."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0069",
+      "revision": 3,
+      "kind": "decision",
+      "title": "Maintain visual harness graphs for each version",
+      "description": "Owner requires an actual live progress graph, replacing the active mock. Display only evidence-backed current/version states derived from canonical records, with implemented, in-progress and not-started labels, explicit work phase and exact source revisions. Remove illustrative release versions from the active view; preserve original mock evidence separately. Automatically refresh status data so Owner can monitor progress. Keep renderer-independent owned schemas for future GUI reuse; design/schema work must not imply working runtime features.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0069"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested ongoing visual version tracking and immediate mockup."
+        },
+        {
+          "revision": 2,
+          "summary": "Record visual approval and the requested future GUI reuse of the graph model."
+        },
+        {
+          "revision": 3,
+          "summary": "Owner clarified that the visual is now the live progress monitor rather than a demonstration."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0070",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Retain private local transcripts until manual deletion",
+      "description": "Owner approved keeping private transcripts locally outside Git until manually deleted, without automatic expiry, while excluding configured credentials from persisted content. This settles retention and the configured-credential boundary only. Detailed durability, deletion/export ownership, arbitrary secrets in user/tool content and runtime implementation are not approved by this decision. Draft storage/recovery design is recorded separately for review.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0070"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit agreement to the proposed transcript retention and configured-credential policy."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0071",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Use a replaceable local summarizer with explicit failure recovery",
+      "description": "Owner approved using the configured local model for compaction summaries through a replaceable summarizer interface. Provider/model identity remains replaceable configuration. Failed or cancelled summarization preserves the previous context; continue only if the old request still fits, otherwise report context exhaustion without silently dropping history or repeating tools. Approval covers this policy and contract preparation, not the full draft runtime architecture or claims of working compaction.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0071"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record approval of the proposed local summarizer default and safe failure behavior."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0072",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Deliver the approved first runnable and tested MVP",
+      "description": "Owner explicitly approved implementation and verification of the first terminal MVP: direct configurable local inference, workspace read/edit/command tools and cancellation, authoritative JSONL origins/execution/context history, restart without replay of uncertain effects, local-model compaction with safe failure/exhaustion, shared contracts/templates, internal/external hooks, private manual retention and configured-credential exclusion. Acceptance includes an independent synthetic coding task, actual restart/compaction/request-boundary checks, failure cases, valid/invalid consumer configuration and an evidence-backed live graph. Ordinary technical choices and project-local dependencies are delegated. No global installs, sibling edits, publication, commits or pushes are authorized. Broader unrelated drafts are not approved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0072"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the actual MVP goal authorization and bounded acceptance criteria."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0073",
+      "revision": 4,
+      "kind": "standing_rule",
+      "title": "Apply the shared monorepo workflow and relevant sibling guidance",
+      "description": "Complete the previously requested and approved shared-rule adoption. The shared README owns the main-only primary checkout, dedicated task worktrees, existing origin/main, focused project-only commits, branch pushes and reviewed pull requests. Adopt the Evo_Auth/Synapse_HUD merge-commit sequence and current shared-checkout update, staged/outgoing content review and existing public-content safeguards. AGENTS.md now explicitly requires these rules and the source-to-rule comparison in docs/monorepo-rules.md. Relevant schema, evidence, implementation, review and testing principles are reconciled; source-specific model presets, mandatory delegation/review loops, repeated approval gates, Fleet installation and product/deployment defaults remain excluded under prior project decisions. Scoped task restrictions remain distinct: the MVP goal excluded commits/pushes/publication, and this correction does not authorize those actions. No shared/sibling configuration or hooks are changed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0073"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Inspection confirmed an existing shared and sibling branch/PR workflow after the Git-policy question."
+        },
+        {
+          "revision": 2,
+          "summary": "Owner reaffirmed the existing compare-and-adopt instruction; complete that authorized correction rather than reopen the standing workflow as a new choice."
+        },
+        {
+          "revision": 3,
+          "summary": "Retain the inspected sibling branch/PR/merge procedure."
+        },
+        {
+          "revision": 4,
+          "summary": "Record completed adoption rather than only a finding that adoption is missing."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/monorepo-rules.md",
+          "check": "The full shared Git procedure and relevant sibling schema/evidence/implementation/review/testing rules are mapped into active project instructions with explicit exceptions and inspected sources.",
+          "result": "pass"
+        }
+      ],
+      "sources": [
+        {
+          "ref": "../README.md#how-the-clone-is-worked",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/AGENTS.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/CLAUDE.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Synapse_HUD/.agents/skills/synapse-hud-rules/SKILL.md",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0074",
+      "revision": 3,
+      "kind": "decision",
+      "title": "Publish the first MVP checkpoint through the monorepo branch and PR",
+      "description": "Owner authorized the prepared first MVP commit, branch push and pull request, using the existing nonpersonal monorepo Git convention inspected in sibling history. This supersedes the initial BRN-0072 no-commit/no-push restriction for this checkpoint. Use the shared organization author/committer convention with actual executing-model attribution; do not copy another model identity or change global/shared Git configuration. Fetched origin/main diverged from the old bootstrap base, so preserve that branch and carry the identical staged project blobs onto the fresh sieve-harness/mvp branch from current origin/main. Publish only Sieve_Harness changes and no unrelated history. Review staged content and outgoing commits, retain bounded verification and privacy evidence, and open the PR against main. Merge, release and destructive cleanup are outside this approval; the separate disposable-project trial remains paused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0074"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Complete concrete checkpoint preparation as the next step after the shared Git workflow correction; publication remains subject to the existing scoped restriction."
+        },
+        {
+          "revision": 2,
+          "summary": "Prepare concrete reviewable publication content before asking to supersede the MVP restriction."
+        },
+        {
+          "revision": 3,
+          "summary": "Owner approved the concrete commit/push/PR proposal and directed use of the established sibling Git convention."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/checkpoint-review.md",
+          "check": "The project-only checkpoint scope and exact proposed commit/PR text are prepared. Existing primary-clone private patterns and actual configured credential/endpoint/home-path checks found no matches in the candidate files; JSON and Python syntax checks passed. Commit/push authorization and a nonpersonal Git email remain unresolved.",
+          "result": "pass"
+        }
+      ]
+    }
+  ]
+}

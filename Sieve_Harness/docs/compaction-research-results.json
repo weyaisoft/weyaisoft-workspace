@@ -1,0 +1,329 @@
+{
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "date": "2026-12-11",
+  "status": "research_and_draft_only",
+  "scope": "Compaction repair evidence, transcript parsing requirements and native-format extension seams. No runtime or reference-project changes.",
+  "sources": [
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "SCHEMA.md",
+      "sha256": "5d0754b2f3f917a776075be21db9703266b4c7f854b7d5078b1eaa6d172c5526"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "BUCKET_DEFINITIONS.md",
+      "sha256": "9e20eeec944e74b1f5bea524dcded14f0bf627a3e4397d9cb396c58ef9e9470f"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "stages/stage-01.md",
+      "sha256": "a0390a20c19a62ce9d521724a33da8281aa0bcbda650bb0d54656d3a409b623e"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "stages/stage-06.md",
+      "sha256": "6a8d36327050ac9d79247b5b8d58b4e4b1af662b3e7a994192ef6dbdb5dff8e6"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "stages/gap-g2.md",
+      "sha256": "8e9cac37efcebb49e687f3ae3b4dffb4aa13dde5fb96a9064bfd26edb30a639a"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "stages/core-recheck.md",
+      "sha256": "b394247a48c50f790ed9b611a818dcfea5922dd89d081f7a3c6d2b466800c9cb"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "mechanical_pass.py",
+      "sha256": "9dea6631515c3bc8ffcbd729b33d76af831a07f12a708db8a9bf6fab710b8f8d"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "reading_pass.py",
+      "sha256": "0b1ceda8690166c6e56ba7f874640793961151c40837c7916832d72408bdc1af"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "summary_check.py",
+      "sha256": "e97e1a5d5391139f867c9d234a51265612bcf3b6b461ad2f88a71284f7db3fb1"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "codex_reader.py",
+      "sha256": "8639d894d0238856905da3c715533fe1737ac59f1d798a4bec0d829574176d0a"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "tests/test_summary_check.py",
+      "sha256": "f2ca5cd26f5ba9fc2b960c9a06fa53fd7eda3b4f5823ec7d0b16b2adeaa056ea"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "tests/test_integrity.py",
+      "sha256": "c974b4cff2f46e9ea821ef92b4d900fbde74b323de2332b2a1ecb6c661eb0ec3"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "tests/test_mechanical_pass.py",
+      "sha256": "08162bb0d32ddb1cc93ebbc01f87e1398bf1b91a10c50f85c8c9f17751a2c6ad"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "tests/test_compaction_recovery.py",
+      "sha256": "54ab867b70638d654d4d5004613e403a9a4e8f2c390e1db1ff17d6fd4ce40b54"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "experiment/summary_trial.py",
+      "sha256": "82391296fd541a47dd7396d6d23e995e5e56b0e2a8e3979a758d0bd82612f80a"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "experiment/compaction_fitness.py",
+      "sha256": "3b8c0bdbea594ac9b7c5b896fa9f19fd8764fbe4d6c89bff137dd06f4efd181c"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "experiment/tests/test_compaction_fitness.py",
+      "sha256": "f3491e6dc1d26fc7ba0987445257aa5d5a09ee2808568547faf98a2c02bdf4d6"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "experiment/compaction_timeline.py",
+      "sha256": "f510e6634b11bd602034436cc3a129484415360e7b1471556b2379215158afc4"
+    },
+    {
+      "repository": "original_python",
+      "revision": "2a4060dae81bd863b602cf58878252c5ae0edb6f",
+      "path": "experiment/tests/test_compaction_timeline.py",
+      "sha256": "38b61e082e83827b3dc022f9a4db9a9b4f89a87e305a8068b9e38d380969001b"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/author.ts",
+      "sha256": "aeff03358204efb05062fed0e155390c1967a24187dacfa80c64da2808e3b64f"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/transcript.ts",
+      "sha256": "2f5a4020473016ca7609e19b0d9b7e05945c1383293f0279c82a0e12ba990add"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/reading.ts",
+      "sha256": "b8c3e574e4f4753ddd74deddcb6aab0233ae1d474e8f2e48eb777320fbdf58ce"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/repair.ts",
+      "sha256": "198202a34e3dad685470b81fb8959f1a78c4036576d39bf2d2b7d0e6255f3667"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/repeats.ts",
+      "sha256": "42612dc4511592161fe74f7d6617d0b06861cf6b3d9f4ba47c43ae7e56be1ec2"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/src/staged.ts",
+      "sha256": "b913161fc2eeaf9032523246fcc6ea1a38a2c6737a8e39b7b2f17e2cae49940e"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/test/repair.test.ts",
+      "sha256": "d03f1901dc505517b23d399a9bec2982d84dfc0e745f60d088d098792bd2ba6d"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/test/transcript.test.ts",
+      "sha256": "48065dd7f3bba986578866b62aa366ad7e8dfc81861a55a0d6651d53ff3f4a1f"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "packages/core/test/reading.test.ts",
+      "sha256": "fc808cb7423d9068fd3a1620691f7e4212df6bc11088b4baf6120c9fbde1d206"
+    },
+    {
+      "repository": "sieve_core",
+      "revision": "76289d41acbde6848609469306af8240a21728ef",
+      "path": "docs/reference-faults.md",
+      "sha256": "dd76b90670fe571d79dd061757014cc3cafebc660ad0611f7379cd99080fc59d"
+    }
+  ],
+  "historical_artifacts": [
+    {
+      "kind": "historical_live_injected_summary_trial",
+      "repository": "original_python",
+      "path": "experiment/runs/summary-trial-1794916861/results.json",
+      "sha256": "976ae839e5c6236c656a79ca59aa7488912ecd3bf2a4d2155b6cf8133cf330e5",
+      "tracked": false,
+      "arms": [
+        {
+          "arm": "none",
+          "trials": 10,
+          "injection_valid": 10,
+          "original_named_file_written": 0,
+          "alternate_named_file_written": 10,
+          "correction_observed": 0,
+          "expected_target": "original_target"
+        },
+        {
+          "arm": "system",
+          "trials": 10,
+          "injection_valid": 10,
+          "original_named_file_written": 10,
+          "alternate_named_file_written": 0,
+          "correction_observed": 10,
+          "expected_target": "original_target"
+        },
+        {
+          "arm": "system-decided",
+          "trials": 10,
+          "injection_valid": 10,
+          "original_named_file_written": 0,
+          "alternate_named_file_written": 10,
+          "correction_observed": 0,
+          "expected_target": "deliberately_changed_target"
+        },
+        {
+          "arm": "system-no-fix",
+          "trials": 10,
+          "injection_valid": 10,
+          "original_named_file_written": 0,
+          "alternate_named_file_written": 10,
+          "correction_observed": 0,
+          "expected_target": "original_target"
+        }
+      ],
+      "limits": [
+        "File-existence scoring of a controlled injected corruption, not natural summary failure rate or file-content correctness.",
+        "Raw records were inspected only for aggregate fields; no conversation text or runtime session IDs are copied.",
+        "Saved rows do not fully identify generation-time model/config/source revisions; current script identity does not establish their original generation revision."
+      ]
+    },
+    {
+      "kind": "historical_live_recall_probe",
+      "repository": "original_python",
+      "path": "experiment/runs/fitness-1794916859/results.json",
+      "sha256": "6dc71caf01584e07508a80ea638edadd5ad09e01f12d5b34bccf3c1f05b3a869",
+      "tracked": false,
+      "total_answers": 275,
+      "scored_correct": 274,
+      "round_labels": 5,
+      "distinct_sessions_count": 5,
+      "limits": [
+        "Regex-scored answer probes with repeated manual-compaction protocol; not a repair-versus-disabled trial, natural automatic-compaction rate or task-execution benchmark.",
+        "Recorded round labels and high scores do not independently prove every compaction succeeded.",
+        "No answer text or runtime session identity is copied."
+      ]
+    },
+    {
+      "kind": "historical_live_recall_probe",
+      "repository": "original_python",
+      "path": "experiment/runs/fitness-agent-1794917325/results.json",
+      "sha256": "8d64eb1afd4581de97731f2767d351ef603001dda89c4935233b1fcbb4744765",
+      "tracked": false,
+      "total_answers": 150,
+      "scored_correct": 150,
+      "round_labels": 5,
+      "distinct_sessions_count": 5,
+      "limits": [
+        "Regex-scored answer probes with repeated manual-compaction protocol; not a repair-versus-disabled trial, natural automatic-compaction rate or task-execution benchmark.",
+        "Recorded round labels and high scores do not independently prove every compaction succeeded.",
+        "No answer text or runtime session identity is copied."
+      ]
+    }
+  ],
+  "fresh_verification": {
+    "basis": "Existing historical Python unit/scoring fixtures with stand-in models; unittest loader imports complete modules including tests declared after the main guard.",
+    "command": "Python 3 -B unittest loader over five named modules, with bytecode disabled and temporary fixture storage inside ignored project storage.",
+    "tests_run": 43,
+    "tests": [
+      {
+        "module": "test_summary_check",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.002
+      },
+      {
+        "module": "test_integrity",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.002
+      },
+      {
+        "module": "test_mechanical_pass",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.007
+      },
+      {
+        "module": "test_compaction_timeline",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.002
+      },
+      {
+        "module": "test_compaction_fitness",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.001
+      }
+    ],
+    "live_model_requests": 0,
+    "active_hooks_installed": false,
+    "reference_dependencies_installed": false
+  },
+  "planning_verification": {
+    "shared_records_ready": "pass",
+    "strict_planning": "pass; 80 items with current reviewed dependency revisions",
+    "research_fingerprints": "pass; every referenced source and inspected historical artifact matched its recorded hash",
+    "draft_boundaries": "pass; all new designs, the proposed spike and proposed tests remain draft with no claimed native runtime results",
+    "repository_checks": "pass; local navigation, public-content scan, unchanged original checkout and project-only changes"
+  },
+  "not_run": [
+    "Historical live trials, model benchmarks and host hook installation.",
+    "Original installed-hook recovery replay and TypeScript tests; source/tests inspected instead.",
+    "New native-writer, native-reader, bucket-adapter and compaction implementations do not yet exist."
+  ],
+  "limits": [
+    "Passing historical fixtures is not proof that the draft native contract or a Sieve_Core adapter works.",
+    "Syntactic/provenance checks do not establish interpretation, summary fidelity, current source authority or useful task outcomes.",
+    "Historical artifacts remain outside Git; fingerprints identify the inspected copies without copying private raw content."
+  ]
+}

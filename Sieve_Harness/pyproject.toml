@@ -1,0 +1,6 @@
+[project]
+name = "sieve-harness"
+version = "0.1.0"
+description = "Small modular local coding harness"
+requires-python = ">=3.11"
+dependencies = ["jsonschema"]

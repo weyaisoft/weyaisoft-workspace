@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:mvp-evidence:1",
+  "title": "Bounded live MVP acceptance evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "checked_at",
+    "author",
+    "model_id",
+    "cases",
+    "private_evidence_retained",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "private_evidence_retained": {
+      "const": true
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case",
+          "passed",
+          "elapsed_seconds"
+        ],
+        "properties": {
+          "case": {
+            "enum": [
+              "terminal_startup",
+              "seeded_coding_and_hooks",
+              "restart_continuity",
+              "automatic_compaction_and_correction"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model_calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "request_context_bytes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "observed_usage": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "approval_prompts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "compaction_input_estimate": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "compaction_output_estimate": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

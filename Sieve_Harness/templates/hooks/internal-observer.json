@@ -1,0 +1,15 @@
+{
+  "id": "example-observer",
+  "enabled": false,
+  "events": [
+    "runtime.turn.finished"
+  ],
+  "capability": "observer",
+  "execution": {
+    "kind": "internal",
+    "module": "sieve_harness.builtin_hooks",
+    "entrypoint": "observe"
+  },
+  "timeout_seconds": 5,
+  "max_output_bytes": 4096
+}

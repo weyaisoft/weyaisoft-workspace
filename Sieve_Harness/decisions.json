@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "date": "2026-12-11",
+      "text": "Use the shared staged PRD JSON contract and existing validated record editor; retain local project instructions and scope boundaries.",
+      "why": "Owner approved selective monorepo tracking alignment on 2026-12-11. Product planning and runtime implementation remain unapproved.",
+      "files": [
+        "AGENTS.md",
+        "PRD/README.md",
+        "docs/planning-migration.json"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Keep unresolved architecture and implementation stages empty while preserving earlier proposed steps as brainstorm candidates. Attribute schema-constrained records in accompanying documentation.",
+      "why": "Avoid inventing approved module designs or altering the common schema during the approved migration.",
+      "files": [
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "ATTRIBUTION.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Keep standing instructions model-agnostic. Use the actual executing model identity for new attribution; retain historical author metadata and tested model/build identifiers as evidence.",
+      "why": "Remove a fixed current-model attribution instruction that would become incorrect for later agents or model upgrades.",
+      "files": [
+        "AGENTS.md",
+        "ATTRIBUTION.md",
+        "docs/project-state.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Keep model and server-build selections as replaceable experiment inputs. Durable requirements specify configurable local inference; test evidence retains exact observed identities and limits.",
+      "why": "Project-wide review found that the initial test target had also been expressed as a standing planning constraint and a model-specific evaluation step. Corrected those records while preserving historical evidence and existing approval boundaries.",
+      "files": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "docs/strata-verification.json"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Adopt the schema and reusable-template engineering policy in AGENTS.md: owned versioned contracts, schema/template reuse, configuration-driven choices, compatibility/history, evidence for limits and actual-consumer verification.",
+      "why": "Owner approved BRN-0065 revision 1 on 2026-12-11. Its revision 2 records adoption. This approval covers instructions and planning alignment; it does not approve runtime designs, implementation, a template engine or workflow enforcement.",
+      "files": [
+        "AGENTS.md",
+        "PRD/README.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Adopt a concise efficiency header in AGENTS.md, imported by CLAUDE.md: focused reads and output, batching independent work, fail-fast verification and evidence-based stopping.",
+      "why": "Owner approved adding the header. This applies to active repository instructions; configurable runtime prompt implementation and measured benefit remain unapproved or untested respectively.",
+      "files": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "PRD/brainstorm.json",
+        "docs/project-state.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Rebuild useful Sieve_Core capabilities as native modular parts of Sieve_Harness, using the existing Sieve projects as references. No Sieve_Core compatibility adapter is planned.",
+      "why": "Preserve the established standalone rebuild direction and remove an unnecessary compatibility proposal. This scope correction does not approve draft APIs or runtime implementation.",
+      "files": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "docs/transcript-contract.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Require concrete next steps or specific advancing decisions in substantive replies during ongoing collaboration, and continue already-authorized actionable work. Record a scoped reminder hook as the conditional fallback if this instruction proves insufficient.",
+      "why": "Owner explicitly requested the standing rule and a hook if it fails. Existing instructions covered internal state preservation but did not explicitly require user-facing continuation. No hook is currently installed and rule effectiveness remains unverified.",
+      "files": [
+        "AGENTS.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "docs/project-state.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Prepare schemas and extension points for established relevant harness capabilities without requiring an immediate use case. Include both internal module and external script hook contracts in foundation preparation; phase runtime runners separately.",
+      "why": "Owner explicitly requested foundations that avoid predictable rewrites. This approves the design policy and preparation scope, while detailed draft APIs and runtime execution remain subject to their existing review.",
+      "files": [
+        "AGENTS.md",
+        "docs/hook-contract.md",
+        "docs/transcript-contract.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Use the approved version graph visual approach now and retain its schema-driven graph model separately from rendering for later GUI integration. Open the working viewer on current planning; keep example version statuses explicitly illustrative.",
+      "why": "Owner approved the mock presented with REQ-0014 revision 4 and requested future GUI reuse. Production schema refinement, snapshot automation and GUI implementation remain later work.",
+      "files": [
+        "PRD/mockups/REQ-0014.html",
+        "templates/schemas/harness-graph.schema.json",
+        "docs/mockups/README.md",
+        "PRD/prd.json"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Keep private transcripts locally outside Git until manually deleted, with no automatic expiry, and exclude configured credentials from persisted content.",
+      "why": "Owner agreed to the proposed retention/credential policy. Detailed storage durability, arbitrary-secret handling, deletion/export mechanisms and runtime implementation remain draft.",
+      "files": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "docs/transcript-contract.md",
+        "docs/storage-recovery-contract.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Default compaction summaries to the configured local model through a replaceable contract. Failure/cancellation preserves previous context; continue only if the complete prior request fits, otherwise report context exhaustion without history loss or metered fallback.",
+      "why": "Owner approved this policy and contract preparation. Draft schema/template artifacts and synthetic conformance checks are complete; native runtime summarization and recovery remain unimplemented.",
+      "files": [
+        "templates/schemas/summarizer.schema.json",
+        "templates/summarizer.json",
+        "docs/summarizer-contract.md",
+        "tests/check_summarizer_contract.py"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Use the graph as the live progress monitor rather than an interactive demonstration. Derive phase-specific states from canonical work/design records with exact revisions and evidence, remove illustrative versions from the active view, and refresh automatically.",
+      "why": "Owner explicitly corrected the visual scope to actual monitoring. The approved mock remains historical design evidence; the new local monitor does not imply implemented harness runtime components.",
+      "files": [
+        "docs/progress/graph.json",
+        "docs/progress/index.html",
+        "templates/schemas/live-progress.schema.json",
+        "scripts/serve_progress.py"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Implement the first MVP using Python standard-library asynchronous HTTP/process capabilities and the existing JSON Schema dependency, with separate provider/tool/journal/context/hook modules.",
+      "why": "Owner approved the MVP scope and delegated ordinary stack choices. This minimizes dependencies while enabling actual local-model, recovery and hook checks. No broader framework or publication is included.",
+      "files": [
+        "PRD/architecture.json",
+        "PRD/implementation.json"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Resolve an explicit MVP summarizer selection through summary_provider and its exact configured model; reject missing or contradictory references instead of silently using another provider.",
+      "why": "Consumer regression checks reproduced ignored provider/model references. Validation now enforces the configured selection without changing the owned schema.",
+      "files": [
+        "sieve_harness/contracts.py",
+        "tests/test_runtime.py",
+        "docs/mvp.md"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Use the shared monorepo README as the clone-wide Git/public-content source; keep the full project branch-to-PR and merge-commit workflow explicit in AGENTS.md with a source-to-rule comparison and named project exceptions.",
+      "why": "Earlier selective record adoption omitted the complete Git workflow despite existing sources. Project-specific review/staffing differences do not remove shared clone rules; task publication restrictions remain scoped.",
+      "files": [
+        "AGENTS.md",
+        "docs/monorepo-rules.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Use the existing nonpersonal monorepo organization author/committer convention for the initial MVP checkpoint, with the actual executing model named in the co-author trailer and artifact metadata; keep shared/global Git configuration unchanged.",
+      "why": "Owner authorized this commit/push/PR and directed inspection of the sibling convention. Recent sibling commits use the same neutral organization identity. Publication proceeds from current origin/main on a fresh project branch to exclude unrelated divergent history.",
+      "files": [
+        "ATTRIBUTION.md",
+        "docs/checkpoint-review.md",
+        "PRD/brainstorm.json"
+      ]
+    }
+  ]
+}

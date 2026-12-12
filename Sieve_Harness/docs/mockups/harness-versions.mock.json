@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "purpose": "mockup",
+  "snapshots": [
+    {
+      "id": "foundation-example",
+      "title": "v0.1 · Foundation",
+      "evidence_kind": "illustrative",
+      "nodes": [
+        {
+          "id": "terminal",
+          "label": "Terminal interface",
+          "subtitle": "Task input and progress",
+          "detail": "Proposed terminal entry point for tasks, stop requests and user-visible progress.",
+          "record_ref": "BRN-0050",
+          "column": 0,
+          "row": 0,
+          "status": "in_progress"
+        },
+        {
+          "id": "agent",
+          "label": "Agent loop",
+          "subtitle": "Owns the execution cycle",
+          "detail": "Selects context, calls the provider, dispatches tools and handles cancellation.",
+          "record_ref": "BRN-0002",
+          "column": 1,
+          "row": 0,
+          "status": "in_progress"
+        },
+        {
+          "id": "provider",
+          "label": "Provider adapter",
+          "subtitle": "Replaceable model connection",
+          "detail": "Normalizes provider responses, streaming and usage without fixing model choices in code.",
+          "record_ref": "BRN-0050",
+          "column": 2,
+          "row": 0,
+          "status": "implemented"
+        },
+        {
+          "id": "tools",
+          "label": "Tool execution",
+          "subtitle": "Calls, attempts and results",
+          "detail": "Keeps logical calls separate from execution attempts and uncertain side effects.",
+          "record_ref": "ARC-0002",
+          "column": 0,
+          "row": 1,
+          "status": "not_started"
+        },
+        {
+          "id": "journal",
+          "label": "Event journal",
+          "subtitle": "Original source history",
+          "detail": "Append-only source events, provenance and recoverable ordering.",
+          "record_ref": "ARC-0002",
+          "column": 1,
+          "row": 1,
+          "status": "implemented"
+        },
+        {
+          "id": "hooks",
+          "label": "Hook dispatcher",
+          "subtitle": "Typed lifecycle events",
+          "detail": "Routes observations and result-provider requests through versioned contracts.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 1,
+          "status": "in_progress"
+        },
+        {
+          "id": "context",
+          "label": "Context builder",
+          "subtitle": "Instructions, summary and tail",
+          "detail": "Composes the exact content delivered in each provider request.",
+          "record_ref": "ARC-0003",
+          "column": 0,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "compaction",
+          "label": "Compaction",
+          "subtitle": "Source-linked summaries",
+          "detail": "Prepares, validates and commits replacement context without deleting original history.",
+          "record_ref": "ARC-0003",
+          "column": 1,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "external",
+          "label": "External script runner",
+          "subtitle": "Versioned process protocol",
+          "detail": "Executes configured scripts with correlation, deadlines, cancellation and explicit outcomes.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "readers",
+          "label": "Native source reader",
+          "subtitle": "Shared module input",
+          "detail": "Exposes source spans, correlated events and checkpoints for rebuilt capabilities.",
+          "record_ref": "ARC-0004",
+          "column": 0,
+          "row": 3,
+          "status": "in_progress"
+        },
+        {
+          "id": "schemas",
+          "label": "Shared schemas",
+          "subtitle": "Authoritative contracts",
+          "detail": "Defines common event, hook, configuration and source contracts reused by consumers.",
+          "record_ref": "REQ-0011",
+          "column": 1,
+          "row": 3,
+          "status": "implemented"
+        },
+        {
+          "id": "modules",
+          "label": "Internal modules",
+          "subtitle": "Optional capabilities",
+          "detail": "Loads enabled capabilities through public interfaces with owned state and dependencies.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 3,
+          "status": "not_started"
+        }
+      ],
+      "edges": [
+        {
+          "from": "terminal",
+          "to": "agent",
+          "kind": "flow",
+          "label": "task"
+        },
+        {
+          "from": "agent",
+          "to": "provider",
+          "kind": "flow",
+          "label": "request"
+        },
+        {
+          "from": "agent",
+          "to": "tools",
+          "kind": "flow",
+          "label": "execute"
+        },
+        {
+          "from": "agent",
+          "to": "journal",
+          "kind": "flow",
+          "label": "record"
+        },
+        {
+          "from": "journal",
+          "to": "hooks",
+          "kind": "flow",
+          "label": "events"
+        },
+        {
+          "from": "context",
+          "to": "agent",
+          "kind": "flow",
+          "label": "context"
+        },
+        {
+          "from": "compaction",
+          "to": "context",
+          "kind": "flow",
+          "label": "summary"
+        },
+        {
+          "from": "hooks",
+          "to": "external",
+          "kind": "flow",
+          "label": "dispatch"
+        },
+        {
+          "from": "journal",
+          "to": "readers",
+          "kind": "flow",
+          "label": "read"
+        },
+        {
+          "from": "schemas",
+          "to": "journal",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "external",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "modules",
+          "kind": "contract",
+          "label": "contract"
+        }
+      ]
+    },
+    {
+      "id": "continuity-example",
+      "title": "v0.2 · Continuity",
+      "evidence_kind": "illustrative",
+      "nodes": [
+        {
+          "id": "terminal",
+          "label": "Terminal interface",
+          "subtitle": "Task input and progress",
+          "detail": "Proposed terminal entry point for tasks, stop requests and user-visible progress.",
+          "record_ref": "BRN-0050",
+          "column": 0,
+          "row": 0,
+          "status": "implemented"
+        },
+        {
+          "id": "agent",
+          "label": "Agent loop",
+          "subtitle": "Owns the execution cycle",
+          "detail": "Selects context, calls the provider, dispatches tools and handles cancellation.",
+          "record_ref": "BRN-0002",
+          "column": 1,
+          "row": 0,
+          "status": "implemented"
+        },
+        {
+          "id": "provider",
+          "label": "Provider adapter",
+          "subtitle": "Replaceable model connection",
+          "detail": "Normalizes provider responses, streaming and usage without fixing model choices in code.",
+          "record_ref": "BRN-0050",
+          "column": 2,
+          "row": 0,
+          "status": "implemented"
+        },
+        {
+          "id": "tools",
+          "label": "Tool execution",
+          "subtitle": "Calls, attempts and results",
+          "detail": "Keeps logical calls separate from execution attempts and uncertain side effects.",
+          "record_ref": "ARC-0002",
+          "column": 0,
+          "row": 1,
+          "status": "implemented"
+        },
+        {
+          "id": "journal",
+          "label": "Event journal",
+          "subtitle": "Original source history",
+          "detail": "Append-only source events, provenance and recoverable ordering.",
+          "record_ref": "ARC-0002",
+          "column": 1,
+          "row": 1,
+          "status": "implemented"
+        },
+        {
+          "id": "hooks",
+          "label": "Hook dispatcher",
+          "subtitle": "Typed lifecycle events",
+          "detail": "Routes observations and result-provider requests through versioned contracts.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 1,
+          "status": "implemented"
+        },
+        {
+          "id": "context",
+          "label": "Context builder",
+          "subtitle": "Instructions, summary and tail",
+          "detail": "Composes the exact content delivered in each provider request.",
+          "record_ref": "ARC-0003",
+          "column": 0,
+          "row": 2,
+          "status": "implemented"
+        },
+        {
+          "id": "compaction",
+          "label": "Compaction",
+          "subtitle": "Source-linked summaries",
+          "detail": "Prepares, validates and commits replacement context without deleting original history.",
+          "record_ref": "ARC-0003",
+          "column": 1,
+          "row": 2,
+          "status": "in_progress"
+        },
+        {
+          "id": "external",
+          "label": "External script runner",
+          "subtitle": "Versioned process protocol",
+          "detail": "Executes configured scripts with correlation, deadlines, cancellation and explicit outcomes.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 2,
+          "status": "in_progress"
+        },
+        {
+          "id": "readers",
+          "label": "Native source reader",
+          "subtitle": "Shared module input",
+          "detail": "Exposes source spans, correlated events and checkpoints for rebuilt capabilities.",
+          "record_ref": "ARC-0004",
+          "column": 0,
+          "row": 3,
+          "status": "implemented"
+        },
+        {
+          "id": "schemas",
+          "label": "Shared schemas",
+          "subtitle": "Authoritative contracts",
+          "detail": "Defines common event, hook, configuration and source contracts reused by consumers.",
+          "record_ref": "REQ-0011",
+          "column": 1,
+          "row": 3,
+          "status": "implemented"
+        },
+        {
+          "id": "modules",
+          "label": "Internal modules",
+          "subtitle": "Optional capabilities",
+          "detail": "Loads enabled capabilities through public interfaces with owned state and dependencies.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 3,
+          "status": "not_started"
+        }
+      ],
+      "edges": [
+        {
+          "from": "terminal",
+          "to": "agent",
+          "kind": "flow",
+          "label": "task"
+        },
+        {
+          "from": "agent",
+          "to": "provider",
+          "kind": "flow",
+          "label": "request"
+        },
+        {
+          "from": "agent",
+          "to": "tools",
+          "kind": "flow",
+          "label": "execute"
+        },
+        {
+          "from": "agent",
+          "to": "journal",
+          "kind": "flow",
+          "label": "record"
+        },
+        {
+          "from": "journal",
+          "to": "hooks",
+          "kind": "flow",
+          "label": "events"
+        },
+        {
+          "from": "context",
+          "to": "agent",
+          "kind": "flow",
+          "label": "context"
+        },
+        {
+          "from": "compaction",
+          "to": "context",
+          "kind": "flow",
+          "label": "summary"
+        },
+        {
+          "from": "hooks",
+          "to": "external",
+          "kind": "flow",
+          "label": "dispatch"
+        },
+        {
+          "from": "journal",
+          "to": "readers",
+          "kind": "flow",
+          "label": "read"
+        },
+        {
+          "from": "schemas",
+          "to": "journal",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "external",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "modules",
+          "kind": "contract",
+          "label": "contract"
+        }
+      ]
+    },
+    {
+      "id": "current-planning",
+      "title": "Current · Planning",
+      "evidence_kind": "planning",
+      "nodes": [
+        {
+          "id": "terminal",
+          "label": "Terminal interface",
+          "subtitle": "Task input and progress",
+          "detail": "Proposed terminal entry point for tasks, stop requests and user-visible progress.",
+          "record_ref": "BRN-0050",
+          "column": 0,
+          "row": 0,
+          "status": "not_started"
+        },
+        {
+          "id": "agent",
+          "label": "Agent loop",
+          "subtitle": "Owns the execution cycle",
+          "detail": "Selects context, calls the provider, dispatches tools and handles cancellation.",
+          "record_ref": "BRN-0002",
+          "column": 1,
+          "row": 0,
+          "status": "not_started"
+        },
+        {
+          "id": "provider",
+          "label": "Provider adapter",
+          "subtitle": "Replaceable model connection",
+          "detail": "Normalizes provider responses, streaming and usage without fixing model choices in code.",
+          "record_ref": "BRN-0050",
+          "column": 2,
+          "row": 0,
+          "status": "not_started"
+        },
+        {
+          "id": "tools",
+          "label": "Tool execution",
+          "subtitle": "Calls, attempts and results",
+          "detail": "Keeps logical calls separate from execution attempts and uncertain side effects.",
+          "record_ref": "ARC-0002",
+          "column": 0,
+          "row": 1,
+          "status": "not_started"
+        },
+        {
+          "id": "journal",
+          "label": "Event journal",
+          "subtitle": "Original source history",
+          "detail": "Append-only source events, provenance and recoverable ordering.",
+          "record_ref": "ARC-0002",
+          "column": 1,
+          "row": 1,
+          "status": "not_started"
+        },
+        {
+          "id": "hooks",
+          "label": "Hook dispatcher",
+          "subtitle": "Typed lifecycle events",
+          "detail": "Routes observations and result-provider requests through versioned contracts.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 1,
+          "status": "not_started"
+        },
+        {
+          "id": "context",
+          "label": "Context builder",
+          "subtitle": "Instructions, summary and tail",
+          "detail": "Composes the exact content delivered in each provider request.",
+          "record_ref": "ARC-0003",
+          "column": 0,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "compaction",
+          "label": "Compaction",
+          "subtitle": "Source-linked summaries",
+          "detail": "Prepares, validates and commits replacement context without deleting original history.",
+          "record_ref": "ARC-0003",
+          "column": 1,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "external",
+          "label": "External script runner",
+          "subtitle": "Versioned process protocol",
+          "detail": "Executes configured scripts with correlation, deadlines, cancellation and explicit outcomes.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 2,
+          "status": "not_started"
+        },
+        {
+          "id": "readers",
+          "label": "Native source reader",
+          "subtitle": "Shared module input",
+          "detail": "Exposes source spans, correlated events and checkpoints for rebuilt capabilities.",
+          "record_ref": "ARC-0004",
+          "column": 0,
+          "row": 3,
+          "status": "not_started"
+        },
+        {
+          "id": "schemas",
+          "label": "Shared schemas",
+          "subtitle": "Contract preparation",
+          "detail": "Draft local summarizer schema and default template are prepared; 26 synthetic schema cases pass. Shared native event/hook schemas and runtime consumers are still unstarted.",
+          "record_ref": "IMP-0002",
+          "column": 1,
+          "row": 3,
+          "status": "in_progress"
+        },
+        {
+          "id": "modules",
+          "label": "Internal modules",
+          "subtitle": "Optional capabilities",
+          "detail": "Loads enabled capabilities through public interfaces with owned state and dependencies.",
+          "record_ref": "ARC-0001",
+          "column": 2,
+          "row": 3,
+          "status": "not_started"
+        }
+      ],
+      "edges": [
+        {
+          "from": "terminal",
+          "to": "agent",
+          "kind": "flow",
+          "label": "task"
+        },
+        {
+          "from": "agent",
+          "to": "provider",
+          "kind": "flow",
+          "label": "request"
+        },
+        {
+          "from": "agent",
+          "to": "tools",
+          "kind": "flow",
+          "label": "execute"
+        },
+        {
+          "from": "agent",
+          "to": "journal",
+          "kind": "flow",
+          "label": "record"
+        },
+        {
+          "from": "journal",
+          "to": "hooks",
+          "kind": "flow",
+          "label": "events"
+        },
+        {
+          "from": "context",
+          "to": "agent",
+          "kind": "flow",
+          "label": "context"
+        },
+        {
+          "from": "compaction",
+          "to": "context",
+          "kind": "flow",
+          "label": "summary"
+        },
+        {
+          "from": "hooks",
+          "to": "external",
+          "kind": "flow",
+          "label": "dispatch"
+        },
+        {
+          "from": "journal",
+          "to": "readers",
+          "kind": "flow",
+          "label": "read"
+        },
+        {
+          "from": "schemas",
+          "to": "journal",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "external",
+          "kind": "contract",
+          "label": "contract"
+        },
+        {
+          "from": "schemas",
+          "to": "modules",
+          "kind": "contract",
+          "label": "contract"
+        }
+      ]
+    }
+  ]
+}

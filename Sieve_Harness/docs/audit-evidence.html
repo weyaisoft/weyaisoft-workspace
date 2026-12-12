@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="author" content="GPT-6.1 Sol, on behalf of Owner/Author">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sieve audit: conditional context evidence</title>
+<style>
+  body { margin: 0; color: var(--foreground); font-family: var(--font-sans, sans-serif); }
+  figure { margin: 0; }
+  figcaption { font-size: 15px; font-weight: 650; margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: minmax(100px, 145px) 1fr 50px; gap: 10px; align-items: center; margin: 13px 0; font-size: 13px; }
+  .track { background: var(--secondary); border-radius: 3px; height: 20px; }
+  .bar { width: 12.5%; height: 20px; border-radius: 3px; background: var(--chart-1); }
+  .other { background: var(--chart-2); }
+  .value { text-align: right; font-variant-numeric: tabular-nums; }
+  p { color: var(--muted-foreground); font-size: 12px; line-height: 1.45; margin: 9px 0 0; }
+  a { color: var(--primary); }
+</style>
+<figure aria-label="Missed primary obligations: baseline five of forty runs; subscriptions five of forty runs. Equal results in this experiment.">
+  <figcaption>Conditional context: no fewer missed obligations in E3 run 1</figcaption>
+  <div class="row"><span>Baseline</span><div class="track"><div class="bar"></div></div><span class="value">5 / 40</span></div>
+  <div class="row"><span>Subscriptions</span><div class="track"><div class="bar other"></div></div><span class="value">5 / 40</span></div>
+  <p>Bars show the share of runs missing the primary obligation (lower is better). Historical results, not a new test. This was the agent-registered design; only 10 of 40 subscription-arm runs registered one.</p>
+  <p>Source: <a href="https://github.com/weyaisoft/weyaisoft-workspace/blob/76289d41acbde6848609469306af8240a21728ef/Sieve_Core/docs/research/conditional-context-e3/run1/results/summary.json">tracked E3 results</a>. Later designs and limitations: audit §E17.</p>
+</figure>
+</html>

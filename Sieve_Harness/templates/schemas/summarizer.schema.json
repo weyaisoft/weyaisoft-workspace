@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:summarizer:draft:1",
+  "title": "Draft summarizer configuration and invocation contract",
+  "description": "Version 1 design draft. Reference values are opaque lookup keys into owned runtime contracts; this schema does not redefine native events, source snapshots or artifacts. Validation does not prove local-provider resolution, secret exclusion, context recovery or summary fidelity.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/config"
+    },
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "opaque_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "active_local_model"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "provider_ref",
+            "model_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "configured_local_model"
+            },
+            "provider_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "model_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            }
+          }
+        }
+      ]
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "selection",
+        "failure_policy",
+        "exhaustion_policy"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "selection": {
+          "$ref": "#/$defs/selection"
+        },
+        "failure_policy": {
+          "const": "preserve_previous_context"
+        },
+        "exhaustion_policy": {
+          "const": "report_context_exhaustion"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "invocation_id",
+        "compaction_id",
+        "source_snapshot_ref",
+        "prior_context_ref",
+        "config_snapshot_ref",
+        "input_content_ref",
+        "budget"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "invocation_id": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "compaction_id": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "source_snapshot_ref": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "prior_context_ref": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "prior_summary_ref": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "config_snapshot_ref": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "input_content_ref": {
+          "$ref": "#/$defs/opaque_ref"
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input_token_budget",
+            "output_token_reserve",
+            "accounting_kind",
+            "accounting_ref"
+          ],
+          "properties": {
+            "input_token_budget": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_token_reserve": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "accounting_kind": {
+              "enum": [
+                "measured",
+                "estimated"
+              ]
+            },
+            "accounting_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "invocation_id",
+            "compaction_id",
+            "source_snapshot_ref",
+            "status",
+            "summary_content_ref",
+            "generator_config_ref",
+            "input_coverage",
+            "limitations"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "invocation_id": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "compaction_id": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "source_snapshot_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "status": {
+              "const": "candidate"
+            },
+            "summary_content_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "generator_config_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "input_coverage": {
+              "enum": [
+                "complete",
+                "partial"
+              ]
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "invocation_id",
+            "compaction_id",
+            "source_snapshot_ref",
+            "status",
+            "error_code"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "invocation_id": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "compaction_id": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "source_snapshot_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            },
+            "status": {
+              "enum": [
+                "failed",
+                "cancelled"
+              ]
+            },
+            "error_code": {
+              "enum": [
+                "provider_failure",
+                "invalid_candidate",
+                "cancelled",
+                "budget_unavailable"
+              ]
+            },
+            "diagnostic_ref": {
+              "$ref": "#/$defs/opaque_ref"
+            }
+          }
+        }
+      ],
+      "description": "A candidate still requires source/correlation, coverage, size and transaction validation by its consumer. Cancellation and failure branches cannot carry a summary. Error-code/status consistency is constrained below.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "cancelled"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error_code": {
+                "const": "cancelled"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error_code": {
+                "enum": [
+                  "provider_failure",
+                  "invalid_candidate",
+                  "budget_unavailable"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

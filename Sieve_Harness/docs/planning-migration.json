@@ -1,0 +1,380 @@
+{
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "date": "2026-12-11",
+  "authorization": "Owner approved the selective tracking alignment; no product implementation approval.",
+  "source_revision": "76289d41acbde6848609469306af8240a21728ef",
+  "archives": [
+    {
+      "path": "docs/archive/brainstorm-v7.json",
+      "sha256": "471745d33f0954d626db2f5ad68c3f6ab3fb603af2c8a1c871739c5691c3f326",
+      "revision": 7,
+      "status": "historical_draft",
+      "approval": null
+    },
+    {
+      "path": "docs/archive/plan-v7.json",
+      "sha256": "ccc19f84496be6363c5a5cdf5922bd3d7d71f69e2d0dfc394d00383d909a63f6",
+      "revision": 7,
+      "status": "historical_draft",
+      "approval": null
+    }
+  ],
+  "mapping": [
+    {
+      "source": "brainstorm#/goal",
+      "target": "PRD/brainstorm.json#BRN-0001"
+    },
+    {
+      "source": "brainstorm#/confirmed/0",
+      "target": "PRD/brainstorm.json#BRN-0002"
+    },
+    {
+      "source": "brainstorm#/confirmed/1",
+      "target": "PRD/brainstorm.json#BRN-0003"
+    },
+    {
+      "source": "brainstorm#/confirmed/2",
+      "target": "PRD/brainstorm.json#BRN-0004"
+    },
+    {
+      "source": "brainstorm#/confirmed/3",
+      "target": "PRD/brainstorm.json#BRN-0005"
+    },
+    {
+      "source": "brainstorm#/confirmed/4",
+      "target": "PRD/brainstorm.json#BRN-0006"
+    },
+    {
+      "source": "brainstorm#/confirmed/5",
+      "target": "PRD/brainstorm.json#BRN-0007"
+    },
+    {
+      "source": "brainstorm#/confirmed/6",
+      "target": "PRD/brainstorm.json#BRN-0008"
+    },
+    {
+      "source": "brainstorm#/confirmed/7",
+      "target": "PRD/brainstorm.json#BRN-0009"
+    },
+    {
+      "source": "brainstorm#/candidates/0",
+      "target": "PRD/brainstorm.json#BRN-0010"
+    },
+    {
+      "source": "brainstorm#/candidates/1",
+      "target": "PRD/brainstorm.json#BRN-0011"
+    },
+    {
+      "source": "brainstorm#/open_questions/0",
+      "target": "PRD/brainstorm.json#BRN-0012"
+    },
+    {
+      "source": "brainstorm#/open_questions/1",
+      "target": "PRD/brainstorm.json#BRN-0013"
+    },
+    {
+      "source": "brainstorm#/open_questions/2",
+      "target": "PRD/brainstorm.json#BRN-0014"
+    },
+    {
+      "source": "brainstorm#/open_questions/3",
+      "target": "PRD/brainstorm.json#BRN-0015"
+    },
+    {
+      "source": "brainstorm#/open_questions/4",
+      "target": "PRD/brainstorm.json#BRN-0016"
+    },
+    {
+      "source": "brainstorm#/constraints/0",
+      "target": "PRD/brainstorm.json#BRN-0017"
+    },
+    {
+      "source": "brainstorm#/constraints/1",
+      "target": "PRD/brainstorm.json#BRN-0018"
+    },
+    {
+      "source": "brainstorm#/constraints/2",
+      "target": "PRD/brainstorm.json#BRN-0019"
+    },
+    {
+      "source": "brainstorm#/constraints/3",
+      "target": "PRD/brainstorm.json#BRN-0020"
+    },
+    {
+      "source": "brainstorm#/constraints/4",
+      "target": "PRD/brainstorm.json#BRN-0021"
+    },
+    {
+      "source": "brainstorm#/constraints/5",
+      "target": "PRD/brainstorm.json#BRN-0022"
+    },
+    {
+      "source": "brainstorm#/initial_experimental_target",
+      "target": "PRD/brainstorm.json#BRN-0023"
+    },
+    {
+      "source": "plan#/provider_verification",
+      "target": "PRD/brainstorm.json#BRN-0023"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/0",
+      "target": "PRD/brainstorm.json#BRN-0024"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/1",
+      "target": "PRD/brainstorm.json#BRN-0025"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/2",
+      "target": "PRD/brainstorm.json#BRN-0026"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/3",
+      "target": "PRD/brainstorm.json#BRN-0027"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/4",
+      "target": "PRD/brainstorm.json#BRN-0028"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/5",
+      "target": "PRD/brainstorm.json#BRN-0029"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/6",
+      "target": "PRD/brainstorm.json#BRN-0030"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/7",
+      "target": "PRD/brainstorm.json#BRN-0031"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/8",
+      "target": "PRD/brainstorm.json#BRN-0032"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/9",
+      "target": "PRD/brainstorm.json#BRN-0033"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/10",
+      "target": "PRD/brainstorm.json#BRN-0034"
+    },
+    {
+      "source": "brainstorm#/needs_buckets/11",
+      "target": "PRD/brainstorm.json#BRN-0035"
+    },
+    {
+      "source": "brainstorm#/verification_loops",
+      "target": "PRD/brainstorm.json#BRN-0036"
+    },
+    {
+      "source": "brainstorm#/proposed_evidence_chain",
+      "target": "PRD/brainstorm.json#BRN-0037"
+    },
+    {
+      "source": "brainstorm#/harness_patterns/0",
+      "target": "PRD/brainstorm.json#BRN-0038"
+    },
+    {
+      "source": "brainstorm#/harness_patterns/1",
+      "target": "PRD/brainstorm.json#BRN-0039"
+    },
+    {
+      "source": "brainstorm#/harness_patterns/2",
+      "target": "PRD/brainstorm.json#BRN-0040"
+    },
+    {
+      "source": "brainstorm#/harness_patterns/3",
+      "target": "PRD/brainstorm.json#BRN-0041"
+    },
+    {
+      "source": "brainstorm#/harness_patterns/4",
+      "target": "PRD/brainstorm.json#BRN-0042"
+    },
+    {
+      "source": "brainstorm#/research_status",
+      "target": "PRD/brainstorm.json#BRN-0043"
+    },
+    {
+      "source": "brainstorm#/repository_alignment_proposal",
+      "target": "PRD/brainstorm.json#BRN-0044"
+    },
+    {
+      "source": "brainstorm#/evidence",
+      "target": "PRD/brainstorm.json#BRN-0045"
+    },
+    {
+      "source": "plan#/start_condition",
+      "target": "PRD/brainstorm.json#BRN-0046"
+    },
+    {
+      "source": "plan#/implementation_status",
+      "target": "PRD/brainstorm.json#BRN-0046"
+    },
+    {
+      "source": "plan#/approval",
+      "target": "PRD/brainstorm.json#BRN-0046"
+    },
+    {
+      "source": "plan#/proposed_steps/0",
+      "target": "PRD/brainstorm.json#BRN-0047"
+    },
+    {
+      "source": "plan#/proposed_steps/1",
+      "target": "PRD/brainstorm.json#BRN-0048"
+    },
+    {
+      "source": "plan#/proposed_steps/2",
+      "target": "PRD/brainstorm.json#BRN-0049"
+    },
+    {
+      "source": "plan#/proposed_steps/3",
+      "target": "PRD/brainstorm.json#BRN-0050"
+    },
+    {
+      "source": "plan#/proposed_steps/4",
+      "target": "PRD/brainstorm.json#BRN-0051"
+    },
+    {
+      "source": "plan#/proposed_steps/5",
+      "target": "PRD/brainstorm.json#BRN-0052"
+    },
+    {
+      "source": "plan#/limits",
+      "target": "PRD/brainstorm.json#BRN-0053"
+    },
+    {
+      "source": "brainstorm#/title",
+      "target": "docs/archive/brainstorm-v7.json#/title",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/revision",
+      "target": "docs/archive/brainstorm-v7.json#/revision",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/status",
+      "target": "docs/archive/brainstorm-v7.json#/status",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/author",
+      "target": "docs/archive/brainstorm-v7.json#/author",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/on_behalf_of",
+      "target": "docs/archive/brainstorm-v7.json#/on_behalf_of",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/references",
+      "target": "docs/archive/brainstorm-v7.json#/references",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "brainstorm#/approval",
+      "target": "docs/archive/brainstorm-v7.json#/approval",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/title",
+      "target": "docs/archive/plan-v7.json#/title",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/revision",
+      "target": "docs/archive/plan-v7.json#/revision",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/status",
+      "target": "docs/archive/plan-v7.json#/status",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/author",
+      "target": "docs/archive/plan-v7.json#/author",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/on_behalf_of",
+      "target": "docs/archive/plan-v7.json#/on_behalf_of",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    },
+    {
+      "source": "plan#/based_on",
+      "target": "docs/archive/plan-v7.json#/based_on",
+      "note": "Historical metadata or reference registry retained exactly; new document revisions begin at 1 and do not imply approval."
+    }
+  ],
+  "legacy_ids": {
+    "N1": "BRN-0024",
+    "N2": "BRN-0025",
+    "N3": "BRN-0026",
+    "N4": "BRN-0027",
+    "N5": "BRN-0028",
+    "N6": "BRN-0029",
+    "N7": "BRN-0030",
+    "N8": "BRN-0031",
+    "N9": "BRN-0032",
+    "N10": "BRN-0033",
+    "N11": "BRN-0034",
+    "N12": "BRN-0035",
+    "Q5": "BRN-0012",
+    "Q4": "BRN-0013",
+    "Q1": "BRN-0014",
+    "Q2": "BRN-0015",
+    "Q3": "BRN-0016",
+    "PA": "BRN-0047",
+    "P0": "BRN-0048",
+    "P1": "BRN-0049",
+    "P2": "BRN-0050",
+    "P3": "BRN-0051",
+    "P4": "BRN-0052"
+  },
+  "tools": [
+    {
+      "path": "../Evo_Auth/scripts/records.py",
+      "sha256": "35593810b58cfdacb9dd006e7d44cd2e992ec8173025329ac726317a144a6245"
+    },
+    {
+      "path": "../Evo_Auth/scripts/validate_records.py",
+      "sha256": "44b4ea85a19df972ae697a0a459b684bad87233bc660c240bc7c92daa6b60f51"
+    },
+    {
+      "path": "../Evo_Auth/scripts/validate_planning.py",
+      "sha256": "c256598766e7da0faf7372da120e512f11ad9488f45135d1c893b4f09ab1e60c"
+    },
+    {
+      "path": "../Evo_Auth/scripts/record_io.py",
+      "sha256": "29f7b627b4f238224577138a24b8631a799b86cca2182f478df4537e5d02ed0d"
+    },
+    {
+      "path": "../Evo_Auth/templates/schemas/planning.schema.json",
+      "sha256": "53e8d5644f9f2e7ae5cc967421f6b67e88773961c066be1bf43ac5ebea92780b"
+    },
+    {
+      "path": "../Evo_Auth/templates/schemas/decisions.schema.json",
+      "sha256": "a29eaada3ce801934c77b786365bda937ca63ca6252a4c90b257429df150900c"
+    },
+    {
+      "path": "../Evo_Auth/templates/schemas/pitfalls.schema.json",
+      "sha256": "ca3537e8ba5fdc4250ad0ca6b0e130b038a7f11106cb6af737dcd9852c84c9b0"
+    },
+    {
+      "path": "../Evo_Auth/templates/schemas/adoption.schema.json",
+      "sha256": "2e0adc415886b1e18bfc5a349cbfc861535abfeecaa5f41f215eb8b41a590a78"
+    }
+  ],
+  "notes": [
+    "Archived records are immutable historical evidence, not live planning sources.",
+    "All four canonical planning documents remain draft; accepted items preserve only previously confirmed directions.",
+    "Architecture and implementation are intentionally empty until substantive design is settled. Previous P0–P4 remain visible as linked migration entries and brainstorm candidates.",
+    "Shared tools remain a development-only monorepo dependency. They execute with -B to avoid writing sibling bytecode; --root scopes record writes to this project.",
+    "No Fleet installation, workflow hooks, automatic gates, source comments or fixed agent roster is adopted."
+  ]
+}
