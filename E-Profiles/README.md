@@ -6,6 +6,10 @@ E-Profiles studies attributable work and published reasoning from engineers. It 
 
 > Status (2026-11-22): **bootstrap, not a completed research system**. All 15 engineers have a quote-verified evidence sample (status `researching`): 484 evidence, 173 decisions, 79 methods and 87 evolution records, tagged into 29 buckets / 84 questions, with 37 cross-engineer comparisons (hypotheses). Every decision, method and evolution record was checked against its raw source by a separate verifier agent (never the extractor) and corrected where it overstated or misattributed: 232 supported, 107 minor-issue (the issue travels with the record); each record's verification status is shown in `context` and `trace` (E8, E17 in [research/EXPERIMENTS.md](research/EXPERIMENTS.md)). Retrieval uses dense embeddings (bge-m3 on a Linux compute host; 29/30 blind queries find a relevant record in the top 3, all 18 off-domain queries rejected) with lexical fallback when the service is unreachable (E9). Research-paper pilot: 8 papers, 61 claims, 42 links (incl. 6 authors' code releases), all 97 claims and links independently verified; claim search is hybrid lexical+dense (E16); engineer matching per implementation role uses a cut-off measured with blind labels (E15). Outcome tests found no decision benefit from paper intelligence yet (E13, E14). No method is marked `validated`. The first prediction experiment was invalid by design (E3).
 
+## Architecture and evidence
+
+The system separates source collection, quote-linked records, independent verification and retrieval. The CLI and agent interface expose the results, including uncertainty and provenance. See the [component map](../docs/architecture.md#e-profiles) and [recorded experiments](research/EXPERIMENTS.md).
+
 ## Start here
 
 - Agent instructions: [AGENTS.md](AGENTS.md)

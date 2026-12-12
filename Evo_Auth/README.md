@@ -1,9 +1,20 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
-# EVO_AUTH
+# Evo Auth
 
-This project is the `Evo_Auth/` folder of the monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace). Push, pull requests, merges and pulls are plain `git` and `gh`; `AGENTS.md` gives the steps. The shared clone stays on `main`, and every branch is worked in its own worktree.
+Evo Auth is a self-hosted authentication system for web applications. It provides sign-in, first-party session cookies and short-lived signed access tokens, with a Convex backend or a standalone Node/SQLite server. The core is designed around web-standard APIs without runtime dependencies.
 
-EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with GitHub, keeps them signed in with three first-party cookies, and issues short-lived signed tokens that your backend (Convex is the supported one) accepts as proof of who the user is. It is three packages: `@evo-auth/core` (no runtime dependency, plus the `evo-auth` command), `@evo-auth/convex` (a Convex component and server API) and `@evo-auth/react` (provider, hooks and components). It is MIT licensed and published on npm.
+The MIT-licensed workspace contains six packages. The quick start below covers the original three-package Convex/React path; other integrations have separate guides. See the [security model](docs/security-model.md) for threat boundaries and limitations before deploying.
+
+| Package | Responsibility |
+| --- | --- |
+| [core](packages/core/README.md) | Authentication primitives and the CLI |
+| [convex](packages/convex/README.md) | Convex component and server API |
+| [react](packages/react/README.md) | Provider, hooks and components |
+| [server](packages/server/README.md) | Standalone Node server and SQLite storage |
+| [nextjs](packages/nextjs/README.md) | Next.js App Router integration |
+| [react-router](packages/react-router/README.md) | React Router framework integration |
+
+**Examples:** [Next.js with Convex](examples/nextjs-convex/README.md), [Next.js with Node/SQLite](examples/nextjs-server/README.md), [React Router with Convex](examples/react-router-convex/README.md), [React Router with Node/SQLite](examples/react-router-server/README.md) and [TanStack with Node/SQLite](examples/tanstack-server/README.md). See the [architecture overview](../docs/architecture.md#evo-auth) for the component relationships.
 
 ## Quick start
 
@@ -72,7 +83,7 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 
 ## Working on this repository
 
-EVO_AUTH is a pnpm workspace in strict TypeScript, built with `tsc -b` to ESM. Packages: `packages/core` (`@evo-auth/core`), `packages/convex` (`@evo-auth/convex`), `packages/react` (`@evo-auth/react`) and `examples/tanstack-convex`. Core has no runtime dependency; the adapters take it as a peer dependency (`0.1.x`).
+EVO_AUTH is a pnpm workspace in strict TypeScript, built with `tsc -b` to ESM. The six packages are listed above; reference applications live under `examples/`. Core has no runtime dependency; the adapters take it as a peer dependency (`0.1.x`).
 
 ```
 pnpm install

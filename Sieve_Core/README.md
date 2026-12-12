@@ -4,6 +4,12 @@ Sieve keeps the right things in an agent's context and enforces the owner's rule
 
 This project is the `Sieve_Core/` folder of the [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace) monorepo. Work happens in worktrees; the shared checkout stays on `main`.
 
+## Status and evidence
+
+Sieve is used by agents in this repository. Features can be enabled independently, and the [known-fault catalogue](docs/reference-faults.md) and [open commitments](docs/open-commitments.md) distinguish demonstrated behaviour from unresolved work. This is not a claim that every enforcement path is reliable.
+
+The [architecture overview](../docs/architecture.md#sieve-core) maps the hook lifecycle, configuration layers and optional extensions.
+
 ## Design
 
 The core is built around **ten buckets** (`docs/design/buckets.md`) that classify what belongs in an agent's context — rules, goals and requirements, questions, decisions, commitments and tasks, actions, results and evidence, knowledge and facts, problems and corrections, current state — and **four hook moments** that wire them into Claude Code:
@@ -40,7 +46,7 @@ From the `Sieve_Core/` folder:
 ```sh
 npm install
 npm run build                                        # seals the build the hooks run
-npx vitest run packages/core/test/approvals.test.ts # scoped tests, fail-fast
+npx vitest run packages/core/test/approvals.test.ts --bail 1 # scoped tests
 ```
 
 - `sieve test` runs every pattern's and list's examples over the merged layers.
