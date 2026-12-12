@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0002",
+  "revision": 51,
+  "document": "product_requirements",
+  "status": "draft",
+  "title": "Sieve Harness requirements",
+  "items": [
+    {
+      "id": "REQ-0001",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Own the standalone runtime",
+      "description": "Own the agent loop, tool execution, context and compaction; do not depend on another harness.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002"
+      ],
+      "links": [
+        {
+          "id": "BRN-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0002",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Validate the initial continuity milestone",
+      "description": "Validate compaction recovery, restart continuity and context deduplication as the first continuity milestone. Detailed module contracts, experiment cases and acceptance thresholds remain open.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0004"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0003",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Keep modules optional and friction low",
+      "description": "Keep features modular and avoid recurring approval holds or workflow gates. Features own configuration, state and dependencies; disabled features must not load or run.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0005"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0004",
+      "revision": 2,
+      "kind": "goal",
+      "title": "Use configurable local inference for initial experiments",
+      "description": "Use configurable local inference for initial experiments. A particular model name or serving version is not a permanent runtime requirement. The initial tested build and its scoped results are recorded in docs/strata-verification.json. OpenCode is an optional reference harness, not a runtime dependency; direct provider integration remains proposed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0009"
+      ],
+      "links": [
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the clarified experiment-only scope: configurable local inference remains the requirement, while exact model/build identity is retained in test evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        },
+        {
+          "revision": 2,
+          "summary": "Separate replaceable experiment selections from durable requirements; preserve exact tested build identity in evidence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0005",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Settle design before implementation",
+      "description": "Settle the brainstorm and plan before implementation. Needs, interface, stack, module contracts and success criteria remain open.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0007",
+        "BRN-0008"
+      ],
+      "links": [
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        },
+        {
+          "id": "BRN-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0006",
+      "revision": 4,
+      "kind": "constraint",
+      "title": "Preserve project and professionalism boundaries",
+      "description": "Develop only within Sieve_Harness in a dedicated monorepo worktree; keep the shared checkout on main with fetch/fast-forward updates only. Apply the existing origin/main task-branch, focused project-only commit, branch push, reviewed PR and merge-commit workflow within actual authorization. Inspect staged content and the entire outgoing range, preserve existing shared public-content safeguards, and distinguish a missing/skipped scan from a clean result. Keep repository/GitHub content professional and free of private identifiers, credentials, runtime state and conversation excerpts. Maintain the source-to-rule adoption comparison and explicit exceptions in docs/monorepo-rules.md; preserve the project-specific delegation and enforcement boundaries. The MVP-specific exclusion of commits/pushes is not reversed by rule adoption. The lead owns merging ready approved work after review/checks without a repeated Owner prompt; repository merge is distinct from release/tag/package publication. Recheck active shared instructions/checker behavior after a base change, including effective inherited private patterns. Preserve a divergent shared checkout rather than forcing an update.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0003",
+        "BRN-0006",
+        "BRN-0073"
+      ],
+      "links": [
+        {
+          "id": "BRN-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        },
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserves the previously confirmed high-level direction; detailed implementation planning remains unapproved."
+        },
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the completed conditional merge-on-ready rule and active publication checker with inherited patterns; prior staffing/enforcement exclusions remain explicit."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Migrated confirmed direction without approving a detailed design or implementation plan."
+        },
+        {
+          "revision": 2,
+          "summary": "Make the already requested monorepo Git and content workflow explicit in the active constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Trace the clarified repository constraint to its current standing-rule revision."
+        },
+        {
+          "revision": 4,
+          "summary": "Carry the complete merge-on-ready and source-refresh semantics into the existing repository constraint."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0007",
+      "revision": 4,
+      "kind": "requirement",
+      "title": "Expose modular lifecycle hooks without implicit policy gates",
+      "description": "Draft detailed contract, with Owner-approved foundation scope: expose typed, versioned lifecycle observations and explicit result-producing extension points for both internal module and external script hooks. Share native event/source contracts and specify registration, execution bindings, versioned process input/output, invocation correlation, cancellation, deadlines, resource policies, failures and output coverage. Disabled modules/processes do not load or run. Optional observers cannot impose approval holds or tool vetoes; persistence correctness belongs to the harness. Prepare schemas and a reusable registration template in the foundation milestone, with runtime runners phased independently. Detailed proposal: docs/hook-contract.md. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0054",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0054",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 4,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0008",
+      "revision": 5,
+      "kind": "requirement",
+      "title": "Own durable source history and reconstructible context",
+      "description": "Draft: maintain an authoritative session event journal with recoverable source/correlation identity, tool intent and observed outcomes, interrupted-stream state and compaction commits. Context and readable transcripts derive from it. Recovery must not silently replay uncertain side effects. Runtime history stays outside Git. REQ-0015 approves private local retention until manual deletion, without automatic expiry, and exclusion of configured credentials. Storage durability and broader arbitrary text-secret handling remain draft; proposed mechanisms are in docs/storage-recovery-contract.md. The proposed information contract is docs/transcript-contract.md. Preserve explicit origin separately from provider role, stable source/causal and message/call/attempt identity, content coverage and versioned reader checkpoints. A native reader must not silently lose cross-checkpoint execution correlation or turn derived summaries into original evidence. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060"
+      ],
+      "links": [
+        {
+          "id": "BRN-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed manual-retention and configured-credential constraints. Source identity, optional modules and compaction preservation remain unchanged; detailed storage mechanisms and consumer checks are still draft. Historical test observations are not new runtime evidence."
+        },
+        {
+          "id": "BRN-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Native provenance and lifecycle semantics refine the draft durable-history requirement."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Refine draft journal requirements using historical parser and repair failures."
+        },
+        {
+          "revision": 3,
+          "summary": "Keep the new native contract linked to its requirement."
+        },
+        {
+          "revision": 4,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 5,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0009",
+      "revision": 5,
+      "kind": "requirement",
+      "title": "Compact context within a measured provider budget",
+      "description": "Draft: retain source history while projecting current instructions, a source-linked derived summary and a recent complete tail into provider requests. Use configurable provider budgets and preserve tool-call/result integrity. Commit only validated candidates, retain newer input, and preserve the previous projection on failure. Verify request delivery and summary fidelity separately; no unsupported semantic guarantee follows from structural validation. Use compaction/source snapshot identities instead of callback order or timestamps. Include relevant original input even when optional bucket readers lag; separate canonical summary identity from presentation, cached checks and actual request-content delivery. A new explicit change cannot be undone by replaying an older repair. Apply accepted REQ-0016: default to the configured local model behind a replaceable summarizer. Failure/cancellation keeps previous context; continue if the recomputed old request fits, otherwise report exhaustion without history loss, remote fallback or side-effect replay. Detailed contract draft: docs/summarizer-contract.md. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059"
+      ],
+      "links": [
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved local summarizer policy and failure/exhaustion behavior. The draft summarizer schema is separate from unstarted native runtime consumers and historical evidence."
+        },
+        {
+          "id": "BRN-0059",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Historical evidence bounds the claims and motivates explicit transaction/source identity."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Draft lifecycle design requested for discussion; no architecture or implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Refine draft compaction requirements with the observed stale-state and delivery failures."
+        },
+        {
+          "revision": 3,
+          "summary": "Trace the refined compaction requirement to the source review."
+        },
+        {
+          "revision": 4,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        },
+        {
+          "revision": 5,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0010",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "Support extensible source consumers without inheriting a host transcript format",
+      "description": "Draft: version the native event and normalized-reader contracts independently of provider roles and fixed bucket rosters. Rebuild useful Sieve capabilities as native Sieve_Harness modules consuming these contracts, preserving original spans, occurrence identity, consumer coverage and provenance. Consumers declare supported versions and coverage diagnostics. Existing Sieve projects provide reference evidence; no Sieve_Core compatibility adapter or sibling modification is planned. Broad memory-reader implementation is not implied by the contract. Owner's BRN-0072 MVP approval covers the minimal runtime path and its actual-consumer verification. Optional broad extraction, multimodal integrations and unrelated earlier proposals remain outside this implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062"
+      ],
+      "links": [
+        {
+          "id": "BRN-0061",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the standalone rebuild scope: native modules and consumer checks remain draft; no Sieve_Core adapter or sibling changes are planned."
+        },
+        {
+          "id": "BRN-0062",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 3,
+          "summary": "Record approval of the relevant minimum MVP contracts; ordinary technical choices are delegated."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0011",
+      "revision": 2,
+      "kind": "constraint",
+      "title": "Use authoritative schemas and reusable templates",
+      "description": "Apply the Owner-approved schema/template engineering policy: one owned versioned definition per data/configuration/record/public contract; reuse applicable schemas and maintained templates; derive generated artifacts from that definition where used; retain revision/compatibility history and evidence for bounds; keep mutable choices in configuration. Verify changed valid settings and rejected invalid inputs through the actual consuming path. Acceptance covers the engineering constraint only, not the draft runtime implementation or a universal code generator.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Owner approved the policy from brainstorm item revision 1; revision 2 records adoption as a standing rule."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved foundation scope: prepare contracts for expected capabilities, including both hook execution modes; detailed APIs and runtime delivery remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Translate the approved engineering policy into a traceable constraint; product planning remains draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Make the foundation policy and hook contract preparation traceable."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0012",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Expose the next actionable step during ongoing work",
+      "description": "Apply the accepted continuation policy in BRN-0066. Substantive replies during ongoing work or planning identify the concrete recommended next step or the specific decision or blocker needed to advance. Already-authorized actionable work continues without an offer-only handoff. Completed tasks, pauses and direct answers do not require invented follow-up work or a forced question. This requirement applies to repository collaboration; no host hook delivery or measured adherence is claimed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0066"
+      ],
+      "links": [
+        {
+          "id": "BRN-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Translate the accepted standing instruction into a traceable collaboration constraint."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicitly requested next-step behavior without changing runtime implementation approval."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0013",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Prepare shared contracts for expected harness capabilities",
+      "description": "Apply the approved foundation policy in BRN-0068: identify established capabilities relevant to this harness and prepare their shared schemas and extension points before implementation decisions make later support require structural rewrites. External process hooks and internal module hooks both belong in the initial hook contract preparation. Runtime delivery may be phased, disabled features remain inactive, and optional features do not become core dependencies. Record assumptions and actual-consumer checks; do not equate schema coverage with implemented behavior or import another harness wholesale.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Translate the accepted foundation policy without approving detailed draft runtime contracts."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Capture expected capability preparation as an explicit engineering constraint."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0014",
+      "revision": 10,
+      "kind": "requirement",
+      "title": "Show versioned harness architecture and implementation status",
+      "description": "Provide a live node-and-connector progress view sourced from canonical project records. Show only actual current/version states with implemented, in-progress and not-started labels, explicit schema-preparation versus runtime scope, linked record revisions and visible update/error state. Update automatically while preserving the selected node. Accepted/design-only records cannot count as implementation; completed work requires retained evidence. Do not expose illustrative release snapshots or hardcoded example completion. Preserve the approved mock as historical design evidence. Use an owned versioned model and renderer-independent data for future GUI reuse; a later version snapshot workflow must reference actual versions.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0069"
+      ],
+      "links": [
+        {
+          "id": "BRN-0069",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the live record-derived monitoring requirement, automatic refresh and removal of illustrative versions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define acceptance for the visual prototype and ongoing version graph requirement."
+        },
+        {
+          "revision": 2,
+          "summary": "Provide the requested reviewable visual mock without treating its example statuses as project evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Owner requested the graph capability; keep its detailed visual acceptance draft while the attached mock awaits review. BRN-0069 preserves the accepted direction."
+        },
+        {
+          "revision": 4,
+          "summary": "Record bounded prototype verification without claiming the production graph workflow is implemented."
+        },
+        {
+          "revision": 5,
+          "summary": "Record actual Owner approval of the presented graph mock."
+        },
+        {
+          "revision": 6,
+          "summary": "Accept the approved visual requirement and record schema-driven future GUI reuse without claiming GUI implementation."
+        },
+        {
+          "revision": 7,
+          "summary": "Fix and verify the actual standalone viewing boundary rather than relying only on themed inline rendering."
+        },
+        {
+          "revision": 8,
+          "summary": "Correct uncontrolled full-width SVG scaling found in the external browser."
+        },
+        {
+          "revision": 9,
+          "summary": "Apply the explicit live-monitor correction and remove misleading demonstration states from the active product."
+        },
+        {
+          "revision": 10,
+          "summary": "Replace the mock-only acceptance claim with bounded live-monitor verification."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "PRD/mockups/REQ-0014.html",
+          "check": "Interactive mock rendered at desktop and narrow widths; version switching, status counts, keyboard/click selection and linked record details passed browser assertions. Illustrative statuses remain distinct from current unstarted runtime state.",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0014.html",
+          "check": "Reproduced absent theme tokens and black node fills in an isolated standalone frame. After fallback tokens were added, dark/light standalone node visibility, current default, version switching, click and keyboard selection passed browser assertions.",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0014.html",
+          "check": "Served-page browser check at 2000x800: graph constrained to 720x590 CSS pixels and nodes to 200x94, with 1100-pixel content width. At 390x844 the document stays within viewport width, the graph scrolls horizontally and version switching passes.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/progress/README.md",
+          "check": "The active page contains no illustrative versions, derives node states from canonical work/design sources with revisions and evidence, and refreshes automatically with visible stale/failure state.",
+          "result": "pass"
+        }
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0014.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-12-11",
+          "note": "Owner approved the visual approach presented with REQ-0014 revision 4. Approval covers the mock layout and interactions, not illustrative implementation statuses or a production GUI."
+        }
+      }
+    },
+    {
+      "id": "REQ-0015",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Keep transcript history private with manual retention",
+      "description": "Store transcripts and their retained content locally outside Git and retain them until manual deletion; do not apply automatic expiry. Exclude configured credentials from persisted content, including diagnostic/error paths and transcript artifacts. Credential configuration must not become journal payload. Mark any redaction/coverage change rather than claiming exact original fidelity. Detailed storage/recovery behavior remains draft; this acceptance does not establish reliable detection of arbitrary pasted secrets or implemented deletion/security guarantees.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0070"
+      ],
+      "links": [
+        {
+          "id": "BRN-0070",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner approved private local retention until manual deletion and exclusion of configured credentials."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Make the agreed privacy and retention policy a traceable constraint without approving the full runtime journal design."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0016",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Default summarization to local inference and preserve context on failure",
+      "description": "Select the configured local model by default behind a replaceable summarizer contract; keep provider/model identities in private validated configuration, with an explicit configurable local override. Preserve prior context and original journal history when summarization fails or is cancelled. Recompute whether that prior request fits: continue if it fits, otherwise report context exhaustion. Do not silently discard history, commit a failed candidate, switch to a metered provider or repeat uncertain tools. Schema conformance is separate from actual summarization and recovery evidence.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "BRN-0071",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner approved the local summarizer default and previous-context/exhaustion failure policy."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Make the agreed summary selection and failure behavior traceable."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0017",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Run the first terminal coding MVP against local inference",
+      "description": "Provide documented terminal commands that run an owned model/tool loop using private replaceable local provider configuration. Exercise workspace read/edit/command tools with cancellation and explicit outcomes. An agent must fix a seeded synthetic project defect and run independently checked tests. Integrate approved journal/restart, compaction, hooks and privacy constraints, with actual-consumer valid/invalid configuration checks and bounded live-model evidence. Keep schema checks, fixture results and live behavior distinct. General benefit beyond these cases is unproven.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "BRN-0072",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner approved the first runnable/tested MVP and delegated routine implementation choices."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Translate the approved goal into concrete terminal and coding acceptance."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "source": "../Evo_Auth/PRD/README.md",
+  "version": "shared-contract-76289d41",
+  "status": "verified",
+  "baseline": "docs/planning-migration.json",
+  "rule_decisions": [
+    {
+      "rule": "Canonical staged PRD records with permanent IDs and revision-reviewed links.",
+      "sources": [
+        "../Evo_Auth/PRD/README.md",
+        "../Synapse_HUD/PRD/README.md",
+        "../Capsuleer/PRD/README.md"
+      ],
+      "action": "added",
+      "rationale": "Owner approved selective alignment; unresolved product design remains draft."
+    },
+    {
+      "rule": "Existing local instructions remain authoritative; no repeated confirmations or automatic gates.",
+      "sources": [
+        "AGENTS.md",
+        "../Sieve_Core/CLAUDE.md"
+      ],
+      "action": "retained",
+      "rationale": "Reference workflow machinery is outside the approved scope."
+    },
+    {
+      "rule": "File-editing tools perform initial migration; subsequent canonical record changes use the shared validated editor.",
+      "sources": [
+        "AGENTS.md",
+        "../Evo_Auth/scripts/records.py"
+      ],
+      "action": "resolved",
+      "rationale": "Narrow record-editor exception approved as part of migration; other edits retain the existing rule."
+    },
+    {
+      "rule": "Schema-constrained attribution uses accompanying metadata.",
+      "sources": [
+        "ATTRIBUTION.md",
+        "templates/schemas/planning.schema.json"
+      ],
+      "action": "resolved",
+      "rationale": "Preserves attribution without changing the shared contract or adding comments."
+    },
+    {
+      "rule": "Separate observed evidence, inferred benefit, uncertainty and superseded decisions.",
+      "sources": [
+        "../E-Profiles/docs/EVIDENCE.md",
+        "docs/feature-audit.md"
+      ],
+      "action": "merged",
+      "rationale": "Use distinctions when evaluating features; usage and schema validity do not prove usefulness."
+    }
+  ],
+  "unresolved_conflicts": [],
+  "integrations": [
+    {
+      "name": "Shared record editor and validators",
+      "state": "enabled",
+      "evidence": "Read-only source invocation with --root .; schemas retained locally; dependencies already available."
+    },
+    {
+      "name": "Fleet runtime and automatic workflow hooks",
+      "state": "not_enabled",
+      "evidence": "Selective development-record adoption only; no installation or hook changes."
+    }
+  ],
+  "checks": [
+    {
+      "name": "records",
+      "command": "python3 -B ../Evo_Auth/scripts/validate_records.py --root .",
+      "result": "pass",
+      "evidence": "docs/planning-migration-checks.json: shared schema and record validation passed."
+    },
+    {
+      "name": "regression",
+      "command": "Inline migration assertions and shared-editor acceptance/refusal checks",
+      "result": "pass",
+      "evidence": "docs/planning-migration-checks.json: archives, mappings, draft states, source fingerprints and atomic refusal verified."
+    },
+    {
+      "name": "rule_consolidation",
+      "command": "Inspect local instructions and adoption rule decisions against approved scope",
+      "result": "pass",
+      "evidence": "docs/planning-migration-checks.json: local boundaries retained and schema/editor/attribution compatibility resolved."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "version": "shared-contract-76289d41",
+      "summary": "Owner-approved tracking migration initialized; current verification pending. Product implementation remains paused."
+    },
+    {
+      "date": "2026-12-11",
+      "version": "shared-contract-76289d41",
+      "summary": "Migration integrity, shared editor behavior, schemas and scoped rule adoption verified. Product planning remains draft; no harness implementation approval."
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "author": "GPT-6.1 Sol, on behalf of Owner/Author",
+  "checked_at": "2026-12-11T20:38:03.101902+00:00",
+  "method": "Direct local HTTP probes; no OpenCode process or harness implementation.",
+  "tests": [
+    {
+      "id": "identity",
+      "status": "passed",
+      "detail": {
+        "build": "Strata 0.1.76",
+        "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+        "family": "qwen4",
+        "loaded": true,
+        "advertised_context_tokens": 196608,
+        "image_input_advertised": false,
+        "artifact_filename": "trunk40-UD-IQ4_XS.gguf",
+        "weight_hash_verified": false
+      }
+    },
+    {
+      "id": "plain_response",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.301,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 41,
+          "completion_tokens": 4,
+          "total_tokens": 45,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "json_mode",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.766,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 115,
+          "completion_tokens": 13,
+          "total_tokens": 128,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "streaming",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.224,
+        "first_content_seconds": 0.204,
+        "events": 5,
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 3,
+          "total_tokens": 35,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "automatic_tool_call",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.901,
+        "finish_reason": "tool_calls",
+        "usage": {
+          "prompt_tokens": 214,
+          "completion_tokens": 26,
+          "total_tokens": 240,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "tool_result_roundtrip",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.2,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 263,
+          "completion_tokens": 7,
+          "total_tokens": 270,
+          "prompt_tokens_details": {
+            "cached_tokens": 239
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "reasoning_field",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.41,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 41,
+          "completion_tokens": 16,
+          "total_tokens": 57,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 12
+          }
+        },
+        "reasoning_content_characters": 12
+      }
+    },
+    {
+      "id": "coding_smoke",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.474,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 67,
+          "completion_tokens": 25,
+          "total_tokens": 92,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "independent_cases_passed": 7
+      }
+    },
+    {
+      "id": "streamed_tool_call",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.376,
+        "events": 9,
+        "usage": {
+          "prompt_tokens": 214,
+          "completion_tokens": 26,
+          "total_tokens": 240,
+          "prompt_tokens_details": {
+            "cached_tokens": 209
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "streamed_tool_result_roundtrip",
+      "status": "passed",
+      "detail": {
+        "seconds": 0.102,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 263,
+          "completion_tokens": 7,
+          "total_tokens": 270,
+          "prompt_tokens_details": {
+            "cached_tokens": 258
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "One bounded synthetic pass; no estimate of reliability or broad coding ability.",
+    "Model identity and build are server-reported; the weight-file hash and provenance were not verified.",
+    "The advertised 196608-token context was not stress-tested.",
+    "Server-side cancellation, concurrent requests and maximum output length were not tested.",
+    "Reasoning-field support was observed; effort-level differences and budget enforcement were not established.",
+    "No private endpoint, credentials, personal identifiers or conversation text is retained in this report."
+  ],
+  "server": {
+    "build": "Strata 0.1.76",
+    "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+    "family": "qwen4",
+    "loaded": true,
+    "advertised_context_tokens": 196608,
+    "image_input_advertised": false,
+    "artifact_filename": "trunk40-UD-IQ4_XS.gguf",
+    "weight_hash_verified": false
+  },
+  "schema_version": 1,
+  "summary": {
+    "checks_passed": 10,
+    "checks_failed": 0,
+    "model_requests": 9,
+    "independent_coding_cases_passed": 7,
+    "assessment": "Direct local access is suitable for initial protocol integration experiments; general agent quality is not established."
+  },
+  "sampling": {
+    "temperature": 0,
+    "seed": 17,
+    "reasoning_effort": "none except the dedicated low-effort reasoning probe",
+    "reasoning_probe_budget_tokens": 128,
+    "maximum_requested_output_tokens": 512
+  },
+  "method_details": [
+    "Health and props identify a loaded Strata service and the configured model alias.",
+    "Plain and streamed text responses are compared with fixed expected results.",
+    "JSON mode is parsed and compared with a fixed object.",
+    "Automatic tool selection and JSON arguments are checked before a synthetic tool observation is returned.",
+    "Both ordinary and streamed tool-call paths complete a checked tool-result roundtrip.",
+    "The reasoning probe checks the final arithmetic answer and the separate reasoning_content field without retaining its text.",
+    "Generated Python is syntax-restricted and checked against seven independently defined clamp cases."
+  ],
+  "probe_source_sha256": "243296ee5684f38166ca05e04ea228571e5436f2b47ceb99271aa690adb9a716"
+}

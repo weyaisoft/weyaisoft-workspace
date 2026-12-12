@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:live-progress:2",
+  "title": "Live harness progress definition and projected snapshot",
+  "description": "Version 2 replaces illustrative snapshots with canonical record-derived status. Version 1 visual identity and edge primitives are reused; status is never stored in the live definition.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/definition"
+    },
+    {
+      "$ref": "#/$defs/snapshot"
+    }
+  ],
+  "$defs": {
+    "node_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "subtitle",
+        "detail",
+        "column",
+        "row",
+        "phase",
+        "work_refs",
+        "design_refs"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sieve-harness:version-graph:1#/$defs/identifier"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "phase": {
+          "enum": [
+            "schema_preparation",
+            "runtime"
+          ]
+        },
+        "work_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "design_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "work_refs": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "design_refs": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "version_id",
+        "title",
+        "refresh_interval_ms",
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "purpose": {
+          "const": "live_progress"
+        },
+        "version_id": {
+          "$ref": "urn:sieve-harness:version-graph:1#/$defs/identifier"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refresh_interval_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node_definition"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:version-graph:1#/$defs/edge"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "status",
+        "role",
+        "evidence_paths"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "accepted",
+            "implemented",
+            "verified",
+            "retired"
+          ]
+        },
+        "role": {
+          "enum": [
+            "work",
+            "design"
+          ]
+        },
+        "evidence_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "version_id",
+        "title",
+        "refresh_interval_ms",
+        "generated_at",
+        "revision_digest",
+        "source_documents",
+        "nodes",
+        "edges",
+        "renderer_digest"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "purpose": {
+          "const": "live_progress"
+        },
+        "version_id": {
+          "$ref": "urn:sieve-harness:version-graph:1#/$defs/identifier"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refresh_interval_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revision_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "revision"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "subtitle",
+              "detail",
+              "column",
+              "row",
+              "phase",
+              "status",
+              "sources"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "urn:sieve-harness:version-graph:1#/$defs/identifier"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "phase": {
+                "enum": [
+                  "schema_preparation",
+                  "runtime"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "implemented",
+                  "in_progress",
+                  "not_started"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/source"
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:version-graph:1#/$defs/edge"
+          }
+        },
+        "renderer_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

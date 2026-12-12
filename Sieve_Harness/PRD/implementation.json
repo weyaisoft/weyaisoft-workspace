@@ -1,0 +1,1123 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0004",
+  "revision": 98,
+  "document": "implementation_plan",
+  "status": "draft",
+  "title": "Sieve Harness implementation plan",
+  "items": [
+    {
+      "id": "IMP-0001",
+      "revision": 17,
+      "kind": "spike",
+      "title": "Review and validate the native transcript conformance contract",
+      "description": "Broader native transcript conformance work remains a draft beyond the bounded MVP implemented by IMP-0004 through IMP-0007. The MVP supplies owned shared schemas/templates, private journal/restart, source spans/checkpoints, compaction and internal/external consumers; its executed subset is recorded in docs/mvp-acceptance.md. The full matrix in docs/transcript-contract.md and docs/storage-recovery-contract.md remains incomplete, including mixed/peer origins, independent streams, background/retried calls, richer artifact ownership, unknown-contract compatibility, managed deletion and host crash boundaries. Preserve authoritative contracts and source identity; no broad buckets, compatibility bridge or enforcement is authorized by this draft.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "ARC-0001",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Prepare schemas for expected capability foundations and both hook execution modes; runtime delivery remains staged."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved retention/credential constraint; detailed storage and runtime implementation remain draft."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved local summarizer policy and safe previous-context/exhaustion outcome; concrete runtime consumers remain unimplemented."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Include the approved schema/template method in the still-unapproved implementation milestone."
+        },
+        {
+          "revision": 4,
+          "summary": "Trace the engineering constraint into the draft implementation plan."
+        },
+        {
+          "revision": 5,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 6,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 7,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 8,
+          "summary": "Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 9,
+          "summary": "Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 10,
+          "summary": "Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 11,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 12,
+          "summary": "Origins follow the links: Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 13,
+          "summary": "Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 14,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        },
+        {
+          "revision": 15,
+          "summary": "Origins follow the links: Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 16,
+          "summary": "Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 17,
+          "summary": "Distinguish completed bounded MVP work from the still-proposed broader conformance spike."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0001",
+      "revision": 15,
+      "kind": "automated_test",
+      "title": "Native transcript and optional-consumer conformance",
+      "description": "The full conformance matrix remains proposed; selected runtime and hook consumer cases now pass under IMP-0008, with exact coverage in docs/mvp-acceptance.md. Remaining cases include mixed/peer origins, explicit turn and interrupted-stream identity, independent streams, background/retried results across checkpoints, duplicate/conflicting identities, unknown versions, missing/redacted artifacts, interior corruption, crash boundaries and managed deletion ownership. Existing MVP checks do not establish this entire matrix. Continue to verify valid changed settings and rejected invalid input through actual consumers, preserve schema/template consistency, and distinguish synthetic contract checks from real process delivery and cleanup.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "IMP-0001",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Reviewed revision 17: the bounded MVP subset has executed evidence; the broader conformance matrix remains proposed and is not claimed complete."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the approved preparation policy and shared internal/external hook foundations. These changes preserve native source identity, modularity and disabled-feature isolation; detailed runtime contracts and runners remain draft."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prepare schemas for expected capability foundations and both hook execution modes; runtime delivery remains staged."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved retention/credential constraint; detailed storage and runtime implementation remain draft."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Carry schema-driven behavior and contract consistency into the proposed conformance checks."
+        },
+        {
+          "revision": 4,
+          "summary": "Add verification coverage for the approved engineering policy without claiming a runtime result."
+        },
+        {
+          "revision": 5,
+          "summary": "Restore the standalone rebuild scope: useful Sieve capabilities become native modules; existing projects remain references, with no compatibility bridge planned."
+        },
+        {
+          "revision": 6,
+          "summary": "Prepare both hook execution contracts and expected capability foundations while phasing runtime delivery separately."
+        },
+        {
+          "revision": 7,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 8,
+          "summary": "Origins follow the links: Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 9,
+          "summary": "Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 10,
+          "summary": "Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 11,
+          "summary": "Reconcile the agreed manual-retention and configured-credential policy with still-draft storage mechanisms."
+        },
+        {
+          "revision": 12,
+          "summary": "Origins follow the links: Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 13,
+          "summary": "Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 14,
+          "summary": "Origins follow the links: Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 15,
+          "summary": "Preserve unresolved conformance work while acknowledging the executed MVP subset."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0002",
+      "revision": 9,
+      "kind": "automated_test",
+      "title": "Compaction source fidelity and actual request delivery",
+      "description": "Broader compaction fidelity and comparative benefit experiments remain proposed: unchanged/decorated summaries, reversals using the same words, unfiled input, input arriving during summarization, independent streams, crashes on both sides of commit, and unseen tasks against a disabled baseline. IMP-0008 now records bounded actual-request, later-correction and live-model behavior plus automated selection/failure/cancellation/exhaustion checks. These passing cases do not complete the broader matrix or establish general benefit. Measure source fidelity, context volume, latency, calls and friction without approval holds, vetoes or silent history loss.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        },
+        {
+          "id": "REQ-0002",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Evaluates the initial continuity milestone without assuming old results transfer."
+        },
+        {
+          "id": "IMP-0001",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Reviewed revision 17: bounded compaction and failure checks passed, while unseen comparative fidelity and remaining crash/concurrency cases stay unverified."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the approved local summarizer policy and safe previous-context/exhaustion outcome; concrete runtime consumers remain unimplemented."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested source review and native transcript proposal; all new designs and steps remain draft."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Reconcile the draft architecture with the newly approved engineering constraint."
+        },
+        {
+          "revision": 3,
+          "summary": "Origins follow the links: Make the foundation policy and hook contract preparation traceable."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Link the schema preparation milestone to its supporting architecture and requirements."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the accepted policy through schema ownership and future checks."
+        },
+        {
+          "revision": 6,
+          "summary": "Reconcile the approved local summarizer and failure policy with draft contracts and unstarted runtime consumers."
+        },
+        {
+          "revision": 7,
+          "summary": "Origins follow the links: Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 8,
+          "summary": "Trace the approved summarizer policy through architecture and verification."
+        },
+        {
+          "revision": 9,
+          "summary": "Keep general fidelity/benefit uncertainty separate from completed MVP acceptance."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0002",
+      "revision": 3,
+      "kind": "task",
+      "title": "Prepare the draft local summarizer schema and template",
+      "description": "Owner-authorized contract preparation: draft the replaceable local summarizer configuration/request/outcome schema, a schema-valid default template, documentation and retained synthetic conformance checks. These artifacts exist; no model caller, context consumer or recovery implementation is included. Approval derives from BRN-0071/REQ-0016 and covers this narrow preparation, not the full runtime spike.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Prepare the approved local summarizer policy as an owned draft contract."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Reviewed the explicit first-MVP authorization and minimal scope. Earlier broad optional features remain outside this approval; new runtime and live checks are tracked in the MVP tasks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track concrete schema preparation separately from the unstarted runtime conformance spike."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain reproducible checks for the narrow schema preparation artifact."
+        },
+        {
+          "revision": 3,
+          "summary": "The draft schema, default template, explanatory contract and 26-case conformance corpus are complete and checked; runtime summarization remains unimplemented."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/check_summarizer_contract.py",
+          "check": "Draft schema/template conformance passed 10 valid and 16 invalid synthetic cases. No provider caller, context consumer or recovery path was exercised.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0003",
+      "revision": 4,
+      "kind": "task",
+      "title": "Replace the mock with record-derived live progress",
+      "description": "Implement the owned live graph model, record projection, scoped local endpoint and automatically refreshing renderer. Preserve the original mock for historical evidence, remove sample versions from the active view, distinguish contract preparation from runtime work, and verify source/configuration changes through the actual consumers. Owner directly requested the live monitor; this task does not authorize unrelated harness runtime features.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0069"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Reviewed the live monitor requirement and its completed projection/browser checks; harness runtime and future GUI integration remain separate."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the local record projection and polling viewer boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the approved live-monitor implementation and verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Record consumer verification for the live progress implementation."
+        },
+        {
+          "revision": 3,
+          "summary": "Record browser-boundary checks separately from synthetic record changes."
+        },
+        {
+          "revision": 4,
+          "summary": "The live record projection, schema, scoped service and automatic viewer are implemented and checked. Harness runtime components remain unstarted."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_live_progress.py",
+          "check": "Twelve isolated projection/HTTP checks passed, including actual record/configuration changes taking effect, evidence requirements, rejection of hardcoded completion and scoped routes.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/progress/README.md",
+          "check": "Served browser baseline matched actual records. Automatic polling/repaint, selected-node preservation, visible refresh failure and actual-state restoration passed in an isolated tab; desktop graph stayed 720x590 CSS pixels.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0003",
+      "revision": 3,
+      "kind": "automated_test",
+      "title": "Live progress projection and refresh verification",
+      "description": "Twelve isolated source/configuration/HTTP checks passed through tests/test_live_progress.py. Served-browser checks proved the actual baseline and tested automatic polling/repaint, preserved selection and visible refresh failure with controlled responses in an isolated tab. These checks cover the current development monitor, not harness runtime behavior, new release history or future GUI integration.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0069"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "verifies",
+          "reviewed_revision": 10,
+          "review_note": "Verify actual current progress and automatic record-driven updates without illustrative completion."
+        },
+        {
+          "id": "IMP-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Exercise the implemented local projection and viewer."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the completed live-monitor checks separately from unstarted runtime conformance tests."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain reproducible monitor checks with explicit evidence boundaries."
+        },
+        {
+          "revision": 3,
+          "summary": "The stated monitor checks were executed and passed. Runtime harness tests remain unstarted."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_live_progress.py",
+          "check": "All twelve projection/HTTP consumer tests passed on isolated source copies; the browser checks and their distinct scope are retained in docs/progress/README.md.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0004",
+      "revision": 4,
+      "kind": "task",
+      "title": "Prepare MVP event, source, configuration and hook contracts",
+      "description": "Author and validate owned schemas/templates for the MVP runtime, shared source/event identities and internal/external hook protocols. Retain earlier summarizer draft history and reuse owned shared definitions. This is the approved foundation preparation; schema validity alone does not establish working runtime behavior.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0001",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Schedule the explicitly approved MVP and its verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual bounded implementation checks without claiming general model reliability."
+        },
+        {
+          "revision": 3,
+          "summary": "The scoped MVP capability is implemented and checked; broader reliability and final retained live acceptance are separate."
+        },
+        {
+          "revision": 4,
+          "summary": "Retain current consumer evidence for completed MVP contracts."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_runtime.py",
+          "check": "Eighteen runtime checks passed, including actual HTTP/tool operations, restart without replay, source lookup, compaction/cancellation/exhaustion and privacy. Bounded live trials also passed; retained final evidence is being collected separately.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Runtime schemas/templates are consumed by tested configuration, tools, sources, journal and hook paths; current automated and bounded live results are recorded separately.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0005",
+      "revision": 6,
+      "kind": "task",
+      "title": "Build the local model, tools and journal vertical slice",
+      "description": "Implement terminal invocation, replaceable local provider, workspace read/edit/command tools and private durable event journal. Verify the actual local tool/model path and configured credential exclusion.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Schedule the explicitly approved MVP and its verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual bounded implementation checks without claiming general model reliability."
+        },
+        {
+          "revision": 3,
+          "summary": "The scoped MVP capability is implemented and checked; broader reliability and final retained live acceptance are separate."
+        },
+        {
+          "revision": 4,
+          "summary": "Record retained first-MVP evidence and current test scope."
+        },
+        {
+          "revision": 5,
+          "summary": "Correct the per-suite count against the actual test definitions; test outcomes are unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Record the compatible file-reader correction and actual consumer verification."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_runtime.py",
+          "check": "Eighteen runtime checks passed, including actual HTTP/tool operations, restart without replay, source lookup, compaction/cancellation/exhaustion and privacy. Bounded live trials also passed; retained final evidence is being collected separately.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Twenty runtime checks and retained local-model terminal/coding/restart cases passed, including actual HTTP/tool boundaries, privacy and independently tested artifacts.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Current parsed suite contains 21 runtime tests, all passing; the earlier 20-runtime count in the closeout evidence is superseded. The full automated total remains 41.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Targeted self-review reproduced UTF-8 truncation failure through the real read_file consumer. Its new regression failed before the fix; five scoped runtime/tool/privacy checks passed afterward. The fresh live CSV repair also exercised read/write/command tools and passed independent checks.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0006",
+      "revision": 4,
+      "kind": "task",
+      "title": "Implement restart and safe automatic compaction",
+      "description": "Restore retained context and unknown outcomes without side-effect replay. Compact using the configured local model with safe source cutoffs, exact request observations, cancellation/failure preservation and explicit exhaustion.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Schedule the explicitly approved MVP and its verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual bounded implementation checks without claiming general model reliability."
+        },
+        {
+          "revision": 3,
+          "summary": "The scoped MVP capability is implemented and checked; broader reliability and final retained live acceptance are separate."
+        },
+        {
+          "revision": 4,
+          "summary": "Replace pending retained-acceptance uncertainty with executed bounded results."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_runtime.py",
+          "check": "Eighteen runtime checks passed, including actual HTTP/tool operations, restart without replay, source lookup, compaction/cancellation/exhaustion and privacy. Bounded live trials also passed; retained final evidence is being collected separately.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Automated failure/cancellation/exhaustion, unknown-action non-replay and summary selection checks passed. Retained live compaction delivered its committed context, matched dispatch hashes and preserved a later correction.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0007",
+      "revision": 5,
+      "kind": "task",
+      "title": "Implement internal modules and external JSON hooks",
+      "description": "Run enabled internal observers/result providers and external script hooks through versioned contracts. Verify cancellation, failure outputs and disabled dependency isolation at actual boundaries.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0005",
+        "BRN-0027",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0001",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Schedule the explicitly approved MVP and its verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain executed hook-boundary evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Record actual hook execution alongside live model/tool work."
+        },
+        {
+          "revision": 4,
+          "summary": "Internal and external hook execution is implemented and verified within MVP scope."
+        },
+        {
+          "revision": 5,
+          "summary": "Correct the per-suite count against the actual test definitions; the combined total remains 41."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_hooks.py",
+          "check": "Nine hook checks passed through real process and internal asynchronous boundaries, including result proposals, malformed/mismatched responses, disabled dependency isolation and timeouts.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-live-results.json",
+          "check": "The retained seeded coding task completed both enabled internal and external observers; the external side effect was independently observed.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Current parsed suite contains 8 hook tests, all passing; the earlier 9-hook count is superseded. Actual internal/external boundaries, disabled isolation, result correlation and timeout evidence are unchanged.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0008",
+      "revision": 4,
+      "kind": "task",
+      "title": "Verify the first MVP through automated and live acceptance",
+      "description": "The approved first terminal MVP passed 41 automated runtime/hook/progress checks, 26 separate summarizer schema cases and four retained real-model acceptance cases. Exact dispatch/request composition, independent coding artifacts, restart recall, compaction and later correction were checked. Usage is documented in docs/mvp.md; sanitized observations and limits are in docs/mvp-acceptance.md and docs/mvp-live-results.json. Broader comparative reliability and the remaining conformance matrix are unproven.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Supports the bounded MVP implementation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Schedule the explicitly approved MVP and its verification."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain sanitized live evidence without private state or configuration."
+        },
+        {
+          "revision": 3,
+          "summary": "Complete the bounded MVP acceptance evidence and handoff."
+        },
+        {
+          "revision": 4,
+          "summary": "Record completed bounded acceptance without claiming broader reliability."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/mvp-live-results.json",
+          "check": "All four retained live cases passed: terminal startup, independently checked seeded repair with hooks, restart recall and triggered compaction preserving a later correction. Request dispatch digests and the exact post-commit request were checked.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/mvp-acceptance.md",
+          "check": "Forty-one automated checks and twenty-six separate schema cases passed; actual-consumer and live evidence, latency/context observations, commands and limits are documented.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0004",
+      "revision": 5,
+      "kind": "automated_test",
+      "title": "Trial the terminal MVP on a fresh disposable CLI project",
+      "description": "The approved fresh CSV command-line project trial is complete and passed through the real terminal/local-model tools. The seeded baseline failed the supplied tests and passed only one of six independent CLI cases; the repaired source passed all six. Protected specification/tests/sample files were unchanged. Eight model calls took 9.301 seconds; the agent recovered from two unavailable python command attempts and one seeded-test failure, with no failed/cancelled turn. Private journals/configuration/source remain retained; sanitized evidence is in docs/disposable-project-trial.md and the reproducible runner is tests/live_project_trial.py. This is a bounded synthetic trial, not a general reliability comparison.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "REQ-0017",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Exercise the implemented terminal coding flow on a different disposable project, with independent checks and explicit uncertainty."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Owner approved proceeding with one small disposable-project trial before expanding scope."
+        },
+        {
+          "revision": 2,
+          "summary": "Preserve the unfinished authorized trial at the explicit pause."
+        },
+        {
+          "revision": 3,
+          "summary": "Continue the already approved trial after the publication interruption; preserve its original scope and verification."
+        },
+        {
+          "revision": 4,
+          "summary": "Record the executed approved disposable-project trial without hiding intermediate failures."
+        },
+        {
+          "revision": 5,
+          "summary": "Finish the previously approved trial and preserve its actual outcomes and limits."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/disposable-project-trial.md",
+          "check": "The fresh real-model terminal trial passed all six independent CSV CLI cases after the agent repaired the source. Protected specification/tests/sample hashes stayed unchanged. Baseline was rejected, dispatch hashes matched and configured credentials were absent from journals. Eight model calls took 9.301 seconds; two unavailable-command attempts and one seeded-test failure were retained as observed recovery/friction.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0005",
+      "revision": 5,
+      "kind": "automated_test",
+      "title": "Verify complete shared monorepo rule adoption",
+      "description": "The initial sixteen instruction checks and deliberately removed-workflow rejection covered the listed adoption snapshot but missed lead-owned merge-on-ready and newer checker inheritance. Active-source follow-up now checks those rules, the current shared README/publication instructions/checker, effective inherited patterns, preserved delegation limits and the divergent-main fast-forward boundary. Current source links, CLAUDE import and canonical validators are verified separately from future behavioral adherence. No skipped scan is counted as passing and no independent review is claimed.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0003",
+        "BRN-0006",
+        "BRN-0073"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the clarified lead-owned merge, active-source refresh, inherited scan patterns and protected shared-checkout ancestry requirements."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Retain executed adoption checks after completing the previously requested comparison."
+        },
+        {
+          "revision": 2,
+          "summary": "Retain the rule-to-source verification and its practical limit."
+        },
+        {
+          "revision": 3,
+          "summary": "The scoped instruction/source/configuration and canonical-record checks were executed successfully; Git publication remains unperformed."
+        },
+        {
+          "revision": 4,
+          "summary": "Correct the completeness claim instead of treating earlier static coverage as proof of full current rule adoption."
+        },
+        {
+          "revision": 5,
+          "summary": "Retain the corrected current-source verification rather than the earlier incomplete adoption claim."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/monorepo-rules.md",
+          "check": "Sixteen explicit instruction checks passed; removing the Git-workflow section was correctly rejected. Source links/fingerprints, shared CLAUDE import, unchanged tracked shared files/index and canonical validators passed. Missing worktree scan patterns are an observed readiness gap, not a passing scan.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/monorepo-rules.md",
+          "check": "Active-source follow-up passed six merge-ownership/source-refresh/delegation/cleanup assertions and rejected a deliberately removed merge rule. The current checker loaded ten inherited patterns. Source links, CLAUDE import and canonical validators passed. Historical omission/skip claims are explicitly superseded.",
+          "result": "pass"
+        }
+      ]
+    }
+  ]
+}

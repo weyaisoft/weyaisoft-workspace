@@ -1,0 +1,44 @@
+{
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "date": "2026-12-11",
+  "scope": "Development-record migration only; no harness runtime or model requests.",
+  "checks": [
+    {
+      "name": "records",
+      "command": "python3 -B ../Evo_Auth/scripts/validate_records.py --root .",
+      "result": "pass",
+      "observed": "Three working records and four planning documents passed the shared schemas and link checks."
+    },
+    {
+      "name": "planning",
+      "command": "python3 -B ../Evo_Auth/scripts/validate_planning.py --root . --base HEAD",
+      "result": "pass",
+      "observed": "59 planning items passed; all four document statuses remain draft. These new documents have no committed predecessor, so base comparison does not establish older item history."
+    },
+    {
+      "name": "regression",
+      "method": "Inline Python assertions against docs/planning-migration.json, archived revision-7 records and current records.",
+      "result": "pass",
+      "observed": "Archive hashes and all section/ID targets resolve; all twelve needs remain draft; proposed P0–P4 outcomes remain present and unapproved; schemas match their source bytes and pinned revision; shared tool hashes are unchanged. Two decision writes and one pitfall write succeeded through the shared editor. An unsupported verified status was refused for missing evidence; every canonical record hash remained unchanged after refusal."
+    },
+    {
+      "name": "rule_consolidation",
+      "method": "Inspect updated AGENTS.md, CLAUDE.md import, PRD/README.md and adoption rule decisions against approved scope.",
+      "result": "pass",
+      "observed": "Canonical navigation, editor exception and attribution are explicit. No reference enforcement, hooks, Fleet installation, source comments or agent rosters were adopted. Architecture and implementation stages remain empty until substantive design is settled."
+    }
+  ],
+  "final_checks": {
+    "shared_validator_ready": "pass",
+    "strict_planning_validation_against_HEAD": "pass; 59 items",
+    "public_content_scan": "pass; project files scanned with the existing private monorepo patterns, without exposing pattern contents",
+    "scope": "pass; all new Git-visible paths are within Sieve_Harness and no tracked monorepo files changed",
+    "claude_entry_point": "pass; imports AGENTS.md"
+  },
+  "limitations": [
+    "Schema and migration checks establish record integrity, not harness effectiveness or approval of a product design.",
+    "Shared development tools remain in the sibling project; recheck compatibility if they change.",
+    "No runtime implementation, additional model verification, commit or publication was performed."
+  ]
+}

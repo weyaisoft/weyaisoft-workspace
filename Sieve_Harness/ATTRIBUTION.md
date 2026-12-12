@@ -1,0 +1,13 @@
+# Attribution
+
+Author: GPT-6.1 Sol, on behalf of Owner/Author.
+
+This attribution covers authored project records, documentation and configuration without an attribution field, including the schema-constrained PRD, decisions, pitfalls and adoption records. Historical archives retain their original metadata.
+
+Authorship records identify the model that produced the recorded artifact; they do not select a model or prescribe attribution for later agents. New additions use the actual executing model identity supplied by the runtime. Standing instructions remain model-agnostic.
+
+Owner approved the existing nonpersonal monorepo organization Git convention for the first MVP checkpoint. Its author/committer uses that shared identity; the co-author trailer names the actual executing model, gpt-6.1-sol, on behalf of Owner/Author. The shared organization mailbox is reused for attribution without copying a sibling model identity or changing global/shared Git configuration. This is checkpoint metadata, not a model choice for later work.
+
+The four JSON schemas are unchanged copies from `Evo_Auth/templates/schemas/` at monorepo revision `76289d41acbde6848609469306af8240a21728ef`. They are reused technical material, not newly authored schema definitions. Development commands reuse the existing `Evo_Auth/scripts/` editor and validators without copying or modifying their source. Exact source paths and hashes are recorded in [the migration manifest](docs/planning-migration.json).
+
+These tools are a development dependency within this monorepo. The implemented harness runtime does not depend on another harness. No Fleet installation or hooks are included. Recheck tool compatibility if their source changes.

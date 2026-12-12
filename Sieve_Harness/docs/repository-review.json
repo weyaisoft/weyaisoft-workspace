@@ -1,0 +1,42 @@
+{
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "date": "2026-12-11",
+  "scope": "All 25 existing Git-visible project files: instructions, navigation, planning, decisions, schemas, historical archives and evidence. Ignored provider-probe source was additionally inspected without execution or exposing local configuration.",
+  "findings": [
+    {
+      "issue": "Fixed executing-model identity in standing instructions",
+      "status": "corrected_in_preceding_change",
+      "resolution": "AGENTS.md obtains new attribution from the runtime; accompanying metadata preserves historical authorship."
+    },
+    {
+      "issue": "Experiment-specific model and server selections expressed as durable requirements",
+      "status": "corrected",
+      "items": ["BRN-0009", "BRN-0017", "BRN-0049", "BRN-0052", "REQ-0004"],
+      "resolution": "Local inference is configurable. Exact model/build identities remain experiment evidence; comparison tasks use the same configured artifact and settings. The affected upstream link was reviewed and refreshed."
+    },
+    {
+      "issue": "Protocol verification described too broadly in a proposed planning step",
+      "status": "corrected",
+      "resolution": "BRN-0049 now refers to observed protocol capabilities. Bounded smoke checks do not establish full protocol compatibility or general reliability."
+    },
+    {
+      "issue": "Shared planning commands depend on the Evo_Auth sibling directory",
+      "status": "known_development_dependency",
+      "resolution": "Dependency remains explicit in PRD/README.md and ATTRIBUTION.md. No source was copied or modified. Centralizing or packaging these tools requires a separate tooling decision; no harness runtime exists or depends on them."
+    }
+  ],
+  "verification": {
+    "shared_records_ready": "pass",
+    "strict_planning": "pass; 59 items; brainstorm document revision 5 and requirements document revision 3",
+    "reviewed_item_revisions": "All five corrected items are revision 2; existing item histories and IDs are retained.",
+    "content_checks": "pass; no fixed model identity in standing instructions, named model/build requirement in active requirements or standing-rule items, machine-local paths, private endpoint URLs, or new source/configuration comments in Git-visible files",
+    "integrity": "pass; unique JSON keys, local navigation links, historical archive hashes, shared-tool hashes and unchanged schema copies",
+    "boundaries": "pass; public-content scan and project-only Git changes; all product documents remain draft and all twelve needs remain draft"
+  },
+  "limits": [
+    "This was a repository-content review, not a new model test, runtime implementation or independent verification of every historical research claim.",
+    "Specific names remain valid in historical authorship, source citations, current experiment descriptions and exact test evidence. They do not select future models.",
+    "Migration verification records describe their original snapshot; subsequent editorial changes have their own revision history and this review."
+  ]
+}

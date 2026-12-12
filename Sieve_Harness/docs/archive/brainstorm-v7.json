@@ -1,0 +1,289 @@
+{
+  "title": "Sieve Harness brainstorm",
+  "revision": 7,
+  "status": "draft",
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "goal": "A small standalone harness with full control of the agent loop and replaceable feature modules.",
+  "confirmed": [
+    "Own the agent loop, tool execution, context and compaction; do not depend on another harness.",
+    "Develop within Sieve_Harness in an isolated monorepo worktree.",
+    "Validate compaction recovery, restart continuity and context deduplication as the first continuity milestone.",
+    "Keep features modular and avoid recurring approval holds or workflow gates.",
+    "Keep repository content professional, impersonal and free of conversation excerpts.",
+    "Settle the brainstorm and plan before implementation.",
+    "Map agent needs and inspect other harness mechanisms before selecting the final core.",
+    "Use the available local Qwen4 model as the initial experimental target. OpenCode is available as a reference harness, not a required runtime dependency."
+  ],
+  "candidates": [
+    {
+      "feature": "Passive tool-result evidence",
+      "status": "later_candidate"
+    },
+    {
+      "feature": "Configurable efficiency prompt",
+      "status": "unapproved"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q5",
+      "question": "Approve adopting the shared monorepo PRD record contract and selected evidence conventions, without importing automatic enforcement or project-specific agent workflows?"
+    },
+    {
+      "id": "Q4",
+      "question": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met?"
+    },
+    {
+      "id": "Q1",
+      "question": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later?"
+    },
+    {
+      "id": "Q2",
+      "question": "What single end-to-end task and interface should the first usable version provide?"
+    },
+    {
+      "id": "Q3",
+      "question": "What are the minimum runtime/module boundaries, implementation stack and success criteria?"
+    }
+  ],
+  "constraints": [
+    "The initial model target is Qwen4-35B-A3B UD-IQ4_XS served by Strata 0.1.76. Direct HTTP smoke tests passed; long-context capacity and general agent quality remain unverified. CLIProxyAPI is not currently in use.",
+    "Historical test results are evidence to assess, not proof that a feature belongs in the new core.",
+    "Project-root AGENTS.md contains the active repository instructions; CLAUDE.md imports them.",
+    "Keep the brainstorm, plan and project-state summary aligned as decisions and verified progress change.",
+    "Needs buckets are a design checklist, not an approved fixed memory schema or a requirement for one module per bucket.",
+    "Documented mechanisms in other harnesses are not evidence that adopting them improves outcomes here."
+  ],
+  "initial_experimental_target": {
+    "model_label": "Qwen4-35B-A3B UD-IQ4_XS",
+    "label_status": "Configured model alias matches live server metadata; weight provenance and hash have not been verified.",
+    "access": "Local inference; selected to avoid metered provider charges during experiments.",
+    "proposed_connection": "Call Strata directly over its chat-completions HTTP interface from a provider adapter; the standalone harness owns the agent loop and tools.",
+    "opencode_role": "Optional external baseline for comparison, not the model server or a required dependency.",
+    "verified": ["Server reports Strata 0.1.76 with the configured Qwen4 model loaded.", "Direct plain and streamed responses.", "JSON response mode.", "Automatic tool selection and checked arguments.", "Ordinary and streamed tool-call roundtrips.", "Separate reasoning content with a correct final answer.", "A small generated function passed seven independent cases."],
+    "unverified": ["Weight-file provenance and hash", "Long-context behavior", "Server-side cancellation", "Concurrent requests", "General coding and agent reliability", "Reasoning effort differences and budget enforcement"],
+    "runtime_test_status": "Owner-authorized live verification passed ten smoke checks using nine model requests; no harness implementation or broad benchmark was performed.",
+    "verification_evidence": "strata-verification.json",
+    "evaluation_proposal": "Compare matched tasks and observable outcomes using the same model artifact and controlled settings; distinguish model, runtime and harness failures."
+  },
+  "needs_buckets": [
+    {
+      "id": "N1",
+      "name": "Intent and acceptance",
+      "need": "Know the desired outcome, scope, constraints and observable definition of success.",
+      "candidate_support": "A task contract linking requirements to acceptance criteria.",
+      "gap_to_validate": "A technically correct change can still solve the wrong problem.",
+      "sources": ["S2", "S4"]
+    },
+    {
+      "id": "N2",
+      "name": "Discovery and understanding",
+      "need": "Find relevant code, documents, dependencies, environment details and available capabilities.",
+      "candidate_support": "Search, targeted reads and optional structural indexes with source locations.",
+      "gap_to_validate": "A search result or plausible match does not establish current behavior or authority.",
+      "sources": ["S3"]
+    },
+    {
+      "id": "N3",
+      "name": "Planning and task state",
+      "need": "Track the next action, dependencies, progress and unresolved choices without losing scope.",
+      "candidate_support": "A small revisable plan and explicit active, blocked and completed states.",
+      "gap_to_validate": "Plans must reflect actual progress and changed requirements without becoming approval bureaucracy.",
+      "sources": ["S1", "S8"]
+    },
+    {
+      "id": "N4",
+      "name": "Tools and execution",
+      "need": "Act in a known workspace and observe outcomes, partial failures and continuing processes.",
+      "candidate_support": "Typed tool inputs/results, execution identity, workspace ownership and cancellation.",
+      "gap_to_validate": "A successful tool call does not necessarily mean the intended external effect occurred.",
+      "sources": ["S1", "S8"]
+    },
+    {
+      "id": "N5",
+      "name": "Context and continuity",
+      "need": "Retain current decisions and work across long runs, compaction, restart and handover.",
+      "candidate_support": "Durable task records, source-backed recovery and delivery tracking by revision.",
+      "gap_to_validate": "Preserving history is different from delivering the right current information to the model.",
+      "sources": ["S1", "S6", "S9"]
+    },
+    {
+      "id": "N6",
+      "name": "Testing",
+      "need": "Exercise relevant behavior and regressions using appropriate checks on the actual changed artifact.",
+      "candidate_support": "Discover and select checks; run them in the right environment; retain scope, revision, result and failure details.",
+      "gap_to_validate": "Tests can pass while missing the changed behavior; a missing runner, skipped test or stale result must not count as a pass.",
+      "sources": ["S2", "S4"]
+    },
+    {
+      "id": "N7",
+      "name": "Evaluation",
+      "need": "Judge whether the artifact meets the actual goal and quality criteria beyond passing tests.",
+      "candidate_support": "Criterion-linked deterministic checks, live artifact inspection and optional independent rubric review.",
+      "gap_to_validate": "A second model can share the first model's blind spots; a score or confident self-assessment is not ground truth.",
+      "sources": ["S4", "S10", "S11"]
+    },
+    {
+      "id": "N8",
+      "name": "Evidence and provenance",
+      "need": "Know which claims are supported, by what source, against which version and with what uncertainty.",
+      "candidate_support": "Link each criterion to an observation and artifact revision; distinguish met, unmet, not checked and inconclusive.",
+      "gap_to_validate": "Unrelated checks, another workspace's result or evidence collected before a later edit must not silently justify completion.",
+      "sources": ["S4", "S9", "S11"]
+    },
+    {
+      "id": "N9",
+      "name": "Diagnosis and correction",
+      "need": "Explain a failure, choose a useful next experiment and avoid repeating unsuccessful attempts.",
+      "candidate_support": "Separate implementation faults, infrastructure failures, reference errors and evaluator errors; preserve concise verified findings.",
+      "gap_to_validate": "Repeated retries or weakening an assertion can hide the cause rather than fix it.",
+      "sources": ["S2", "S4", "S10"]
+    },
+    {
+      "id": "N10",
+      "name": "Recovery and isolation",
+      "need": "Explore safely, recover interrupted work and undo owned changes without overwriting unrelated work.",
+      "candidate_support": "Isolated workspaces, explicit side-effect ownership and scoped checkpoints where supported.",
+      "gap_to_validate": "Conversation rewind, file rollback and reversing an external action are different capabilities.",
+      "sources": ["S5", "S8"]
+    },
+    {
+      "id": "N11",
+      "name": "Authority and human control",
+      "need": "Know applicable instructions and authorization, distinguish untrusted content and respond to stop or changed direction.",
+      "candidate_support": "Explicit task scope, capability boundaries, interruption and concise progress/status interfaces.",
+      "gap_to_validate": "Control must remain effective without repeatedly inferring approvals from ordinary conversation or blocking authorized work.",
+      "sources": ["S7", "S11", "S12"]
+    },
+    {
+      "id": "N12",
+      "name": "Resources and capability fit",
+      "need": "Understand available models/tools, environment readiness, context pressure, cost, latency and service limits.",
+      "candidate_support": "Provider capability descriptions, observed resource usage and explicit handling of unavailable capabilities.",
+      "gap_to_validate": "More context, retries or agents can increase cost without increasing useful work; provider features are not interchangeable.",
+      "sources": ["S1", "S6", "S8", "S12"]
+    }
+  ],
+  "verification_loops": {
+    "work_testing": "Run relevant checks against the produced artifact and record their real outcomes.",
+    "task_evaluation": "Assess each acceptance criterion using appropriate evidence; keep unsupported criteria unknown.",
+    "harness_evaluation": "Measure whether a harness change improves outcomes on new tasks against a baseline, including cost, latency and interaction friction."
+  },
+  "proposed_evidence_chain": [
+    "Requirement and acceptance criterion",
+    "Artifact and workspace revision",
+    "Selected test or evaluation method",
+    "Observed result and evidence reference",
+    "Criterion status and remaining uncertainty"
+  ],
+  "harness_patterns": [
+    {
+      "harness": "Aider",
+      "mechanism": "Lint feedback after edits, configurable automatic test commands, and a symbol-based repository map.",
+      "lesson": "Make feedback cheap and relevant. Running a command alone does not prove adequate test coverage.",
+      "sources": ["S2", "S3"]
+    },
+    {
+      "harness": "Claude Code",
+      "mechanism": "Tool-based verification, fresh spec-focused review, live application inspection and scoped file checkpoints.",
+      "lesson": "Separate running checks from inspecting the actual result. Checkpoint scope does not cover every shell edit or external effect.",
+      "sources": ["S5", "S11"]
+    },
+    {
+      "harness": "Codex",
+      "mechanism": "A model/tool feedback loop and compaction; a separate documented eval recipe grades captured events and artifacts with deterministic checks and rubrics.",
+      "lesson": "Agent behavior and harness evaluation are separate layers. An eval recipe is not an automatic guarantee of task acceptance.",
+      "sources": ["S1", "S4"]
+    },
+    {
+      "harness": "Pi",
+      "mechanism": "A small extensible harness with lifecycle/tool extensions, customizable compaction, saved sessions and steering controls.",
+      "lesson": "Keep workflow policy replaceable. In-process extensions are not isolation or proof of safe behavior.",
+      "sources": ["S6", "S7", "S12"]
+    },
+    {
+      "harness": "OpenHands SDK",
+      "mechanism": "Separate agent, tool, workspace and server packages; typed observations; persisted state/events; an example producer/critic refinement workflow.",
+      "lesson": "Explicit state and workspace boundaries help recovery. A critic's rubric score still needs calibration against actual outcomes.",
+      "sources": ["S8", "S9", "S10"]
+    }
+  ],
+  "research_status": {
+    "checked_date": "2026-12-11",
+    "method": "Primary documentation inspection for the five-harness comparison; no comparative benchmark or full source audit. Local Strata smoke verification is recorded separately.",
+    "scope": "First-pass needs map and mechanism comparison. Proposed support and gaps are design hypotheses, not claims that all other harnesses lack them.",
+    "next_step": "Review the bucket boundaries and work through Testing, Evaluation and Evidence before selecting core versus optional modules."
+  },
+  "repository_alignment_proposal": {
+    "status": "proposed",
+    "checked_date": "2026-12-11",
+    "source_revision": "76289d41acbde6848609469306af8240a21728ef",
+    "finding": "Evo_Auth, Synapse_HUD and Capsuleer share staged PRD JSON records, stable item IDs and common editing/validation tools. E-Profiles uses a separate evidence-centred format; Sieve_Core uses its own design and commitment records. There is no single uniform workflow to copy.",
+    "proposed_record_layout": [
+      {"file": "PRD/brainstorm.json", "purpose": "Ideas, open questions, decisions, research findings and terms", "item_prefix": "BRN"},
+      {"file": "PRD/prd.json", "purpose": "Agreed goals, requirements and constraints", "item_prefix": "REQ"},
+      {"file": "PRD/architecture.json", "purpose": "Components, interfaces and data models implementing requirements", "item_prefix": "ARC"},
+      {"file": "PRD/implementation.json", "purpose": "Tasks, spikes and checks linked to requirements and architecture", "item_prefix": "IMP/TST"},
+      {"file": "decisions.json", "purpose": "Durable engineering choices without a second progress log"},
+      {"file": "pitfalls.json", "purpose": "Verified recurring traps and corrective guidance"}
+    ],
+    "adopt_if_approved": [
+      "Use the common document/item structure, permanent IDs, item revisions and explicit dependency/evidence links. Populate later stages only when substantive content exists; empty stage containers are permitted only where the selected validator requires them.",
+      "Distinguish draft, accepted, implemented and verified items; a link to a draft does not approve it. Verification must reference retained technical evidence.",
+      "Reconcile downstream records when an upstream meaning changes; track the upstream revision actually reviewed instead of blindly changing a document-level pointer.",
+      "Reuse the compatible existing schemas, record editor and validators rather than create a competing tracking format. Review their dependencies and behavior before adopting them; installing the full Fleet runtime is a separate decision.",
+      "Use Git for implementation history and eventual issue/PR references for work tracking; do not add manually duplicated memory/changelog or file-to-requirement maps.",
+      "Keep evidence basis, measured effectiveness and lifecycle distinct; preserve unknowns, contradictory evidence and superseded decisions.",
+      "Retain the shared-checkout worktree boundary, project-only edits, scoped fail-fast checks, professional GitHub content and one shared AGENTS.md imported by CLAUDE.md."
+    ],
+    "do_not_inherit": [
+      "Mandatory conversational read-backs, repeated approval holds or automatic Stop gates.",
+      "Fixed agent/model rosters, concurrent lane counts, alternating reviewer loops, mandatory delegation or project-specific VM/deployment rules.",
+      "Legacy trace comments, retired tracking files, automatically installed hooks or a full Fleet installation merely to obtain the JSON format.",
+      "Another project's product content, acceptance claims, release permissions or live configuration."
+    ],
+    "compatibility_notes": [
+      "Current Sieve_Harness planning JSON is lightweight but not compatible with the shared PRD schema; alignment requires an explicit migration, not a folder rename.",
+      "The shared schema disallows extra top-level fields, including the current author metadata. Preserve required model attribution in accompanying documentation where the schema has no suitable field; do not add attribution comments.",
+      "The three inspected record editors and general validators match byte-for-byte; the inspected planning validators differ only in one explanatory comment. This establishes common source, not a runtime validation result.",
+      "The common editor handles record IDs, revisions and validation; its mutation workflow differs from this project's current file-editing rule. Any adoption must explicitly resolve that rule before use."
+    ],
+    "proposed_migration": [
+      "Agree the selected contract and rule exceptions before migration; implementation remains paused.",
+      "Preserve all current confirmed/proposed distinctions, open questions, needs buckets, sources and Strata verification evidence with a reviewable migration map.",
+      "Move canonical planning into PRD without leaving competing live documents. Keep docs/project-state.md as a short navigation/status summary.",
+      "Validate identities, links, revisions and retained evidence using the selected shared toolchain, then update AGENTS.md and CLAUDE.md navigation."
+    ],
+    "sources": [
+      {"ref": "../README.md", "checked": "2026-12-11"},
+      {"ref": "../Evo_Auth/AGENTS.md", "checked": "2026-12-11"},
+      {"ref": "../Evo_Auth/PRD/README.md", "checked": "2026-12-11"},
+      {"ref": "../Evo_Auth/templates/schemas/planning.schema.json", "checked": "2026-12-11"},
+      {"ref": "../Evo_Auth/scripts/records.py", "checked": "2026-12-11"},
+      {"ref": "../Synapse_HUD/AGENTS.md", "checked": "2026-12-11"},
+      {"ref": "../Synapse_HUD/PRD/README.md", "checked": "2026-12-11"},
+      {"ref": "../Capsuleer/AGENTS.md", "checked": "2026-12-11"},
+      {"ref": "../Capsuleer/PRD/README.md", "checked": "2026-12-11"},
+      {"ref": "../E-Profiles/AGENTS.md", "checked": "2026-12-11"},
+      {"ref": "../E-Profiles/docs/EVIDENCE.md", "checked": "2026-12-11"},
+      {"ref": "../Sieve_Core/CLAUDE.md", "checked": "2026-12-11"}
+    ]
+  },
+  "references": [
+    {"id": "S1", "url": "https://openai.com/index/unrolling-the-codex-agent-loop/"},
+    {"id": "S2", "url": "https://aider.chat/docs/usage/lint-test.html"},
+    {"id": "S3", "url": "https://aider.chat/docs/repomap.html"},
+    {"id": "S4", "url": "https://developers.openai.com/blog/eval-skills"},
+    {"id": "S5", "url": "https://code.claude.com/docs/en/checkpointing"},
+    {"id": "S6", "url": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md"},
+    {"id": "S7", "url": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md"},
+    {"id": "S8", "url": "https://docs.openhands.dev/sdk/arch/overview"},
+    {"id": "S9", "url": "https://docs.openhands.dev/sdk/guides/convo-persistence"},
+    {"id": "S10", "url": "https://docs.openhands.dev/sdk/guides/iterative-refinement"},
+    {"id": "S11", "url": "https://code.claude.com/docs/en/best-practices"},
+    {"id": "S12", "url": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/usage.md"}
+  ],
+  "evidence": "feature-audit.md",
+  "approval": null
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "selection": {
+    "kind": "active_local_model"
+  },
+  "failure_policy": "preserve_previous_context",
+  "exhaustion_policy": "report_context_exhaustion"
+}

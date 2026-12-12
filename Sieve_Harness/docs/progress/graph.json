@@ -1,0 +1,266 @@
+{
+  "schema_version": 2,
+  "purpose": "live_progress",
+  "version_id": "unreleased",
+  "title": "First MVP · verified development build",
+  "refresh_interval_ms": 2000,
+  "nodes": [
+    {
+      "id": "terminal",
+      "label": "Terminal interface",
+      "subtitle": "Task input and progress",
+      "detail": "Terminal conversation and single-prompt entry points with cancellation and session resumption.",
+      "column": 0,
+      "row": 0,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "BRN-0050"
+      ]
+    },
+    {
+      "id": "agent",
+      "label": "Agent loop",
+      "subtitle": "Owns the execution cycle",
+      "detail": "Selects context, calls the provider, dispatches tools and handles cancellation.",
+      "column": 1,
+      "row": 0,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "BRN-0002"
+      ]
+    },
+    {
+      "id": "provider",
+      "label": "Provider adapter",
+      "subtitle": "Replaceable model connection",
+      "detail": "Sends buffered local HTTP requests, records dispatch identity and usage, and selects provider/model settings from private configuration. Streaming is not implemented.",
+      "column": 2,
+      "row": 0,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "BRN-0050"
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "Tool execution",
+      "subtitle": "Calls, attempts and results",
+      "detail": "Keeps logical calls separate from execution attempts and uncertain side effects.",
+      "column": 0,
+      "row": 1,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "ARC-0002"
+      ]
+    },
+    {
+      "id": "journal",
+      "label": "Event journal",
+      "subtitle": "Original source history",
+      "detail": "Append-only source events, provenance and recoverable ordering.",
+      "column": 1,
+      "row": 1,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "ARC-0002"
+      ]
+    },
+    {
+      "id": "hooks",
+      "label": "Hook dispatcher",
+      "subtitle": "Typed lifecycle events",
+      "detail": "Routes observations and result-provider requests through versioned contracts.",
+      "column": 2,
+      "row": 1,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0007"
+      ],
+      "design_refs": [
+        "ARC-0001"
+      ]
+    },
+    {
+      "id": "context",
+      "label": "Context builder",
+      "subtitle": "Instructions, summary and tail",
+      "detail": "Composes the exact content delivered in each provider request.",
+      "column": 0,
+      "row": 2,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005",
+        "IMP-0006"
+      ],
+      "design_refs": [
+        "ARC-0003"
+      ]
+    },
+    {
+      "id": "compaction",
+      "label": "Compaction",
+      "subtitle": "Source-linked summaries",
+      "detail": "Prepares, validates and commits replacement context without deleting original history.",
+      "column": 1,
+      "row": 2,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0006"
+      ],
+      "design_refs": [
+        "ARC-0003"
+      ]
+    },
+    {
+      "id": "external",
+      "label": "External script runner",
+      "subtitle": "Versioned process protocol",
+      "detail": "Executes configured scripts with correlation, deadlines, cancellation and explicit outcomes.",
+      "column": 2,
+      "row": 2,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0007"
+      ],
+      "design_refs": [
+        "ARC-0001"
+      ]
+    },
+    {
+      "id": "readers",
+      "label": "Native source reader",
+      "subtitle": "Shared module input",
+      "detail": "Exposes source spans, correlated events and checkpoints for rebuilt capabilities.",
+      "column": 0,
+      "row": 3,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0005"
+      ],
+      "design_refs": [
+        "ARC-0004"
+      ]
+    },
+    {
+      "id": "schemas",
+      "label": "Shared schemas",
+      "subtitle": "Contract preparation",
+      "detail": "The MVP source/event, configuration and internal/external hook contracts are prepared and consumed by the runtime. Future schema revisions and optional capabilities remain separate.",
+      "column": 1,
+      "row": 3,
+      "phase": "schema_preparation",
+      "work_refs": [
+        "IMP-0002",
+        "IMP-0004"
+      ],
+      "design_refs": [
+        "REQ-0011",
+        "REQ-0013"
+      ]
+    },
+    {
+      "id": "modules",
+      "label": "Internal modules",
+      "subtitle": "Optional capabilities",
+      "detail": "Loads enabled capabilities through public interfaces with owned state and dependencies.",
+      "column": 2,
+      "row": 3,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0007"
+      ],
+      "design_refs": [
+        "ARC-0001"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "terminal",
+      "to": "agent",
+      "kind": "flow",
+      "label": "task"
+    },
+    {
+      "from": "agent",
+      "to": "provider",
+      "kind": "flow",
+      "label": "request"
+    },
+    {
+      "from": "agent",
+      "to": "tools",
+      "kind": "flow",
+      "label": "execute"
+    },
+    {
+      "from": "agent",
+      "to": "journal",
+      "kind": "flow",
+      "label": "record"
+    },
+    {
+      "from": "journal",
+      "to": "hooks",
+      "kind": "flow",
+      "label": "events"
+    },
+    {
+      "from": "context",
+      "to": "agent",
+      "kind": "flow",
+      "label": "context"
+    },
+    {
+      "from": "compaction",
+      "to": "context",
+      "kind": "flow",
+      "label": "summary"
+    },
+    {
+      "from": "hooks",
+      "to": "external",
+      "kind": "flow",
+      "label": "dispatch"
+    },
+    {
+      "from": "journal",
+      "to": "readers",
+      "kind": "flow",
+      "label": "read"
+    },
+    {
+      "from": "schemas",
+      "to": "journal",
+      "kind": "contract",
+      "label": "contract"
+    },
+    {
+      "from": "schemas",
+      "to": "external",
+      "kind": "contract",
+      "label": "contract"
+    },
+    {
+      "from": "schemas",
+      "to": "modules",
+      "kind": "contract",
+      "label": "contract"
+    }
+  ]
+}

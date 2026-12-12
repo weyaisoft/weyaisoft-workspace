@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-12T00:29:21.350421+00:00",
+  "author": "gpt-6.1-sol, on behalf of Owner/Author",
+  "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+  "cases": [
+    {
+      "case": "terminal_startup",
+      "passed": true,
+      "elapsed_seconds": 0.374
+    },
+    {
+      "case": "seeded_coding_and_hooks",
+      "passed": true,
+      "artifact_sha256": "ce75800abf807eb47e6da833623a8871a7e0b11e3876377b98b6734d1e54abab",
+      "elapsed_seconds": 4.138,
+      "model_calls": 7,
+      "request_context_bytes": [
+        1619,
+        2511,
+        3012,
+        3443,
+        3827,
+        4221,
+        4728
+      ],
+      "observed_usage": [
+        {
+          "prompt_tokens": 453,
+          "completion_tokens": 60,
+          "total_tokens": 513,
+          "prompt_tokens_details": {
+            "cached_tokens": 448
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 619,
+          "completion_tokens": 72,
+          "total_tokens": 691,
+          "prompt_tokens_details": {
+            "cached_tokens": 512
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 719,
+          "completion_tokens": 47,
+          "total_tokens": 766,
+          "prompt_tokens_details": {
+            "cached_tokens": 690
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 806,
+          "completion_tokens": 35,
+          "total_tokens": 841,
+          "prompt_tokens_details": {
+            "cached_tokens": 765
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 878,
+          "completion_tokens": 36,
+          "total_tokens": 914,
+          "prompt_tokens_details": {
+            "cached_tokens": 840
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 948,
+          "completion_tokens": 35,
+          "total_tokens": 983,
+          "prompt_tokens_details": {
+            "cached_tokens": 913
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 1037,
+          "completion_tokens": 63,
+          "total_tokens": 1100,
+          "prompt_tokens_details": {
+            "cached_tokens": 982
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0
+    },
+    {
+      "case": "restart_continuity",
+      "passed": true,
+      "elapsed_seconds": 1.374,
+      "model_calls": 2,
+      "request_context_bytes": [
+        559,
+        804
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 21,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 94,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 115
+        },
+        {
+          "prompt_tokens": 143,
+          "completion_tokens": 30,
+          "total_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 114
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0
+    },
+    {
+      "case": "automatic_compaction_and_correction",
+      "passed": true,
+      "compaction_input_estimate": 4182,
+      "compaction_output_estimate": 1251,
+      "elapsed_seconds": 4.194,
+      "model_calls": 4,
+      "request_context_bytes": [
+        2128,
+        3669,
+        4328,
+        1145
+      ],
+      "observed_usage": [
+        {
+          "completion_tokens": 48,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 337,
+          "prompt_tokens_details": {
+            "cached_tokens": 332
+          },
+          "total_tokens": 385
+        },
+        {
+          "completion_tokens": 43,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 584,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "total_tokens": 627
+        },
+        {
+          "prompt_tokens": 720,
+          "completion_tokens": 90,
+          "total_tokens": 810,
+          "prompt_tokens_details": {
+            "cached_tokens": 715
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 203,
+          "completion_tokens": 14,
+          "total_tokens": 217,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "approval_prompts": 0
+    }
+  ],
+  "private_evidence_retained": true,
+  "limitations": [
+    "Bounded synthetic tasks do not establish general agent benefit.",
+    "Actual model weight hash and full context capacity were not verified.",
+    "Failure/cancellation and unknown-side-effect cases are separate runtime fixture checks."
+  ]
+}

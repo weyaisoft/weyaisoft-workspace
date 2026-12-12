@@ -1,0 +1,22 @@
+{
+  "id": "example-script",
+  "enabled": false,
+  "events": [
+    "runtime.turn.finished"
+  ],
+  "capability": "observer",
+  "execution": {
+    "kind": "external",
+    "argv": [
+      "python3",
+      "hook.py"
+    ],
+    "cwd_ref": "workspace",
+    "environment_allowlist": [
+      "PATH",
+      "LANG"
+    ]
+  },
+  "timeout_seconds": 5,
+  "max_output_bytes": 4096
+}

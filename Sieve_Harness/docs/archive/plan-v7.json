@@ -1,0 +1,60 @@
+{
+  "title": "Sieve Harness implementation plan",
+  "revision": 7,
+  "status": "draft",
+  "author": "GPT-6.1 Sol",
+  "on_behalf_of": "Owner/Author",
+  "based_on": {
+    "document": "brainstorm.json",
+    "revision": 7
+  },
+  "implementation_status": "not_started",
+  "provider_verification": {
+    "status": "smoke_tests_passed",
+    "authorization": "Owner authorized bounded verification of the Strata Qwen4 build. This does not approve harness implementation.",
+    "evidence": "strata-verification.json",
+    "next": "Use the verified protocol capabilities while settling the needs map and implementation plan."
+  },
+  "start_condition": "The current brainstorm and plan revisions are settled and explicitly approved by Owner. They may be approved together in one decision.",
+  "proposed_steps": [
+    {
+      "id": "PA",
+      "outcome": "Decide the proposed monorepo record-format alignment. If approved, migrate current planning content with preserved status/evidence and explicitly resolve editor, schema and attribution compatibility before adoption.",
+      "status": "awaiting_direction_approval",
+      "evidence": "brainstorm.json#repository_alignment_proposal"
+    },
+    {
+      "id": "P0",
+      "outcome": "Review the proposed agent-needs buckets, other harness mechanisms and unresolved gaps. Develop Testing, Evaluation and Evidence before choosing the final core.",
+      "status": "planning",
+      "evidence": "brainstorm.json"
+    },
+    {
+      "id": "P1",
+      "outcome": "Use the verified Strata protocol and reviewed needs map to settle the initial task/interface, remaining provider limits, core versus optional modules, stack and acceptance criteria. OpenCode may serve as an optional external baseline.",
+      "status": "planning"
+    },
+    {
+      "id": "P2",
+      "outcome": "Build the smallest agreed standalone model/tool loop against the local inference server, with replaceable adapters and reliable cancellation and error handling. Do not require OpenCode for execution.",
+      "status": "blocked"
+    },
+    {
+      "id": "P3",
+      "outcome": "Add the approved continuity modules with source-backed records, revision handling and session isolation.",
+      "status": "blocked"
+    },
+    {
+      "id": "P4",
+      "outcome": "Validate continuity against a disabled baseline on new tasks using the same local Qwen4 model and controlled settings; record correctness, latency, context volume and interaction friction. Evaluate an OpenCode comparison separately if adopted.",
+      "status": "blocked"
+    }
+  ],
+  "limits": [
+    "No harness implementation or dependency installation during the planning phase. Only specifically authorized model verification is permitted; the bounded Strata verification is complete.",
+    "No changes outside Sieve_Harness and no unapproved publication or workflow enforcement.",
+    "Routine work within the eventual approved plan does not require repeated confirmations.",
+    "Update planning records in the same turn as relevant changes; reconcile the plan with the current brainstorm and retain unfinished work."
+  ],
+  "approval": null
+}
