@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 59,
+  "revision": 60,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -791,6 +791,34 @@
         {
           "revision": 1,
           "summary": "Translate the authorized operational direction into reviewable acceptance."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0021",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Measure verified work, operational friction and repository health with traceable evidence",
+      "description": "Proposed requirements in docs/metrics-design.md: report independently verified task outcomes alongside time, provider usage, tool failures/partial coverage, rework, lead/Owner intervention, recovery and cleanup. Preserve task classes, model/configuration/source revisions, cohorts and evidence references. Report unknown/missing separately, distinguish advertised capacity and byte estimates from measured tokens, and preserve initial failures. Derive repository delivery and quality from Git/PR/check/evaluation evidence without confusing merges with deployments or activity with productivity. Private original journals remain authoritative; no automatic export, deletion, gates or per-operation model grading. Exact first-slice semantics and fields remain under discussion.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088"
+      ],
+      "links": [
+        {
+          "id": "BRN-0088",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Develop the requested outcome-oriented metrics proposal."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Prepare candidate requirements; implementation awaits agreement."
         }
       ],
       "evidence": []

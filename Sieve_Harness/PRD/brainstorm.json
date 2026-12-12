@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 94,
+  "revision": 95,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2836,6 +2836,54 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0088",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Design repository and harness metrics around verified useful work",
+      "description": "Owner requests repository and harness measurement design. Separate delivery/quality/cleanup, runtime operations and independent evaluation. Existing journals retain ordered calls/outcomes, raw reported usage, exact requests, composition, compaction and artifact references. Durations remain wall-clock estimates; missing usage is unknown. Proposed missing seams include monotonic durations, request terminal outcomes, usage provenance, task verification and delegation links. docs/metrics-design.md defines a small proposed scorecard, evidence ownership, privacy and explicit denominators. No runtime instrumentation or telemetry service is approved by this discussion.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088"
+      ],
+      "links": [
+        {
+          "id": "BRN-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Preserve the distinct work-testing, task-evaluation and harness-evaluation loops."
+        },
+        {
+          "id": "BRN-0087",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Evaluate delegation suitability and lead effort without assuming savings."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested metrics discussion and source-checked inventory as a proposal."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "sieve_harness/runtime.py",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "sieve_harness/journal.py",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "sieve_harness/toolset.py",
+          "checked": "2026-12-12"
+        }
+      ]
     }
   ]
 }
