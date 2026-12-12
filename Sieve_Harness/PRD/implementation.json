@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 156,
+  "revision": 162,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1847,6 +1847,98 @@
         {
           "path": "tests/test_integrated.py",
           "check": "Eight integrated actual-consumer checks passed for the bounded initial subset.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0017",
+      "revision": 3,
+      "kind": "task",
+      "title": "Unify root instructions and common development procedures",
+      "description": "Implement root policy and reviewed shared procedures; wire project/host adapters and preserve explicit exceptions. Update worktree preparation and test real Git hook execution, source resolution, settings preservation and resource cleanup. Validate affected planning/publication checks, review the full cross-project diff and finish the authorized PR/merge/cleanup flow.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the approved root migration."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the small shared source and adapter boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the authorized implementation and closeout."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual-consumer loading, compatibility and publication-check evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "The authorized instruction/procedure migration and its scoped consumer checks are complete; publication is the next ordinary step."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/root-unification-acceptance.md",
+          "check": "Ten scoped policy/loading checks and six existing public-content checks passed. The previous hook fails the tracked-root-wrapper regression; the new hook passes. Real worktree creation and current-worktree preparation resolve maintained sources, preserve settings/setup and leave role/Fleet configuration unchanged. No product suite or agent-adherence benefit is claimed.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0007",
+      "revision": 3,
+      "kind": "automated_test",
+      "title": "Verify shared policy and worktree instruction consumers",
+      "description": "Check one shared source per migrated procedure; both project skill surfaces resolve it; local staffing/provider/review/retention wording is preserved. Exercise real Git worktree creation with a tracked root wrapper, project settings and no settings; preserve existing user files and unrecognized worktrees; resolve generated shared/project skill references. Use disposable synthetic repositories and cleanup all fixtures; run only these checks, existing root public-content checks and affected planning validators. No full product suites or agent-adherence benefit claim.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prove the changed loading/setup boundary and preserved scope without unrelated suites."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Specify the approved scoped compatibility checks."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual-consumer loading, compatibility and publication-check evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "The authorized instruction/procedure migration and its scoped consumer checks are complete; publication is the next ordinary step."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/root-unification-acceptance.md",
+          "check": "Ten scoped policy/loading checks and six existing public-content checks passed. The previous hook fails the tracked-root-wrapper regression; the new hook passes. Real worktree creation and current-worktree preparation resolve maintained sources, preserve settings/setup and leave role/Fleet configuration unchanged. No product suite or agent-adherence benefit is claimed.",
           "result": "pass"
         }
       ]

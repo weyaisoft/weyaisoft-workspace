@@ -1,3 +1,5 @@
+Shared repository obligations and procedures: [root AGENTS.md](../AGENTS.md). Project-specific requirements below remain applicable.
+
 # Evo Auth: repository instructions
 
 These rules apply to both hosts. Talk: plain English, short, answer first. UK time. No timescales. Ask inline, no popups.

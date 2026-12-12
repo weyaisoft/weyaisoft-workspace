@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Inspected on 2026-12-12 at monorepo revision `d7a5efc4a9b501a36bf4aee671c0f24b1fcd858f`. Scope: agents developing this repository, not the harness's runtime instructions, tools or policies. BRN-0083 records this discussion; the proposed changes below are not adopted standing rules. No source in a sibling project was changed.
+Initial inspection on 2026-12-12 at monorepo revision `d7a5efc4a9b501a36bf4aee671c0f24b1fcd858f`. Scope: agents developing this repository, not harness runtime behavior. BRN-0083 records that discussion. BRN-0086 later approves the obvious shared root unifications; [acceptance](root-unification-acceptance.md) documents their implementation. The comparison below describes the inspected pre-migration state and rationale, not a competing current instruction source.
 
 ## Authority and existing differences
 

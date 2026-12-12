@@ -1,3 +1,5 @@
+@../AGENTS.md
+
 <!-- fleet-rules -->
 # Capsuleer
 User Asks should be one Task at a time.

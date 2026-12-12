@@ -1,3 +1,5 @@
+Shared repository obligations and procedures: [root AGENTS.md](../AGENTS.md). Project-specific requirements below remain applicable.
+
 <!-- fleet-rules -->
 # Synapse_HUD
 Communication: concise, clear status and actionable questions. Use UK time for timestamps. Handle one request at a time; ask inline.

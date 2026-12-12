@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 92,
+  "revision": 93,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2788,6 +2788,35 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0086",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Approve the obvious shared root policy and procedure migration",
+      "description": "Owner authorizes proceeding with the obvious root unifications following BRN-0085 revision 1: shared standing obligations, maintained research/testing/evaluation/implementation/review/schema/cleanup procedures, coordination behavior and correct project/worktree instruction loading. Scope includes root and sibling instruction/skill adapters and compatibility checks. Preserve explicit project/session staffing, providers, independent review, approval behavior, retention and local commands. Do not activate enforcement, change role/model settings, add automatic delegation or impose new concurrency caps. Centralize the common procedures with local exceptions and actual-consumer loading tests; ordinary implementation choices and normal reviewed Git completion are covered.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "BRN-0085",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The reviewed proposal identifies shared material and conflicts; authorization covers the obvious common subset while preserving differences."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit authorization to implement root unifications."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

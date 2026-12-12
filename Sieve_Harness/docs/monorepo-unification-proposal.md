@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: BRN-0085 research and discussion. Scope covers repository development policy across the monorepo, not harness runtime behavior. Root instructions, sibling files and shared hooks are unchanged. This proposal requires agreement on shared policy and affected exceptions before migration.
+Status: BRN-0085 records the research; BRN-0086 subsequently approves the obvious shared-policy/procedure migration while preserving local differences. Root instructions, shared skills and project/worktree adapters are now implemented under REQ-0019/ARC-0008. [Acceptance](root-unification-acceptance.md) records the scoped checks and limits. The unresolved project-specific staffing/settings choices below were not silently normalized. This work concerns repository development, not harness runtime behavior.
 
 ## Inventory and evidence
 
@@ -103,4 +103,4 @@ Any approved implementation must preserve existing project hooks/setup and verif
 
 Agree the root invariants and explicit exception policy first, starting with existing Git/privacy obligations, scope, evidence integrity, justified limits, timely cleanup and orchestration responsibility. Then review shared procedures—research, testing/evaluation, cleanup and coordination—against each project's current restrictions and role settings. Only after that should an approved cross-project migration centralize files and adjust loaders. Verify actual loading, scoped checks, consumed settings and cleanup of migration artifacts; measure adherence or maintenance improvement separately from the textual migration.
 
-The present work produces an inventory and proposal only. No root/sibling file, skill loader, hook or enforcement behavior was changed, and no code tests or benchmark were needed to compare these sources.
+The initial inventory was read-only. The subsequently approved migration centralizes nine reviewed procedures and replaces 48 duplicate bodies with source adapters, wires all six project entry points and fixes worktree preparation around the tracked root wrapper. It changes no role/provider configuration or enforcement behavior. The original inventory did not need code tests; the implemented loader changes have scoped executable checks documented in acceptance.
