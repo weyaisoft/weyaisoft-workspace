@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-EXAMPLE-0001",
+  "attempt_id": "ATTEMPT-EXAMPLE-0001",
+  "session_id": "SESSION-EXAMPLE-0001",
+  "base_revision": "0000000000000000000000000000000000000000",
+  "status": "completed",
+  "changed_paths": [
+    "templates/schemas/example.schema.json",
+    "templates/example.example.json"
+  ],
+  "summary": "Implemented the owned schema and example; bound checks passed through the actual consumer.",
+  "limitations": [
+    "Live provider behavior was not exercised by this example."
+  ],
+  "artifact_revision": "0000000000000000000000000000000000000000000000000000000000000000"
+}

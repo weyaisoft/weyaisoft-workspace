@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:observations:1",
+  "title": "Structural operation and request outcome observations",
+  "description": "Closed structural observation payloads. Nanosecond values are nonnegative integer observations; durations use a monotonic clock within one process/domain. Exception text is never persisted here. A killed operation has no terminal observation and stays unknown; recovery never invents its elapsed time.",
+  "$defs": {
+    "safe_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "operation_started": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_operation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "clock_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "turn",
+            "provider_request",
+            "token_count",
+            "tool_attempt",
+            "context",
+            "compaction",
+            "assessment",
+            "hook"
+          ]
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "started_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attempt_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "call_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compaction_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hook_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "required": [
+        "operation_id",
+        "parent_operation_id",
+        "clock_domain",
+        "kind",
+        "purpose",
+        "started_ns",
+        "references"
+      ]
+    },
+    "operation_finished": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ended_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "elapsed_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timeout",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*$"
+        }
+      },
+      "required": [
+        "operation_id",
+        "clock_domain",
+        "ended_ns",
+        "elapsed_ns",
+        "status",
+        "error_code"
+      ]
+    },
+    "request_finished": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "enum": [
+            "turn",
+            "summary",
+            "assessment"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "before_dispatch",
+            "dispatched",
+            "response_received"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*$"
+        }
+      },
+      "required": [
+        "request_id",
+        "purpose",
+        "status",
+        "phase",
+        "error_code"
+      ]
+    },
+    "diagnostic_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findings"
+      ],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:sieve-harness:metrics-report:2#/$defs/finding"
+          }
+        }
+      }
+    }
+  }
+}

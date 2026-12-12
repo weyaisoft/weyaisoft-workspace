@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "baseline_id": "BASELINE-EXAMPLE-0001",
+  "task_class": "schema-contract",
+  "artifact_revision": "0000000000000000000000000000000000000000",
+  "report_ref": "REPORT-EXAMPLE-0001",
+  "evaluation_ref": "EVALUATION-EXAMPLE-0001",
+  "comparison_profile": {
+    "model": "configured-local-model",
+    "serving_revision": null,
+    "input_revision": "0000000000000000000000000000000000000000",
+    "check_revision": "1",
+    "cache_state": "cold"
+  },
+  "varied_factors": [
+    "recent_exchanges"
+  ]
+}
