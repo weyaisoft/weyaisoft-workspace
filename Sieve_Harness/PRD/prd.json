@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 58,
+  "revision": 59,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -765,6 +765,32 @@
         {
           "revision": 1,
           "summary": "Define the approved root migration outcome."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0020",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Delegate suitable project work through the local harness with observable evidence",
+      "description": "Run the explicitly authorized configured local model through sieve_harness itself. Preserve high reasoning in the exact dispatched request, private configuration/credentials, task branch isolation and visible status/journal. Establish suitability with a bounded real-project read-only task and independently assess source-supported results before expanding write/command privileges. Report service capacity separately from measured use, success/failure, latency, usage and lead intervention; do not claim subscription savings without measurement.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0087"
+      ],
+      "links": [
+        {
+          "id": "BRN-0087",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Implement the authorized local delegation boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Translate the authorized operational direction into reviewable acceptance."
         }
       ],
       "evidence": []

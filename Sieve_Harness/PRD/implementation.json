@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 162,
+  "revision": 169,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1939,6 +1939,102 @@
         {
           "path": "docs/root-unification-acceptance.md",
           "check": "Ten scoped policy/loading checks and six existing public-content checks passed. The previous hook fails the tracked-root-wrapper regression; the new hook passes. Real worktree creation and current-worktree preparation resolve maintained sources, preserve settings/setup and leave role/Fleet configuration unchanged. No product suite or agent-adherence benefit is claimed.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0018",
+      "revision": 4,
+      "kind": "task",
+      "title": "Configure and exercise the first observable local development worker",
+      "description": "Record the authorization and private high-reasoning profile; verify the serving model/capacity. Run a read-only source-backed harness audit in a task branch, monitor actual journal/process outcomes, independently verify returned findings and classify suitable next tasks. Validate affected canonical records and finish the ordinary scoped commit/PR/merge/cleanup flow. Do not modify harness runtime or claim broad delegation reliability from one task. The first run exhausted 16 requests after repeated partial search results from inherited 100-file coverage. A source-path-guided retry with workspace-sized settings completed; independent real HTTP controls reproduced the reported response-shape error. This supports a narrow provider-error regression/fix task, not broad reliability.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0087"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Exercise the authorized operational requirements."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the current CLI, private configuration and journal."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the first real-project local worker and its acceptance evidence."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual pilot results, cause classification and the next suitable delegation."
+        },
+        {
+          "revision": 3,
+          "summary": "Attach scoped live and independently checked evidence before completion."
+        },
+        {
+          "revision": 4,
+          "summary": "The scoped local delegation and first narrow implementation passed their actual execution and lead verification boundaries; ordinary integration remains."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/local-delegation-acceptance.md",
+          "check": "Actual harness runs retained with verified high-reasoning dispatch digests; initial partial-search failure and guided retry recorded. Local worker edited only two owned files; independent real-HTTP reproduction and fails-before/passes-after regression plus existing HTTP/cancellation checks passed. Capacity and subscription savings remain unproven.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0019",
+      "revision": 3,
+      "kind": "task",
+      "title": "Delegate and independently verify provider response-shape error normalization",
+      "description": "After a verified read-only finding, authorize the local worker to edit only sieve_harness/provider.py and tests/test_runtime.py on the isolated task branch. Add meaningful real-HTTP regression coverage for non-object response/message shapes and preserve useful ProviderError outcomes. Commands remain disabled for the worker; lead runs the new regression against the prior provider to demonstrate failure, then against the fix and affected existing HTTP/cancellation tests. Inspect complete diff, retained journal, dispatched high reasoning and source identity. No new feature, enforcement, retries or broad response parsing redesign.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0087"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Exercise suitable local development work with independent acceptance."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use current CLI, tool enablement and isolated sequential writes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The authorized local-worker pilot produced a source-supported bug independently reproduced through real HTTP; delegate its narrow cause fix."
+        },
+        {
+          "revision": 2,
+          "summary": "Attach scoped live and independently checked evidence before completion."
+        },
+        {
+          "revision": 3,
+          "summary": "The scoped local delegation and first narrow implementation passed their actual execution and lead verification boundaries; ordinary integration remains."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/local-delegation-acceptance.md",
+          "check": "Actual harness runs retained with verified high-reasoning dispatch digests; initial partial-search failure and guided retry recorded. Local worker edited only two owned files; independent real-HTTP reproduction and fails-before/passes-after regression plus existing HTTP/cancellation checks passed. Capacity and subscription savings remain unproven.",
           "result": "pass"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 57,
+  "revision": 58,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -535,6 +535,32 @@
         {
           "revision": 1,
           "summary": "Record ordinary technical choices within the approved unification."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0009",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Use the existing CLI and journal as the local-worker execution boundary",
+      "description": "Lead launches one monitored source-run CLI process in the dedicated task worktree, using private v2 configuration and existing tool enablement. A first read-only worker gets read/search/metadata tools and no write/command capability. Lead and worker do not write concurrently. Preserve journal/request/dispatch identity and process cancellation; retain original private transcripts until manual deletion. An external worker process is not a built-in multi-agent stream or a T3 provider integration. Do not substitute the available OpenCode host for the requested harness. No new runtime framework, enforcement or token estimator is approved by this pilot.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0087"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reuse current interfaces with explicit isolation and evidence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Select the smallest existing execution boundary for the approved pilot."
         }
       ],
       "evidence": []

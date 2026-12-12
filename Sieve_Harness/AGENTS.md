@@ -9,6 +9,7 @@ Author metadata: see ATTRIBUTION.md. Follow [root AGENTS.md](../AGENTS.md), its 
 - Keep project work inside Sieve_Harness unless Owner grants cross-project scope. Root unification authorized in BRN-0086 is such a scoped exception.
 - Use sieve-harness/<task> branches in a dedicated worktree. Preserve the operational progress service and private retained evidence until their explicit cleanup conditions are met.
 - Delegation requires an explicit request. Shared orchestration guidance does not grant permission to launch agents or impose independent-review staffing here.
+- BRN-0087 explicitly authorizes suitable project work through the configured local model in this harness. Follow docs/local-delegation.md for isolation, monitoring, retained evidence and lead verification; this does not authorize recursive delegation or changing another project's staffing.
 
 ## Planning and Owner decisions
 

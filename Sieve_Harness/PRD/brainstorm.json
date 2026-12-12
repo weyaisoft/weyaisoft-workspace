@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 93,
+  "revision": 94,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2814,6 +2814,25 @@
         {
           "revision": 1,
           "summary": "Record the explicit authorization to implement root unifications."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0087",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Authorize local-model delegation through this harness",
+      "description": "Owner authorizes the configured Strata local model with high reasoning and approximately 200k context as a development subagent in Sieve_Harness. Prefer suitable local delegation once demonstrated, to exercise the actual harness and reduce lead subscription use. Use an isolated task branch/worktree, observable process and retained authoritative journal. Lead scopes work, verifies results and owns integration; no recursive delegation, cloud fallback, shared-checkout edits or unrelated project changes are implied. Keep exact model and machine choices in private configuration. The service currently reports 196608 context tokens; runtime serialized-byte accounting is not verified token-capacity use. Begin with a read-only real-project audit before enabling writes or command execution.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0087"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record explicit Owner authorization, project scope and staged verification without inventing an additional approval hold."
         }
       ],
       "evidence": []
