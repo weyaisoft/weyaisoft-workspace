@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: discussion draft under BRN-0089, REQ-0022, ARC-0011, IMP-0021 and TST-0008. Owner requests these capabilities alongside the agreed [metrics planning baseline](metrics-design.md). Runtime behavior, schemas, default settings and notification choices are not yet approved or implemented. No automatic remediation or workflow enforcement is proposed.
+Status: Owner accepts this direction into the plan under BRN-0089/REQ-0022/ARC-0011. IMP-0021 and TST-0008 track staged implementation/verification; no timer or detector runtime is implemented yet. [The selected next slice](observability-first-slice.md) is a standalone read-only scorecard before new instrumentation. Detailed policy values and live-notification choices remain later-stage work. No automatic remediation or workflow enforcement is included.
 
 ## Built-in timing
 
@@ -20,7 +20,7 @@ Store inclusive durations and parent/child relationships where known. Derive exc
 
 On failure/cancellation, record the elapsed observation and actual outcome. A process killed before a terminal observation leaves an incomplete interval; a recovery event is not its original completion time. Never add offline downtime to tool execution or fabricate a final duration. Report observed accumulated work and wall-clock lifecycle separately. Old timestamp-only journals remain labelled approximate.
 
-Recommend minimal built-in timing alongside normal journal observations, with expensive sampling disabled. Exact defaults remain a design choice. Timers and optional consumers reuse versioned owning contracts; no separate profiler framework or tick-by-tick event flood is needed.
+Adopt minimal built-in timing alongside normal journal observations, with expensive sampling disabled. Detailed observation contracts are a following slice. Timers and optional consumers reuse versioned owning contracts; no separate profiler framework or tick-by-tick event flood is needed.
 
 ## Automatic bottleneck findings
 
@@ -54,7 +54,7 @@ Keep instrumentation, read-only projection, pattern detection, baseline comparis
 
 Recommend concise CLI/task-report findings first. Deduplicate continuing conditions, retain recurring episodes and report resolution only when new evidence establishes it. Baseline invalidation or missing samples is not recovery. Display links to evidence and the proposed investigation rather than flooding the agent context. A future GUI can consume the same findings; no new dashboard is required now.
 
-## Proposed acceptance and sequence
+## Acceptance direction and selected sequence
 
 1. Agree duration boundaries, metric definitions and source/contract ownership. Establish a read-only report that leaves a closed journal byte-identical and tolerates an actively appended partial tail without recovery or writer locking.
 2. Verify new timers through actual request/tool/turn consumers, including failures, cancellation, process death, restart, nested and overlapping intervals. Use deterministic clock fixtures for semantics and narrow real-boundary sanity checks; do not impose flaky arbitrary timing caps.
@@ -62,4 +62,4 @@ Recommend concise CLI/task-report findings first. Deduplicate continuing conditi
 4. Verify baseline comparisons with intentionally varied factors, incompatible/missing data, cold/warm cache and a protected correctness check that passes on the baseline and fails on the candidate. Keep source/label/experiment errors separate from actual regressions.
 5. Evaluate usefulness on new project work: findings must help locate and resolve a real problem with acceptable analysis/notification cost. Passing fixtures prove detector mechanics, not broad diagnostic benefit.
 
-Recommended first behavior is automatic end-of-turn/after-check advisory reporting. Live in-flight warnings, initial policy defaults and baseline promotion workflow are the next discussion choices. Runtime implementation starts only after those relevant contracts/behaviors are agreed; adding this draft to the plan is not that approval.
+The accepted initial detection behavior is end-of-turn/after-check advisory reporting. Live in-flight warnings, calibrated policy values and baseline promotion details remain later-stage choices. The next implementation task is the [read-only scorecard](observability-first-slice.md), which does not require those later choices and does not claim timers or detection are already working.

@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: Owner accepts the recommended metric families and staged direction as the planning baseline under BRN-0088 and REQ-0021. ARC-0010 and IMP-0020 retain draft contract/implementation details. This approval adds the recommendations to documentation and plan; it does not authorize runtime implementation, a collector, dashboard, exporter or enforcement. The objective is independently verified useful work with understood time, resource use and intervention, while preserving failures and uncertainty.
+Status: Owner accepts the metric families and staged direction under BRN-0088/REQ-0021 and has folded in the timer/detection direction under BRN-0089/REQ-0022. ARC-0010/0011 own the accepted modular boundaries. [The selected next slice](observability-first-slice.md) is the standalone read-only journal scorecard under BRN-0090/REQ-0023/ARC-0012/IMP-0022/TST-0009. Concrete runtime implementation has not started; no collector, dashboard, exporter or enforcement is introduced by this planning update. The objective is independently verified useful work with understood time, resource use and intervention, while preserving failures and uncertainty.
 
 ## Separate the measurement owners
 
@@ -67,9 +67,9 @@ Always show attempted, verified, failed, cancelled, unresolved and excluded coun
 
 Start with individual runs and sample counts. Use distributions/quantiles only with their sample size and method; do not turn tiny samples into stable tail-latency claims. Compare the same task classes and conditions, record exclusions, and preserve failed/budget-exhausted cases. Human/lead effort is explicitly captured or marked unmeasured. Do not install thresholds, rankings or workflow gates from this discussion.
 
-The agreed first scorecard pairs verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. The build-order recommendation is a read-only journal report labelled with current limitations, followed by the smallest new timing/request-outcome/verification/lineage contracts and their actual-consumer checks. Exact implementation remains draft. Resource profiling, detailed context attribution and exporters can follow where they answer a demonstrated question. No dashboard or general metrics engine is needed first.
+The agreed scorecard families pair verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. The selected first slice reports only existing journal evidence, leaving unavailable timing/verification/intervention/lineage/cleanup observations explicitly unknown. It precedes new timing/request-outcome contracts and automatic findings. Resource profiling, detailed context attribution and exporters follow where they answer a demonstrated question. No dashboard or general metrics engine is needed first.
 
-Owner additionally requests built-in timers and automatic bottleneck/regression detection for design discussion. [The separate proposal](timing-detection-design.md), BRN-0089/REQ-0022/ARC-0011/IMP-0021/TST-0008, defines candidate behavior, evidence and unresolved choices. It does not turn the existing metrics recommendation into approval of a detector or automatic action.
+Owner accepts folding built-in timers and advisory bottleneck/regression detection into the plan. [The separate design](timing-detection-design.md), BRN-0089/REQ-0022/ARC-0011/IMP-0021/TST-0008, retains the evidence, comparison and isolation requirements. Detailed thresholds and live-notification behavior remain later-stage choices; no automatic remediation or workflow gate is included.
 
 ## External reference check
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 97,
+  "revision": 99,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2891,11 +2891,11 @@
     },
     {
       "id": "BRN-0089",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Design built-in timers and automatic bottleneck/regression diagnostics",
-      "description": "Owner requests built-in timers and automatic bottleneck and regression detection for discussion alongside the adopted metrics. docs/timing-detection-design.md proposes monotonic phase timing, evidence-backed advisory bottleneck signals and separately versioned matched-baseline regression analysis. Distinguish observed concentrations, warnings and independently confirmed correctness changes; do not infer root cause from elapsed time. Preserve cancellations, missing observations, parallel overlap, restart boundaries, noise and explicit intended comparison factors. Detector policy, baseline promotion, notification behavior and runtime implementation remain draft.",
-      "status": "draft",
+      "description": "Owner accepts folding the timer and diagnostic proposal into the plan and delegates selecting the next implementation slice. Adopt built-in monotonic timing, evidence-backed advisory bottleneck findings, explicit matched baselines, calibrated performance policy and independently checked correctness regressions as the direction. Initial reporting is after turns/checks; live in-flight notices remain a later option. Preserve unknown outcomes, overlap/restart semantics, source evidence, disabled isolation and no automatic remediation or workflow gates. docs/timing-detection-design.md records the accepted direction; exact implementation is phased.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2914,6 +2914,46 @@
         {
           "revision": 1,
           "summary": "Record the requested new capabilities as design work without implying implementation approval."
+        },
+        {
+          "revision": 2,
+          "summary": "Fold Owner-accepted timing/detection direction into canonical planning."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0090",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Select a standalone read-only journal scorecard as the next implementation slice",
+      "description": "Owner delegates choosing the next slice after folding in the timer/detection direction. Lead selects a read-only CLI report over existing v1/v2 journal evidence. It gives immediately useful usage/outcome/coverage visibility and proves safe observation before timers or automatic findings. Scope, contract ownership, acceptance and local-worker delegation boundaries are specified in docs/observability-first-slice.md. This record selects planned work; it is not evidence of runtime implementation.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0090"
+      ],
+      "links": [
+        {
+          "id": "BRN-0088",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Implement the agreed metric scorecard incrementally."
+        },
+        {
+          "id": "BRN-0089",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Provide the read-only foundation for agreed timer and advisory detector stages."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Exercise the delegated slice choice with the smallest useful, verifiable consumer."
         }
       ],
       "evidence": []
