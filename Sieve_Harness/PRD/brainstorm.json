@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 109,
+  "revision": 112,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -1955,10 +1955,10 @@
     },
     {
       "id": "BRN-0066",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Keep the next action explicit in ongoing collaboration",
-      "description": "Owner requires substantive replies during ongoing work or planning to identify the concrete recommended next step, or the specific decision or blocker needed to advance. Continue actionable authorized work rather than ending with an offer to perform it. Avoid status-only endings and generic offers to continue. Respect pauses, completed tasks and direct-answer requests without inventing additional work or forced questions. This standing instruction is active in AGENTS.md and imported by CLAUDE.md; its behavioral effectiveness remains unverified.",
+      "description": "Owner requires substantive replies during ongoing work or planning to identify the concrete recommended next step, or the specific decision or blocker needed to advance. Continue actionable authorized work rather than ending with an offer to perform it. Avoid status-only endings and generic offers to continue. Respect pauses, completed tasks and direct-answer requests without inventing additional work or forced questions. This standing instruction is active in AGENTS.md and imported by CLAUDE.md; its behavioral effectiveness remains unverified. A later substantive completion omitted the next action and Owner reported recurrence. Inspection found root unification at fede41cda removed the explicit user-facing instruction from AGENTS.md without retiring this accepted decision. Restore the rule explicitly, including completed-merge handoffs, and preserve the distinction between recommendations and authorization. Active instruction presence is verified from the file; durable behavioral adherence is not established by that check.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0066"
@@ -1968,16 +1968,20 @@
         {
           "revision": 1,
           "summary": "Add an explicit user-facing continuation rule; the earlier instruction required only preserving the next unfinished step in project state."
+        },
+        {
+          "revision": 2,
+          "summary": "Restore the already-accepted rule and record observed instruction drift rather than creating another competing policy."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0067",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Conditional follow-up reminder hook",
-      "description": "Owner conditionally requests a hook if the explicit continuation instruction proves insufficient. First observe adherence to BRN-0066 through actual user-facing replies. If a qualifying failure recurs, inspect the current host hook contract and implement a scoped response reminder where supported; preserve the task goal and concrete next action without fabricated questions or recursive continuation. Verify actual host delivery, resulting reply behavior and latency/friction, including completed-task and pause controls. This is a conditional fallback, not evidence that the new rule failed or that a hook exists. No hook is installed now; no unrelated tool veto, approval hold or commit/merge gate is authorized.",
+      "description": "Owner conditionally requests a hook if the explicit continuation instruction proves insufficient. First observe adherence to BRN-0066 through actual user-facing replies. If a qualifying failure recurs, inspect the current host hook contract and implement a scoped response reminder where supported; preserve the task goal and concrete next action without fabricated questions or recursive continuation. Verify actual host delivery, resulting reply behavior and latency/friction, including completed-task and pause controls. This is a conditional fallback, not evidence that the new rule failed or that a hook exists. No hook is installed now; no unrelated tool veto, approval hold or commit/merge gate is authorized. Owner has now reported recurring omissions. Inspection established that root unification removed the active instruction, so the recorded policy was not continuously present. Restore BRN-0066 immediately. No supported current-host pre-response reminder boundary has been verified in this increment, and no hook is installed or claimed. Any later implementation must inspect the actual host contract and prove delivery and resulting behavior; a post-response notification is not equivalent.",
       "status": "draft",
       "origin_ids": [
         "BRN-0066",
@@ -1987,14 +1991,18 @@
         {
           "id": "BRN-0066",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The hook fallback is conditional on the new explicit instruction proving insufficient."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the recurring failure and missing active instruction; retain the conditional reminder proposal and its actual-host verification requirements."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Preserve the requested conditional escalation without prematurely installing enforcement or claiming effectiveness."
+        },
+        {
+          "revision": 2,
+          "summary": "Keep the conditional fallback current without treating instruction restoration as host-hook implementation."
         }
       ],
       "evidence": []

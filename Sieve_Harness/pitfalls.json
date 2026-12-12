@@ -162,6 +162,17 @@
         "tests/test_proactive.py",
         "docs/proactive-compaction.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Instruction consolidation can remove an accepted project behavior while its canonical decision still claims the rule is active. The user-facing next-action rule was omitted during root unification.",
+      "fix": "Reconcile retained project exceptions against the actual root and project entry instructions after consolidation. Restore BRN-0066 explicitly and include the next concrete action in completed-work handoffs; file presence alone does not establish behavioral adherence.",
+      "files": [
+        "AGENTS.md",
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "docs/project-state.md"
+      ]
     }
   ]
 }
