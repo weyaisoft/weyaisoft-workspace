@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 91,
+  "revision": 92,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2704,6 +2704,90 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0085",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Unify shared monorepo policy, skills and orchestration where justified",
+      "description": "Owner requests comparison across every monorepo project and root unification where a system works or is required, including orchestration/sub-agent rules, behavior and settings. docs/monorepo-unification-proposal.md inventories all six tracked projects. Evo Auth, Synapse HUD and Capsuleer share 29 skill names; 22 files are byte-identical and seven differ. This proves duplication, not benefit or universal adoption. Existing root Git/publication behavior already applies across projects. Recommend root invariants, one maintained set of reviewed shared procedures and explicit local/domain exceptions. Role/model settings exist in root and three project agents.json files; the other three projects have no such project file in the inspected tree. Staffing, independent review, provider restrictions, concurrency and repeated approvals differ. Root rules, orchestration skills and validated settings have different ownership; preserve actual Owner/session constraints, task lineage, isolated writes, cancellation, verification and cleanup. No delegation is requested by this discussion. Generated ignored root CLAUDE/.claude files and the post-checkout guard create a compatibility issue for a naive new root wrapper. Proposed root/skill/settings migration needs scoped approval and actual loading/launch-consumer checks; no root/sibling file, hook, provider roster or enforcement behavior was changed.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Extend the current repository-policy comparison to a complete monorepo inventory and root-promotion proposal."
+        },
+        {
+          "id": "BRN-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Retain cleanup responsibility and explicit evidence/active-work exceptions in any unification."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Capture the requested cross-project unification and orchestration research without activating a new shared policy."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../README.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../docs/publication.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../.githooks/post-checkout",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../.gitignore",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../agents.json",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/agents.json",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/sub-agent-rules.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow-launch/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/cleanup/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Capsuleer/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../E-Profiles/AGENTS.md",
+          "checked": "2026-12-12"
+        }
+      ]
     }
   ]
 }
