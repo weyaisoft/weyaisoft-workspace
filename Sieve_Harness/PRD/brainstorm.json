@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 114,
+  "revision": 128,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
   "items": [
     {
       "id": "BRN-0001",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Small standalone harness",
-      "description": "A small standalone harness with full control of the agent loop and replaceable feature modules.",
-      "status": "draft",
+      "description": "A small standalone harness with full control of the agent loop and replaceable feature modules. The initial bounded implementation was approved by BRN-0072 and delivered under IMP-0004–0008; integrated and supervised-development increments retain that direction. Acceptance here records the established direction, not completion of every broader module or evaluation.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001"
       ],
@@ -21,6 +21,10 @@
         {
           "revision": 1,
           "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": []
@@ -244,11 +248,11 @@
     },
     {
       "id": "BRN-0013",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
       "title": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met?",
-      "description": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met?",
-      "status": "draft",
+      "description": "Which proposed needs buckets are essential for the first usable harness, and what observable outcome proves each is met? Resolved initial question: The first MVP did not require bucket engines; BRN-0072 and BRN-0081 approved direct source/context foundations while optional bucket runtime remains IMP-0013.",
+      "status": "retired",
       "origin_ids": [
         "BRN-0013"
       ],
@@ -257,16 +261,20 @@
         {
           "revision": 1,
           "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Retire a resolved historical question while preserving its ID and original wording; do not imply wider completion."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
-      "title": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later?",
-      "description": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later?",
+      "title": "Remaining local-provider qualification and future provider choices",
+      "description": "Which remaining Strata limits must be verified for the first version, and which subscription providers should be considered later? The first local-provider selection and terminal MVP were settled by BRN-0072; this remaining question concerns unverified full-window behavior and later provider choices, not a blocker on the delivered MVP.",
       "status": "draft",
       "origin_ids": [
         "BRN-0014"
@@ -276,17 +284,21 @@
         {
           "revision": 1,
           "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Distinguish answered initial choices from genuinely open later qualification."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0015",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
       "title": "What single end-to-end task and interface should the first usable version provide?",
-      "description": "What single end-to-end task and interface should the first usable version provide?",
-      "status": "draft",
+      "description": "What single end-to-end task and interface should the first usable version provide? Resolved initial question: BRN-0072/REQ-0017 settled the first terminal coding task and protected acceptance; IMP-0004–0008 delivered it.",
+      "status": "retired",
       "origin_ids": [
         "BRN-0015"
       ],
@@ -295,17 +307,21 @@
         {
           "revision": 1,
           "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Retire a resolved historical question while preserving its ID and original wording; do not imply wider completion."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0016",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
       "title": "What are the minimum runtime/module boundaries, implementation stack and success criteria?",
-      "description": "What are the minimum runtime/module boundaries, implementation stack and success criteria?",
-      "status": "draft",
+      "description": "What are the minimum runtime/module boundaries, implementation stack and success criteria? Resolved initial question: BRN-0072 and ARC-0006 settled the minimal runtime/module boundary and verification; subsequent approved contracts evolve that working baseline.",
+      "status": "retired",
       "origin_ids": [
         "BRN-0016"
       ],
@@ -314,6 +330,10 @@
         {
           "revision": 1,
           "summary": "Migrated revision-7 planning content into the shared contract; existing approval scope preserved."
+        },
+        {
+          "revision": 2,
+          "summary": "Retire a resolved historical question while preserving its ID and original wording; do not imply wider completion."
         }
       ],
       "evidence": []
@@ -2268,10 +2288,10 @@
     },
     {
       "id": "BRN-0076",
-      "revision": 3,
+      "revision": 4,
       "kind": "idea",
       "title": "Discuss hierarchical agent and tool transcripts",
-      "description": "Propose linked agent/tool transcripts aligned with optional bucket projections and future context, continuity, evidence, search and GUI consumers. Agent views link invocations to tool-owned detailed outputs, diffs, timing and outcomes. Distinguish definitions, bindings, persistent instances, logical calls and attempts; recommend per-call evidence linked to an instance where one exists, with cross-links for shared instances rather than forcing a single-parent tree. Reuse authoritative event/source/coverage schemas; bucket extractors own namespaced derived records with original source links, producer/config revision, coverage, scope, uncertainty and supersession. Explicit structured Owner records remain original sources. Context selection is separately recorded and references alone do not establish model delivery. The current MVP remains flat, with no independent tool histories or captured diffs. Physical layout, capture/resource policy, persistent-instance ownership and concurrent change attribution remain open. The design map is docs/tool-transcript-foundation.md. This remains draft discussion, not schema or runtime implementation approval.",
+      "description": "Historical discussion of hierarchical agent/tool transcripts and optional bucket/context consumers. BRN-0081 later approved logical call/attempt views over one authoritative append owner, captured output/change artifacts and source-linked context under REQ-0018/ARC-0007. These are implemented; the earlier statement that the current MVP has no diffs/history is superseded. Persistent process histories, independent agent streams, general agent-facing transcript lookup and optional buckets/retrieval remain incomplete or draft. Keep source identity, coverage, revision, uncertainty and separate authority. docs/integrated-runtime.md now maps delivered behavior and gaps; no physical per-invocation journal or compatibility adapter is required by the approved first design.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2313,16 +2333,20 @@
         {
           "revision": 3,
           "summary": "Link the expanded proposal to the existing bucket/source-consumer foundation."
+        },
+        {
+          "revision": 4,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0077",
-      "revision": 1,
+      "revision": 2,
       "kind": "research_finding",
       "title": "Agent-friendly tools and shared execution evidence",
-      "description": "Representative primary-source review of Claude Code, Pi, Codex and Aider supports evaluating a small selected tool surface with replaceable implementations, dedicated search/edit capabilities and explicit command lifetimes. These sources were inspected, not benchmarked. Propose schema-owned registration/arguments/results and correlated detailed tool evidence with concise agent results and drilldown. Candidate capabilities include discover/search, ranged reads, precise edits with stale-base detection, configured execution profiles, long-command handles and artifact lookup. Preserve shell flexibility, disabled-feature isolation, honest partial/unknown effects and no blind replay. The retained project trial exposed two unavailable-command attempts; this motivates an experiment but does not establish improvement. docs/tool-transcript-foundation.md maps contracts and future bucket/context consumers. Compare actual task correctness, failed calls/retries, context volume, latency and Owner interruptions on baseline and unseen cases before claiming lower friction. Capability names, defaults, contracts and runtime implementation remain draft.",
+      "description": "Historical tool-usability research informed the BRN-0081 approved seven-tool increment: search, revision-checked read/edit, whole-file writes, commands/runners, artifact paging and metadata/skill discovery. The delivered subset and bounded comparisons are recorded under IMP-0011 and docs/integrated-acceptance.md. Persistent command handles, full transcript drilldown and broad measured friction benefit remain unfinished or unproven. The Owner-authorized follow-up compares the same real-project repair with the existing worker profile versus enabling its omitted search tool, preserving model/settings and protected checks. No new tool API, arbitrary capacity limit or privilege expansion follows from this experiment.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2347,8 +2371,8 @@
         {
           "id": "BRN-0076",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Tool ergonomics and detailed execution evidence share the proposed source-linked transcript hierarchy."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0065",
@@ -2367,6 +2391,10 @@
         {
           "revision": 1,
           "summary": "Record the requested tool usability review and its alignment with transcripts, buckets and versioned extension contracts."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": [],
@@ -2420,14 +2448,14 @@
         {
           "id": "BRN-0076",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Map code-entity and evidence links into the proposed transcript/bucket hierarchy without conflating source occurrences and code identity."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0077",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Extend the tool usability review with optional identity, retrieval and evidence inspection capabilities."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0056",
@@ -2470,10 +2498,10 @@
     },
     {
       "id": "BRN-0079",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Unify context, tools and continuity around source-backed modular contracts",
-      "description": "Owner requests a coherent structured design joining hierarchical transcripts, tools, buckets, instruction/rule delivery, SemAtlas and compaction repair, with clear boundaries, low agent friction and proven benefits. Use schemas, modules, switches and extensibility where they create useful boundaries; preserve the simplest implementation that meets the intended behavior. Target frontier-level quality through measured context selection/delivery and resulting work, without claiming general superiority. This records approval of the design direction and preparation only. Concrete proposal docs/integrated-harness-design.md and its new requirement, architecture, work and evaluation records remain draft; no new runtime implementation, enforcement or default is approved.",
+      "description": "Owner requests coherent source-backed modular design joining hierarchical transcripts, tools, buckets, instruction delivery, SemAtlas and compaction repair with low friction and demonstrated benefit. BRN-0081 subsequently approved the concrete first implementation under REQ-0018/ARC-0007 and IMP-0009–0011. That bounded implementation exists; optional identity/bucket/retrieval engines and broader conformance remain separate. Schema/modularity/toggles serve explicit boundaries. Frontier-level quality and superiority remain objectives requiring comparative evidence; no new enforcement or default is implied.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2500,14 +2528,14 @@
         {
           "id": "BRN-0076",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0077",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0078",
@@ -2532,16 +2560,20 @@
         {
           "revision": 1,
           "summary": "Structure the requested integrated design while keeping detailed contracts and runtime work explicitly proposed."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0080",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Give every tool an agent-readable manifest and skill",
-      "description": "Owner requests a manifest for every tool that agents can inspect to understand purpose, capabilities and use, together with tool-specific skills. Adopt this as design direction, including builtins. The integrated proposal recommends authoritative schema references, versioned skill guidance, concise discovery with on-demand detail and disabled metadata inspection without implementation loading. Detailed fields, bindings and runtime discovery remain draft. Skills must not become a mandatory extra call before every operation or duplicate parameter/default definitions.",
+      "description": "Owner requires agent-readable manifests and tool-specific skills, including builtins. BRN-0081 approved their bounded implementation; all seven builtin modules now own versioned metadata/skill references rendered through authoritative schemas and optional on-demand inspection. Disabled metadata inspection does not load implementation dependencies or self-enable capabilities. Skills do not impose a compulsory pre-use call or duplicate parameter definitions. Broad practical skill-use benefit remains unproven.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2569,20 +2601,24 @@
         {
           "id": "BRN-0077",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Extend tool usability and shared execution evidence with discoverable tool-owned guidance."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0079",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Keep per-tool documentation within the integrated modular design."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record the requested per-tool manifest and skill direction without implying runtime delivery."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": []
@@ -3125,6 +3161,45 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0095",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Reconcile transcript/tool delivery and evaluate search-enabled real development",
+      "description": "Owner authorizes remaining documentation/canonical drift fixes followed by a matched real-project trial. Audit discussed tool/transcript behavior against code and approved boundaries; distinguish delivered logical histories/artifacts from missing agent-facing history access, persistent command histories and independent streams. Compare the same independently checked comparator-lineage repair from the same base/model/settings using the current file-tool profile and a profile adding the already implemented search_files capability. Preserve original attempts, contrary outcomes, timing/usage/friction and lead interventions. Ordinary in-scope repair, verification, branch/PR merge and cleanup are included. Do not treat this as approval to implement missing transcript engines or widen command/provider privileges.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0087",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Use the authorized native local worker."
+        },
+        {
+          "id": "BRN-0094",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Evaluate the delivered supervised-development foundation on real project work."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the current Owner instruction and ordinary bounded experiment design without reopening settled authorization."
         }
       ],
       "evidence": []

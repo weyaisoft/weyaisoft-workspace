@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 299,
+  "revision": 318,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2055,8 +2055,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed completed scorecard and remaining observation stages; parent does not claim all metric families implemented."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0010",
@@ -2576,7 +2576,7 @@
     },
     {
       "id": "IMP-0027",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Audit and reconcile the milestone rules, PRD and contract consumers",
       "description": "Stage 1 in docs/supervised-development-milestone.md. Review relevant root/project rules, shared skills, accepted exceptions, canonical PRD coverage, schema/template owners, real consumers, caps/defaults and historical evidence. Extend the preliminary audit into a finite requirement/defect/acceptance map and correct scoped documentation or contract drift. Local workers gather bounded inventories; lead resolves scope and claims. Preliminary source checks do not complete this implementation task. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
@@ -2592,20 +2592,21 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2624,6 +2625,10 @@
         {
           "revision": 4,
           "summary": "The scoped rule/PRD/contract map and corrective backlog were reviewed; implementation evidence is tracked separately."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2636,7 +2641,7 @@
     },
     {
       "id": "IMP-0028",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Prepare additive milestone contracts and reusable development packets",
       "description": "Stage 2: draft compatible operation/timing/report, task/attempt/handoff, independent evaluation and explicit baseline contracts/templates. Reuse maintained identities and existing evaluation schemas; define active-task grouping and compatibility. Workers draft bounded schema/example/fixture components, lead reviews ownership and failure semantics. Exercise valid and invalid examples through actual consumers before marking preparation complete. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Additive contracts/examples and v5 loader, Journal, native packet/report consumers reject invalid inputs; earlier published versions remain unchanged. Contract-only preparation is separately verified under IMP-0033.",
@@ -2652,26 +2657,27 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0027",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed completed targeted audit and finite backlog; contract/runtime completion remains independently evidenced."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2690,6 +2696,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2702,7 +2712,7 @@
     },
     {
       "id": "IMP-0029",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Preserve continuity inside a single delegated development task",
       "description": "Stage 3: implement source-backed grouping of completed assistant/tool exchanges inside an active user task, retaining current instructions, later corrections, recent complete work and pending call/result groups. Fit summary sources and preserve transaction, cancellation, exhaustion and restart semantics. Delegate pure planner/tests; lead reviews and integrates provider/history/commit boundaries. Require actual one-prompt repeated compaction and resulting correct action; no full-window or general semantic claim. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. V5 groups completed exchanges within one task, pins owner input/pending work and preserves failure/restart semantics. Controlled live qualification committed four compactions, retained a later correction and acted correctly after restart; failed calibration remains evidence.",
@@ -2718,26 +2728,27 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2756,6 +2767,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2768,7 +2783,7 @@
     },
     {
       "id": "IMP-0030",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Record operation outcomes and trustworthy phase durations",
       "description": "Stage 4: add explicit request/operation failure and cancellation terminals, monotonic elapsed observations with clock domains and parent/purpose identity, then immutable read-only report projection/rendering. Include generation, count, tool, context/compaction/assessment and hook work; preserve missing or unattributed observations and avoid recursion. Surface counter mismatch in a new report revision. Delegate helpers/projections/tests; lead verifies actual boundary semantics, compatibility and observer overhead. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Request outcomes, monotonic parent/clock intervals and read-only report v2 passed deterministic and actual HTTP/process/CLI consumers. Missing terminals remain unknown; one timing on/off observation is reported without a cap or performance claim.",
@@ -2784,26 +2799,27 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2830,6 +2846,10 @@
         {
           "revision": 6,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 7,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2842,7 +2862,7 @@
     },
     {
       "id": "IMP-0031",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Support monitored task handoffs and advisory diagnostic comparisons",
       "description": "Stage 5: consume validated task/attempt/worker-result/independent-evaluation packets around the existing CLI/journal with branch/base/ownership and actual host tracking. Add optional deterministic friction/phase observations and explicit selected-baseline comparisons with protected correctness assertions, uncertainty and insufficient evidence. Delegate bounded packet/CLI/report/pattern components. Preserve disabled isolation, read-only sources, command restrictions and no automatic policy changes; no internal multi-agent scheduler. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Native run/status/evaluate/compare consumers link task, attempt, original journal and observed artifact. Three real worker repairs passed protected checks; recorded advisories reach report/CLI. Known regression and legitimate-repeat controls pass; stable performance benefit remains unproven.",
@@ -2858,26 +2878,27 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0030",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2896,6 +2917,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2908,7 +2933,7 @@
     },
     {
       "id": "IMP-0032",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Qualify supervised local development and integrate the milestone",
       "description": "Stage 6: use scoped controls, bounded live single-prompt continuity scenarios and representative real repository tasks to verify artifact correctness, corrections/restart, unknown effects, reports, task lineage and actual diagnostic usefulness. Lead runs protected independent checks, reviews worker evidence, captures repair/intervention/usage and comparison limits, then updates canonical graph/docs and completes authorized slice PR/merge/cleanup. Record unfulfilled criteria honestly; do not infer general reliability or subscription savings. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Bounded product acceptance passes: 38 new/affected checks, 22 compatibility checks, 3 progress checks, controlled live continuity and three worker-authored real repairs. Initial implementation was mostly lead-authored contrary to intended staffing; no subscription-savings claim. Publication/cleanup follows ordinary delivery and retains the requested monitor/private originals.",
@@ -2924,32 +2949,33 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "IMP-0029",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -2972,6 +2998,10 @@
         {
           "revision": 5,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 6,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -2984,7 +3014,7 @@
     },
     {
       "id": "TST-0012",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Verify milestone contracts, active-task grouping and timing failures",
       "description": "Verify actual valid/invalid consumers, immutable compatibility, manifest/template bindings, complete/pending tool grouping, current instruction retention, repeated compaction, late input, restart, failure/cancellation/exhaustion and no replay. Test clock domains, nested/overlap unions, missing terminals, interruption and UTC changes with deterministic clocks plus local HTTP/process boundaries. Exercise counter parity, disabled isolation and known negative controls; follow the scoped plan rather than a full monorepo suite. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Scoped contract/runtime/budget/HTTP/process checks passed, including active-task grouping, late correction/restart, summary failure/cancellation, unknown effect non-replay, clock intervals and disabled-module isolation.",
@@ -2996,14 +3026,15 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -3022,6 +3053,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -3034,7 +3069,7 @@
     },
     {
       "id": "TST-0013",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Verify read-only diagnostics and selected-baseline comparisons",
       "description": "Check actual text/JSON consumers, source byte identity and live partial tails, purpose/usage/clock/coverage attribution, count mismatches and unsupported data. Validate known friction and legitimate repeats, incompatible baselines, intentionally varied factors, noisy/insufficient evidence, missing versus zero and a protected correctness check passing baseline/failing candidate. Confirm disabled modules do no work, diagnostics take no automatic actions, and overhead is reported without arbitrary caps. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Read-only report/CLI, recorded diagnostic delivery, artifact binding, legitimate-repeat controls and explicit protected correctness regression passed. One observer overhead pair is retained; performance comparisons remain insufficient variability evidence.",
@@ -3046,14 +3081,15 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -3072,6 +3108,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -3084,7 +3124,7 @@
     },
     {
       "id": "TST-0014",
-      "revision": 4,
+      "revision": 5,
       "kind": "method",
       "title": "Verify supervised local work, continuity and independent acceptance",
       "description": "Run bounded actual local-harness tasks in owned worktrees, including one-prompt tool work crossing repeated compaction boundaries, a later correction, restart/cancellation and unknown-action controls. Inspect exact requests and resulting artifacts through protected independent checks, with an unseen task in another demonstrated class. Record complete lineage, local usage, timing, lead interventions/repair and cleanup; compare only eligible conditions. Preserve failures and separate controlled smaller-window, normal-profile and unproven full-window/general benefit results. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Synthetic coding/configuration tasks and three real harness repairs ran through the native local task consumer and protected checks. Controlled repeated compaction/correction/restart is separate from normal-profile development runs. Original failures, staffing deviation and lead repairs remain recorded; broader benefit/full-window claims remain unproven.",
@@ -3096,14 +3136,15 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -3122,6 +3163,10 @@
         {
           "revision": 4,
           "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
+        },
+        {
+          "revision": 5,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -3134,7 +3179,7 @@
     },
     {
       "id": "IMP-0033",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Prepare additive supervised-development contracts and examples",
       "description": "Bounded preparation under IMP-0028: observation/development/v5/report-v2 schemas and minimal examples, reviewed worker drafts, closed invalid forms and the actual Journal validation boundary. Three focused checks pass. This preparation does not claim runtime v5 or task/report operational integration is merged; those consumers remain separately tracked.",
@@ -3150,20 +3195,21 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -3178,6 +3224,10 @@
         {
           "revision": 3,
           "summary": "Owned contract preparation and its actual validator/Journal consumers passed."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": [
@@ -3187,6 +3237,149 @@
           "result": "pass"
         }
       ]
+    },
+    {
+      "id": "IMP-0034",
+      "revision": 4,
+      "kind": "task",
+      "title": "Reconcile remaining documentation and tool transcript delivery",
+      "description": "Correct stale metric and brainstorm descriptions, map actual tool/transcript consumers and preserve missing functionality explicitly. Keep IDs/history and approved scope.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute Owner-authorized documentation reconciliation."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Verify documentation against current code and preserve explicitly unfinished direction."
+        },
+        {
+          "revision": 4,
+          "summary": "Completed source-backed documentation and canonical reconciliation; live follow-up remains separately accepted."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/integrated-runtime.md",
+          "check": "Inspected the actual call/attempt projection, journal/runtime events, output/change artifact producers and paging consumer, v5 timing/report join and all seven manifest/skill bindings. Documented missing direct transcript lookup, persistent histories and independent streams; reconciled stale canonical and entry descriptions against actual approvals.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0035",
+      "revision": 1,
+      "kind": "task",
+      "title": "Run matched native-worker lineage repair and measure discovery friction",
+      "description": "Use the same real comparator-lineage defect, source base, local model/high reasoning and protected checks in isolated worktrees. Baseline retains current file tools; candidate adds only existing search_files. Workers own production repair/tests; lead owns protected acceptance and review. Retain contrary outcomes, exact request/source identities, usage, timing, failures, interventions and cleanup. No general savings/default/cap claim follows from one pair.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Evaluate supervised native work."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Use existing task, journal and report consumers."
+        },
+        {
+          "id": "IMP-0034",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Reviewed completed documentation reconciliation before the matched native-worker experiment."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the Owner-authorized real-project trial."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0015",
+      "revision": 1,
+      "kind": "method",
+      "title": "Verify matched real-project work and comparator evidence lineage",
+      "description": "Reproduce mismatched report/evaluation association before repair. Exercise actual compare CLI with matching and conflicting task/attempt/artifact/session or supplied evaluation identity; preserve inputs and legacy correctness without unrelated cost attribution. Independently evaluate both native handoffs; record search use/non-use, tool failures, wall/operation time, context, usage and lead interventions. One pair supports bounded observations, not a general performance claim.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Verify the current approved real-project follow-up."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define protected pass/fail acceptance before live worker execution."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

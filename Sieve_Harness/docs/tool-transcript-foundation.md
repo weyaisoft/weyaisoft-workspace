@@ -6,7 +6,7 @@ Historical design discussion before BRN-0081. The original boundary and proposed
 
 Status: discussion and design research for BRN-0076 and BRN-0077. This document maps proposed responsibilities and verification; it is not an approved API, a competing schema or a runtime implementation claim. The existing MVP remains unchanged.
 
-## Current boundary
+## Boundary at the historical discussion snapshot
 
 The MVP exposes `read_file`, `write_file` and `run_command` through [tools.py](../sieve_harness/tools.py). Their arguments, configuration and journal payloads come from [runtime schema v1](../templates/schemas/runtime.schema.json). Registration and dispatch are hardcoded. Reads and results are bounded; writes replace whole files; commands run with host permissions. Separate search/edit tools, resumable command handles, tool-owned histories and diff capture are absent.
 
@@ -78,7 +78,7 @@ Compaction and restart consume the same references and complete call groups. Sea
 
 The [SemAtlas follow-up](sematlas-research.md) maps code identity, meaning search and compaction repair onto these boundaries. Code entity/location references differ from transcript occurrences. Typed relations can link decisions, tool evidence and affected code; retrieval supplies attributed candidates, while repair uses frozen original-source coverage and current supersession. A shared context composer prevents duplicate suggestions and records actual delivery. These are draft extension responsibilities, not implemented tools or an approved compatibility adapter.
 
-## Verification and next planning step
+## Historical proposed verification and next planning step
 
 Compare the current three-tool baseline with a small candidate set on isolated projects using the same configured model/settings. Include unseen repairs, large and Unicode files, missing executables, ambiguous/stale edits, concurrent changes, long commands, cancellation and restart after uncertain effects. Independently verify task outcomes and record failed calls, corrective retries, lost work, context bytes/tokens where measured, latency and Owner interruptions. Validate evidence readers against known passing and failing outputs. No numerical improvement threshold or general benefit is established by this source review.
 

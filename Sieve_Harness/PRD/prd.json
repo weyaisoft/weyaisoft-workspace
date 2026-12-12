@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 79,
+  "revision": 82,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -700,14 +700,14 @@
         {
           "id": "BRN-0079",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Apply the requested design direction; this concrete behavior and acceptance proposal is draft."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0080",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Owner requests per-tool manifest and skill access; detailed implementation remains proposed."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "BRN-0081",
@@ -801,10 +801,10 @@
     },
     {
       "id": "REQ-0021",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Measure verified work, operational friction and repository health with traceable evidence",
-      "description": "Agreed metric families in docs/metrics-design.md: independently verified outcomes, time, provider usage, tool friction, intervention/rework and cleanup with source/task/model/configuration revisions and explicit populations. Preserve raw journal/Git/evaluation authority and private retention; keep missing values unknown, separate bytes from tokens/service capacity and retain failures. The implemented scorecard under REQ-0023 supplies existing journal observations and normalized usage; timing, independent task assertions, general lineage and other families remain staged. No automatic export/deletion, workflow gate, per-operation model grader or general metrics framework is included. Accepted architectures and scoped implementation records own subsequent delivery.",
+      "description": "Agreed metric families in docs/metrics-design.md cover independently verified outcomes, time, provider usage, tool friction, intervention/rework and cleanup with traceable populations and revisions. Delivered subsets are the read-only scorecard and supervised-development outcomes, monotonic observations, task/attempt/evaluation linkage, count parity and advisory comparisons under IMP-0022/0030/0031. Wider repository-health/cleanup metrics, general multi-agent lineage, live notices and calibrated performance-regression confidence remain staged. Missing values stay unknown; bytes differ from tokens/capacity. No automatic export/deletion, workflow gate, per-operation model grader or general metrics framework is included. docs/supervised-development-acceptance.md records bounded evidence and limits.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -831,6 +831,10 @@
         {
           "revision": 3,
           "summary": "Replace obsolete claims that all runtime/architecture choices are pending with the actual partial fulfillment."
+        },
+        {
+          "revision": 4,
+          "summary": "Correct stale current-state descriptions from original discussion without approving remaining runtime features."
         }
       ],
       "evidence": []
@@ -963,7 +967,7 @@
     },
     {
       "id": "REQ-0026",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Qualify supervised local development from task brief to independently verified handoff",
       "description": "Owner approved the reviewed supervised-development milestone at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Bounded implementation and verification are recorded under IMP-0027–0033 and TST-0012–0014: audit/owned contracts, active-task compaction/correction/restart, outcomes/timing, native handoffs/evaluation, read-only reports and advisory comparisons. Commands remain restricted; no replay, arbitrary thresholds, automatic remediation, provider change or workflow gates. The initial lead-heavy staffing deviation and failed trials remain explicit. Broader reliability, full-window/general semantic benefit and subscription savings are unproven; memory/GUI/scheduling remain deferred. Acceptance: docs/supervised-development-acceptance.md.",
@@ -975,7 +979,8 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
@@ -983,6 +988,12 @@
           "relation": "derives_from",
           "reviewed_revision": 2,
           "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+        },
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Owner authorizes documentation/transcript reconciliation and matched real-project evaluation of the delivered foundation."
         }
       ],
       "history": [
@@ -997,6 +1008,10 @@
         {
           "revision": 3,
           "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
+        },
+        {
+          "revision": 4,
+          "summary": "Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": []

@@ -57,6 +57,22 @@ Command runner bindings are argument vectors in private configuration. Shell exe
 
 V2 assigns a distinct harness call identity when the provider repeats an earlier identity, retaining the original provider identity in response alias metadata. Tool intentions link their originating response and results link their attempt. Restart matches unfinished calls in message order, so an earlier completed result cannot hide a later uncertain action.
 
+## Transcript delivery and remaining gaps
+
+The approved first design uses separate logical agent/call/attempt views over one authoritative journal, with referenced artifact storage. It explicitly does not require a physical journal per invocation. This preserves tool evidence ownership without competing append owners; it does not mean a complete tool-transcript experience has been delivered.
+
+| Discussed behavior | Actual consumer and coverage |
+|---|---|
+| Agent history links tool work | Runtime events correlate responses, calls and attempts; requests/results retain original event references and UTC timestamps. Reused provider call IDs receive distinct harness identities. |
+| Tool-specific detailed history | `transcripts.tool_history()` reconstructs logical calls and attempts with outcome, event references and evidence. It is a Python projection requiring a journal object, not a general agent-facing history lookup tool or an independent tool journal. |
+| Observed changes and detailed output | Edit/write modules retain before/after hashes and captured redacted diffs; read/command modules retain captured output artifacts. `read_artifact` retrieves retained pages by identity. Capture coverage is explicit; unavailable bytes cannot be recovered by paging. |
+| Timing | V5 operation events reference call/attempt identities; report v2 exposes their monotonic intervals and coverage. The older tool-history projection does not materialize those timing fields itself. |
+| Per-tool guidance | Each builtin owns a manifest, skill and implementation binding. `inspect_tool` delivers metadata/guidance on demand without importing disabled implementations. Natural skill use and general friction benefit remain unproven. |
+| Persistent/shared instances | Commands record an invocation instance identity, but there are no start/poll/cancel handles, cross-call persistent command history or multi-agent shared-instance streams. |
+| Buckets, identity and retrieval | These remain optional draft consumers. Existing tool evidence is not an implementation of bucket extraction, SemAtlas identity or semantic search. |
+
+The remaining gaps are recorded rather than labelled complete by the bounded seven-tool implementation. A future agent-facing transcript consumer should reuse the authoritative sources and schemas; adding it is separate runtime work. The Owner-authorized follow-up first measures the existing tools on matched real project work, including whether exposing the already implemented search tool reduces discovery friction.
+
 ## Compaction assessment and repair
 
 Current instructions, explicit records and recent complete exchanges stay outside the rewritten summary. Preparation freezes the older source cutoff. New accepted input and loaded source revisions are reconciled before commit and the next request. Summaries never update original instruction/decision sources. Existing failed/cancelled preparation keeps the previous context; the request continues only if it fits, otherwise exhaustion is explicit.
@@ -72,7 +88,7 @@ Exact source support does not prove a model's semantic interpretation. An assess
 ## Verification and remaining limits
 
 ```sh
-python3 -B -m unittest discover -s tests -p 'test_*.py'
+PYTHONPATH=tests python3 -B -m unittest test_integrated.IntegratedTests.test_scoped_source_delivery_changes_and_original_input test_integrated.IntegratedTests.test_reused_provider_call_id_keeps_distinct_unknown_attempt -f
 python3 -B tests/live_integrated.py --report docs/integrated-live-results.json --author EXECUTING_MODEL
 ```
 

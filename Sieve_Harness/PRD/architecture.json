@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 84,
+  "revision": 89,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -597,8 +597,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed editorial partial-fulfillment clarification; source/storage architecture unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -640,8 +640,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current metric families; later detector consumers remain planned."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -684,8 +684,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed already-implemented v3 payload support and clarified metric scope against current consumer code."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         }
       ],
       "history": [
@@ -763,7 +763,7 @@
     },
     {
       "id": "ARC-0015",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Compose active-task continuity, operation evidence and external development-task packets",
       "description": "The approved supervised-development architecture reuses runtime/journal/source/tool/report boundaries and owned additive v5/observation/development/report-v2 contracts. A pure planner groups complete active-task exchanges; runtime alone commits checked replacements while pinning owner instructions/pending work. Monotonic observations identify clock and parent; read-only projections expose outcomes, parity and coverage. Native external run/status/handoff/evaluate links task, attempt, workspace artifact and protected independent checks without an internal scheduler. Optional deterministic diagnostics/comparison do not alter policy. Published earlier schemas remain unchanged. Implementation and bounded verification: docs/supervised-development-acceptance.md; initial staffing deviation remains recorded.",
@@ -779,14 +779,15 @@
         "BRN-0089",
         "BRN-0091",
         "BRN-0093",
-        "BRN-0094"
+        "BRN-0094",
+        "BRN-0095"
       ],
       "links": [
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed reconciled historical/current wording and scoped follow-up; original approval and remaining runtime boundaries remain unchanged."
         },
         {
           "id": "REQ-0011",
@@ -813,6 +814,10 @@
         {
           "revision": 3,
           "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
+        },
+        {
+          "revision": 4,
+          "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
         }
       ],
       "evidence": []
