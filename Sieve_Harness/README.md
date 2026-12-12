@@ -12,7 +12,7 @@ The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provide
 
 ## Runtime settings and scorecard
 
-[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The current [v3 schema](templates/schemas/runtime-v3.schema.json) defines valid settings and references immutable v1/v2 definitions; actual values live in a private JSON file passed with `--config`. Copy the [v3 example](templates/runtime-v3.example.json) for provider-managed operation, choose settings explicitly and restart after changes. The example enables automatic compaction; the retained private worker profile currently disables it. V3 compaction begins after service context rejection rather than an exact proactive token count.
+[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The current [v3 schema](templates/schemas/runtime-v3.schema.json) defines valid settings and references immutable v1/v2 definitions; actual values live in a private JSON file passed with `--config`. Copy the [v3 example](templates/runtime-v3.example.json) for provider-managed operation, choose settings explicitly and restart after changes. The example and current private worker both enable automatic compaction. V3 compaction begins after service context rejection rather than an exact proactive token count.
 
 Read an existing private session without opening a runtime or changing its files:
 

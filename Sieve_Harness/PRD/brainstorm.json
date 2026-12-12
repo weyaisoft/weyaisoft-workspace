@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 106,
+  "revision": 108,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2928,10 +2928,10 @@
     },
     {
       "id": "BRN-0090",
-      "revision": 2,
+      "revision": 3,
       "kind": "decision",
       "title": "Select a standalone read-only journal scorecard as the next implementation slice",
-      "description": "Owner delegated selecting the next implementation slice after accepting metrics and timing/detection direction. Lead selected the standalone read-only scorecard, now implemented and verified under IMP-0022/TST-0009 and merged through PR 11. Its original scope remains docs/observability-first-slice.md; this decision is not an instruction to repeat completed work. Request terminal observations and monotonic durations are the next code stage, with worker automatic-compaction activation/verification an operational follow-up before long tasks.",
+      "description": "Owner delegated selecting the next implementation slice after accepting metrics and timing/detection direction. Lead selected the standalone read-only scorecard, now implemented and verified under IMP-0022/TST-0009 and merged through PR 11. Its original scope remains docs/observability-first-slice.md; this decision is not an instruction to repeat completed work. Request terminal observations and monotonic durations are the next code stage. Worker automatic-compaction activation and focused configuration/runtime controls are complete, separately from live full-window verification.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -2962,6 +2962,10 @@
         {
           "revision": 2,
           "summary": "Reconcile the selection record with completed implementation and the current next work."
+        },
+        {
+          "revision": 3,
+          "summary": "Do not retain the resolved activation step as pending work."
         }
       ],
       "evidence": []
@@ -2987,10 +2991,10 @@
     },
     {
       "id": "BRN-0092",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Reconcile stale entry guides, active design status and parent plans after scorecard merge",
-      "description": "Owner requests a documentation drift check. At baseline 6e24619ba, active entry/design pages still omitted v3/scorecard, described completed work as not started or next, and retained a superseded MVP Git restriction. Project state retained pending integration/cleanup language despite merged PR11. Current configuration schemas, CLI/code, private worker activation, planning dependencies and merged PR were checked. docs/documentation-audit.md records corrections, historical labels, settings navigation, validation and limits. No runtime/schema/private-worker setting changed.",
+      "description": "Owner requests a documentation drift check. At baseline 6e24619ba, active entry/design pages still omitted v3/scorecard, described completed work as not started or next, and retained a superseded MVP Git restriction. Project state retained pending integration/cleanup language despite merged PR11. Current configuration schemas, CLI/code, private worker activation, planning dependencies and merged PR were checked. docs/documentation-audit.md records corrections, historical labels, settings navigation, validation and limits. Initial reconciliation changed only documentation/planning. In the subsequent operational follow-up, the inherited private-worker auto_compact flag was corrected to true and verified through loader/runtime fixture controls; runtime source and published schemas remain unchanged.",
       "status": "draft",
       "origin_ids": [
         "BRN-0092"
@@ -3004,6 +3008,10 @@
         {
           "revision": 2,
           "summary": "Attach the source-backed documentation audit and scoped checks."
+        },
+        {
+          "revision": 3,
+          "summary": "Preserve the distinction between the initial audit and subsequent activation correction."
         }
       ],
       "evidence": [

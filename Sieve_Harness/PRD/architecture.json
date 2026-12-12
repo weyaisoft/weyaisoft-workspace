@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 73,
+  "revision": 74,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -541,10 +541,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Use the existing CLI and journal as the local-worker execution boundary",
-      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands and auto-compaction are disabled; activation/verification before long work is an operational follow-up, not proof the summarizer is absent.",
+      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v3 path is service-rejection-driven, with live full-window behavior still unverified.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0087"
@@ -565,6 +565,10 @@
         {
           "revision": 2,
           "summary": "Distinguish the historical v2 pilot from the current operational v3 configuration."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the existing-feature activation with current operational architecture."
         }
       ],
       "evidence": []

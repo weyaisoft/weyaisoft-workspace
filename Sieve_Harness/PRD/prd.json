@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 71,
+  "revision": 72,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -882,8 +882,8 @@
         {
           "id": "BRN-0090",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed completed selection and baseline clarification; existing delivered scope is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the completed selection and resolved operational follow-up; scorecard implementation scope is unchanged."
         },
         {
           "id": "BRN-0088",

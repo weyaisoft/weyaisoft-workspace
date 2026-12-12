@@ -12,7 +12,7 @@ The source-run harness owns its local model/tool loop, private versioned journal
 
 [Runtime settings](runtime-settings.md) owns version selection and links the authoritative schemas and examples. V1/v2 remain compatible and use legacy serialized-byte accounting. Opt-in v3 uses provider-managed capacity, nullable generation-output/request/transport policies and retained finish reasons; it does not turn bytes into model tokens. Provider/model selection remains required. Tool/file capture settings remain separate. See [budget behavior and evidence](provider-managed-budgets.md).
 
-The private local-worker profile currently uses v3 and high reasoning, with model output/request-count policies unset. **Its `auto_compact` setting is still false**, whereas the v3 example enables it. When enabled, v3 generates the harness-owned summary after confirmed service context rejection; it does not promise proactive compaction through an exact tokenizer. Failed/cancelled summaries and rejected replacement context preserve or restore prior history. No full-window usability, general semantic protection or subscription savings is established.
+The private local-worker profile uses v3 and high reasoning, with model output/request-count policies unset. **Its `auto_compact` setting is now true.** The inherited experimental false value was corrected during the audit follow-up; the actual loader and enabled/disabled runtime fixture controls passed. V3 generates the harness-owned summary after confirmed service context rejection; it does not promise proactive compaction through an exact tokenizer. Failed/cancelled summaries and rejected replacement context preserve or restore prior history. No live full-window compaction, general semantic protection or subscription savings is established.
 
 ## Verification and evidence
 
@@ -33,7 +33,7 @@ Use [integrated setup](integrated-runtime.md) for v2 capabilities, [provider-man
 
 ## Remaining work
 
-IMP-0022/TST-0009 (scorecard) and IMP-0024/TST-0010 (budget correction) are verified. IMP-0020/0021 retain the unimplemented observation/detection stages; they no longer select the completed scorecard as next work. Before another long worker task, enable and verify its automatic compaction using the existing private configuration capability. This audit does not change that setting. The next code slice is explicit request failure/cancellation outcomes and monotonic phase durations, followed by advisory bottleneck patterns and explicitly selected baseline comparisons.
+IMP-0022/TST-0009 (scorecard) and IMP-0024/TST-0010 (the bounded v3 budget correction) are verified. Worker auto-compaction activation and focused configuration/runtime controls are complete, but v3 still lacks a before-request trigger: rejection-driven recovery is only its fallback, not finished proactive continuity. Restoring validated proactive compaction is now the priority before further timing/detector work. Request terminal observations and monotonic phase durations follow that correction, then advisory bottleneck patterns and selected-baseline comparisons.
 
 Task acceptance, intervention effort, general task lineage and cleanup are not measurements the scorecard can infer from current events. Persistent process handles, optional identity/retrieval engines, automatic extraction and broad multi-agent runtime streams remain unimplemented or unverified. Historical [research](tool-transcript-foundation.md) and [SemAtlas findings](sematlas-research.md) are references, not current implementation claims.
 

@@ -143,6 +143,15 @@
         "docs/documentation-audit.md",
         "docs/project-state.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The local worker retained an experimental auto_compact false setting after provider-managed migration, even though automatic continuity was intended and the v3 example enabled it.",
+      "fix": "Review effective feature toggles when moving experiment profiles into normal work. Verify the real loader and enabled/disabled consumer paths, propagate current activation to operating docs/graph, and preserve historical evidence with its original setting. Do not invent a service requirement or Owner restriction for an inherited value.",
+      "files": [
+        "docs/provider-managed-budgets.md",
+        "docs/local-delegation.md"
+      ]
     }
   ]
 }
