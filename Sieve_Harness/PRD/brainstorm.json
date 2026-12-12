@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 86,
+  "revision": 87,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2616,6 +2616,55 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0083",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Discuss repository testing, research, skills and limits policy",
+      "description": "Owner requests discussion of this repository development policy, explicitly separate from harness runtime behavior. docs/repository-policy-review.md compares current AGENTS.md with the shared README and inspected sibling instructions/skills. The root owns clone workflow but delegates project checks. Local rules cover scoped checks, evidence integrity, schemas and delegated ordinary choices; sibling sources more explicitly specify research before claims/blockers, matched experiments and activation checks, fail-fast named tests, limits/caps with proof of need and reusable development skills. Synapse HUD and Sieve_Core reserve full-suite runs for Owner requests; the shared testing skill also mentions wide-impact exceptions, so no universal identical rule is claimed. Six relevant skill families are byte-identical across Evo Auth, Synapse HUD and Capsuleer. This repository has product tool skills but no development-skill routing/directory. Proposed changes are a concise AGENTS contract, referenced procedural skills, general evidence-backed limits and explicit test-run authorization. Preserve existing delegation, scope and no-enforcement exceptions. No standing-rule change, new test run, skill installation or measured policy benefit is approved or claimed; settle the policy choices before adoption.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0083"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested repository-policy comparison as discussion, without changing standing rules."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../Evo_Auth/.agents/skills/testing-evaluating/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/research/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/implementation/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/data-schemas/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/CLAUDE.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Synapse_HUD/.agents/skills/synapse-hud-rules/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../E-Profiles/AGENTS.md",
+          "checked": "2026-12-12"
+        }
+      ]
     }
   ]
 }

@@ -40,6 +40,8 @@ Canonical record changes use the existing shared editor with `--root .` under [P
 
 ## Limits and next step
 
+Current repository-policy discussion: BRN-0083 and [the source comparison](repository-policy-review.md) distinguish this repository's development instructions from harness runtime behavior. The inspection identifies incomplete general research/evaluation procedures, stricter sibling full-suite rules, absent development skills and narrower local wording on limits/caps. Recommendations remain draft; no standing instruction or product behavior changed. Next: agree test-run authorization, evidence-backed limits and the AGENTS/skill division before adopting a policy revision.
+
 Controlled repair succeeded in the exercised cases, but general semantic protection, coding improvement, skill-use benefit and optimal budgets remain unproven. No live case opened a skill. Coding comparisons retain residual command guesses and higher context/latency costs; no new default is inferred. TST-0006 retains broader benefit evaluation and the optional modules retain their own pending checks.
 
 Accounting estimates serialized bytes rather than model tokens; responses are buffered. Host commands/hooks are trusted code, file path checks are not an OS sandbox, arbitrary secret detection is incomplete, capture is bounded and a concurrent writer can race an edit's final rename. Persistent process handles, automatic extraction, code parsers, retrieval engines, multi-agent streams, managed deletion/export and broad long-session reliability remain unimplemented or unverified.
