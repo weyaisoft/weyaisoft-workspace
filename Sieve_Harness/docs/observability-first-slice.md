@@ -1,4 +1,4 @@
-# Next slice: read-only journal scorecard
+# Read-only journal scorecard
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
@@ -6,7 +6,7 @@ BRN-0090 selects this implementation slice after Owner accepted the metrics and 
 
 ## Outcome and interface
 
-One explicit local command should produce a useful session scorecard without opening a runtime, contacting a model or changing history. Planned interface: `python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format text` or `--format json`. Both render the same validated report. This is a standalone consumer, not an automatic hook, new runtime tool or change to normal terminal execution.
+The implemented command is `python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format text` or `--format json`. Both render the same validated report without opening a runtime, contacting a model or changing history. This is a standalone consumer, not an automatic hook or runtime tool. The scope and acceptance criteria below describe the delivered slice; [acceptance](scorecard-acceptance.md) distinguishes actual verification from unimplemented following stages.
 
 The slice establishes a safe evidence reader and report contract for later timers and automatic findings. It is preferable to starting with heuristic warnings because existing usage/outcome/coverage facts already answer useful questions, while missing timing and lineage must be visible rather than guessed.
 
@@ -31,7 +31,7 @@ No new timers, automatic findings, baseline comparator, resource sampler, live w
 
 ## Acceptance through actual consumers
 
-1. Execute the real CLI in text and JSON modes against synthetic valid v1/v2 sessions. Validate the JSON against the owned contract and confirm text/JSON agree on counts and availability. Invalid arguments or records return useful errors without echoing raw content.
+1. Execute the real CLI in text and JSON modes against synthetic valid v1/v2/v3 sessions. Validate the JSON against the owned contract and confirm text/JSON agree on counts and availability. Invalid arguments or records return useful errors without echoing raw content.
 2. Verify known passing/failing cases: zero versus missing/invalid usage, successful versus cancelled/unknown tool attempts, summary versus main requests, repeated provider IDs, orphan results, exact duplicates and conflicting duplicates. Totals include failed work rather than only completed turns.
 3. Prove read-only behavior: closed source file names/bytes stay identical; no writer lock/recovery/output files are created; a held runtime writer lock does not block the reader. Exercise a growing journal with a partial tail and a declared prefix cutoff through the CLI.
 4. Exercise restart/recovery and incomplete operations without replay, fabricated completion time or invented task success. Unsupported/corrupt complete records must not produce a clean-looking scorecard. Unknown measurements remain distinct from zero.
@@ -44,4 +44,4 @@ Run the new scorecard checks, affected existing contract/read-history checks and
 
 The lead owns the report contract, source/privacy boundaries and independent acceptance. Delegate suitable reader/projection implementation and focused test work to the already authorized local worker through this harness, with explicit file ownership and isolated sequential writes. Review the exact diff, verify known pass/fail cases and complete ordinary integration/cleanup. Do not rely on the worker's claim that its tests passed.
 
-After this slice, add monotonic durations and explicit request terminal observations; then deterministic bottleneck patterns and end-of-turn reports; then explicit baseline regression comparison. Live in-flight notices and expensive resource attribution remain separately staged. There is no unresolved product choice blocking this selected read-only slice; implementation is the next task.
+This slice is complete under IMP-0022/TST-0009 and merged through PR 11. The lead reviewed and rewrote the initial local-worker reader and implemented projection/CLI with independent checks, as recorded in acceptance. Next add monotonic durations and explicit request terminal observations; then deterministic bottleneck patterns and baseline regression comparison. Live in-flight notices and expensive resource attribution remain separately staged. Do not repeat the completed reader/CLI task as the next implementation.

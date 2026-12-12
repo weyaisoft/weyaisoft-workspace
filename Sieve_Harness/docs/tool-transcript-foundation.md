@@ -2,6 +2,8 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
+Historical design discussion before BRN-0081. The original boundary and proposed responsibilities below describe that snapshot, not the current tool set. [Integrated runtime](integrated-runtime.md) and [acceptance](integrated-acceptance.md) document the implemented seven-tool/context increment; [project state](project-state.md) covers later v3 and scorecard work. Optional bucket/retrieval and broader multi-agent designs remain separate.
+
 Status: discussion and design research for BRN-0076 and BRN-0077. This document maps proposed responsibilities and verification; it is not an approved API, a competing schema or a runtime implementation claim. The existing MVP remains unchanged.
 
 ## Current boundary

@@ -14,7 +14,7 @@ Monitor the foreground process and authoritative JSONL journal. Inspect requeste
 
 ## First pilot
 
-The first task is a read-only review of a real harness failure path and its tests, producing source-supported findings and a proposed focused regression. File reads, search and metadata discovery are available; writes and commands are disabled. The lead verifies returned claims against source and existing checks before assigning implementation. Repository instructions are delivered through the configured trusted source resolver.
+The original pilot was a read-only review of a real harness failure path and its tests, producing source-supported findings and a proposed focused regression. Its tool selection and finite experimental settings are historical evidence, not standing limits or a required repeat before every task. The lead verifies findings and chooses task-specific file/tool ownership before assigning implementation. Repository instructions are delivered through the configured trusted source resolver.
 
 The service advertises a 196608-token context window. The initial pilot used a serialized-byte estimator, which did not establish a model-token budget. BRN-0091 corrects that policy through opt-in provider-managed v3 configuration; [budget evidence](provider-managed-budgets.md) records the counting mismatch, null policies, service-driven compaction and current worker settings. High reasoning must appear in the exact dispatched request; acceptance of that field does not independently prove how the server allocates internal reasoning. Full-window usability remains unverified.
 
@@ -22,4 +22,6 @@ Record completion, failure, latency, provider usage, tool outcomes, context size
 
 ## Current evidence
 
-Provider model/capacity discovery succeeded. The first read-only run exhausted its request budget after repeated partial searches; a retry with measured workspace coverage and exact source paths completed. The lead independently reproduced the reported provider response-shape failure. A subsequent worker edited only the provider and focused regression, with commands disabled. The regression fails against the old provider and passes with the fix; two affected existing HTTP tests also pass. [Acceptance](local-delegation-acceptance.md) retains failures, measured usage, limits and suitable next task classes. No shared model roster or new orchestration framework is introduced.
+The initial [pilot acceptance](local-delegation-acceptance.md) retains its failed search attempt, guided retry and verified provider-error fix. Later [scorecard acceptance](scorecard-acceptance.md) records a local-worker reader contribution followed by lead correction, projection/CLI and independent checks. These are bounded observations, not broad worker-reliability or savings claims.
+
+The current private worker uses provider-managed v3, high reasoning and unset model output/request-count policies. Its enabled capabilities are file tools; commands remain disabled. It still has `auto_compact: false`, so verify activation before another long assignment. This differs from the v3 example, which enables it. The budget guide records exactly which policies are nullable and which tool/file settings remain separate. Private profiles and observed service capacity are not shared model rosters or a built-in multi-agent scheduler.

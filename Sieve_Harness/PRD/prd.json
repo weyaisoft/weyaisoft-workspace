@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 67,
+  "revision": 71,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -797,10 +797,10 @@
     },
     {
       "id": "REQ-0021",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Measure verified work, operational friction and repository health with traceable evidence",
-      "description": "Agreed planning baseline in docs/metrics-design.md: measure independently verified outcomes, elapsed time, provider usage, tool failure/partial coverage, intervention/rework and cleanup, with source/task/model/configuration revisions and explicit populations. Preserve raw journal/Git/evaluation authority and private retention. Keep missing values unknown, separate bytes from tokens and service capacity, and retain failed attempts. Prefer a read-only journal report before narrow missing-observation contracts. No automatic export/deletion, workflow gate, per-operation model grader or general metrics framework. Architecture fields, runtime implementation and new automatic detection behavior remain to be agreed.",
+      "description": "Agreed metric families in docs/metrics-design.md: independently verified outcomes, time, provider usage, tool friction, intervention/rework and cleanup with source/task/model/configuration revisions and explicit populations. Preserve raw journal/Git/evaluation authority and private retention; keep missing values unknown, separate bytes from tokens/service capacity and retain failures. The implemented scorecard under REQ-0023 supplies existing journal observations and normalized usage; timing, independent task assertions, general lineage and other families remain staged. No automatic export/deletion, workflow gate, per-operation model grader or general metrics framework is included. Accepted architectures and scoped implementation records own subsequent delivery.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -811,8 +811,8 @@
         {
           "id": "BRN-0088",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed Owner-approved planning baseline; no implementation or detector behavior is inferred."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current metric decision wording; delivered and remaining families are separated."
         }
       ],
       "history": [
@@ -823,6 +823,10 @@
         {
           "revision": 2,
           "summary": "Adopt the recommended metric families and staged planning direction as requested by Owner."
+        },
+        {
+          "revision": 3,
+          "summary": "Replace obsolete claims that all runtime/architecture choices are pending with the actual partial fulfillment."
         }
       ],
       "evidence": []
@@ -862,10 +866,10 @@
     },
     {
       "id": "REQ-0023",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Report existing session evidence without modifying runtime history",
-      "description": "Selected first-slice scope in docs/observability-first-slice.md: standalone CLI text/JSON views derived from one read-only journal prefix. Validate existing event/payload contracts and a new owned report schema; preserve source cutoff, duplicates/conflicts/partial tails, outcomes and missing usage. Report turn/request/tool/compaction counts, provider usage availability, exact serialized request bytes and coverage, with unsupported verification/timing/lineage measurements marked unavailable. No writer lock/recovery, credentials/config loading, raw prompt/tool text export, provider calls, new timers/detectors, runtime settings, database or daemon.",
+      "description": "Delivered scorecard scope in docs/observability-first-slice.md: standalone text/JSON CLI derived from read-only journal prefixes, supporting existing v1/v2/v3 payloads through owned contracts. Preserve source cutoffs, duplicates/conflicts/partial tails, outcomes, missing/invalid usage and exact request bytes. Unsupported timing/verification/lineage/cleanup measurements stay unavailable. No writer lock/recovery, credential/config loading, raw prompt/tool text export, provider calls, timers/detectors, database or daemon. IMP-0022/TST-0009 and docs/scorecard-acceptance.md own actual verification; this scope does not claim later metric features.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -878,20 +882,24 @@
         {
           "id": "BRN-0090",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Bound the selected next slice to existing observable evidence."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed completed selection and baseline clarification; existing delivered scope is unchanged."
         },
         {
           "id": "BRN-0088",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Deliver the first scorecard without inventing missing observations."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed completed selection and baseline clarification; existing delivered scope is unchanged."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Specify the chosen first-slice behavior and exclusions for implementation."
+        },
+        {
+          "revision": 2,
+          "summary": "Align the requirement wording with already-verified additive v3 support and completed delivery."
         }
       ],
       "evidence": []

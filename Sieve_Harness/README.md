@@ -8,6 +8,23 @@ The first terminal MVP is implemented and tested against the configured local mo
 
 BRN-0081 approves the opt-in integrated increment: scoped source context, logical tool histories, local summary assessment/repair, tool manifests and skills, discovery, precise edits and bounded evidence access. Use the [v2 setup guide](docs/integrated-runtime.md) and [acceptance evidence](docs/integrated-acceptance.md). Configuration v1 remains supported; broader identity and retrieval engines remain drafts, and no general improvement or new default is claimed.
 
+The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provider-managed v3 budgets](docs/provider-managed-budgets.md) are implemented and merged through [PR 11](https://github.com/weyaisoft/weyaisoft-workspace/pull/11). Timers and automatic bottleneck/regression detection remain planned. [Project state](docs/project-state.md) owns the current result and next work; dated acceptance reports retain the scope of the runs they describe.
+
+## Runtime settings and scorecard
+
+[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The current [v3 schema](templates/schemas/runtime-v3.schema.json) defines valid settings and references immutable v1/v2 definitions; actual values live in a private JSON file passed with `--config`. Copy the [v3 example](templates/runtime-v3.example.json) for provider-managed operation, choose settings explicitly and restart after changes. The example enables automatic compaction; the retained private worker profile currently disables it. V3 compaction begins after service context rejection rather than an exact proactive token count.
+
+Read an existing private session without opening a runtime or changing its files:
+
+```sh
+python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format text
+python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format json
+```
+
+The report distinguishes missing usage and unresolved outcomes from zero or success. [Scorecard evidence](docs/scorecard-acceptance.md) records synthetic consumer checks and retained-history reporting separately.
+
+## Historical MVP demonstration
+
 From this directory, start the retained synthetic acceptance workspace:
 
 ```sh
@@ -16,7 +33,7 @@ python3 -B -m sieve_harness --config ~/.local/state/sieve-harness/acceptance/lat
 
 That private configuration is created by the live acceptance runner on the development machine. For another workspace or machine, follow the [MVP setup and usage guide](docs/mvp.md). Python 3.11+ and `jsonschema` are required. Use `/exit` to leave, Ctrl+C to cancel, and `--session SESSION_ID` to resume the session printed on stderr.
 
-[Acceptance evidence](docs/mvp-acceptance.md) separates automated checks from bounded real-model behavior. The [live graph](http://127.0.0.1:18765/) derives completion from canonical records and evidence. The MVP uses estimated context accounting and trusted workspace commands; it is not a command sandbox or a general reliability claim.
+[MVP acceptance evidence](docs/mvp-acceptance.md) separates automated checks from bounded real-model behavior for the original v1 demonstration above. The [live graph](http://127.0.0.1:18765/) derives completion from canonical records and evidence. Legacy v1/v2 context accounting estimates serialized bytes; v3 delegates capacity decisions to the service. Workspace commands remain trusted host code, not an OS sandbox.
 
 - [Planning guide and commands](PRD/README.md)
 - [Brainstorm](PRD/brainstorm.json)
@@ -25,6 +42,9 @@ That private configuration is created by the live acceptance runner on the devel
 - [Implementation plan](PRD/implementation.json)
 - [Project state](docs/project-state.md)
 - [Runtime contracts and limits](docs/mvp.md)
+- [Runtime settings and version selection](docs/runtime-settings.md)
+- [Provider-managed budgets and compaction](docs/provider-managed-budgets.md)
+- [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)
 - [Compaction research](docs/compaction-research.md)
 - [Native transcript contract — draft](docs/transcript-contract.md)

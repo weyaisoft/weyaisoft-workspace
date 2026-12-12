@@ -4,6 +4,8 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 Version 0.1.0 is a source-run terminal harness. Run commands from the project root with Python 3.11+ and the existing `jsonschema` dependency. It does not require another harness at runtime. Shared planning tools remain a development dependency only.
 
+This guide describes the original v1 configuration and its legacy byte-budget semantics. [Runtime settings](runtime-settings.md) routes to all supported versions, including integrated v2 and provider-managed v3. V3 can omit inherited generation/request/transport policies and has service-rejection-driven compaction; do not apply the v1 accounting discussion below to v3. The [scorecard](observability-first-slice.md) is a separate implemented read-only command.
+
 ## Start and resume
 
 The retained live acceptance run creates a private configuration targeting its isolated synthetic workspace:
@@ -44,7 +46,7 @@ The writer synchronizes journal appends and the session directory. A partial fin
 
 Automatic compaction preserves the configured number of recent user turns, including complete tool exchanges, and replaces older context with a source-linked derived summary only after a durable commit. Failed or cancelled preparation leaves the old projection. Failure continues only if the complete pending request fits; otherwise the CLI reports exhaustion. Original events stay retained until manual deletion. Stop the writer before manually removing a session directory; managed deletion/export and backup erasure are not implemented.
 
-Accounting currently estimates input cost as serialized UTF-8 bytes plus `protocol_overhead`, then adds output and tool reserves. The `_tokens` configuration names are budget units interpreted by this estimator; this is not a tokenizer or a proof of the server's maximum context capacity. The template's 8192 limit, 4500 trigger, 1536 output reserve, 1024 tool reserve, 128 overhead and 768 summary output are bounded initial development settings, not model capacity measurements. The live test uses a separately configured 24000 budget and a trigger derived from its observed pre-compaction request size. Provider usage remains a separate observation.
+Legacy v1/v2 accounting estimates input cost as serialized UTF-8 bytes plus `protocol_overhead`, then adds output and tool reserves. The `_tokens` names in those versions are estimator budget units, not actual model tokens or evidence of server capacity. The v1 template's finite values were bounded initial development settings; the historical live test used a separately configured 24000 budget and observed trigger. These do not establish suitable production/worker policies. [Provider-managed v3](provider-managed-budgets.md) corrects the worker's unsupported byte/token and inherited output policy; provider usage remains a separate observation.
 
 Default summaries use the active local provider. To select another configured local model, add private `summary_provider` settings with the provider shape, and set `summarizer.selection` to `configured_local_model`, `provider_ref` to `summary_provider` and `model_ref` to that record's exact model value. An active-model selection with a competing `summary_provider` is rejected. A configured `context.summary_hook_id` selects an enabled hook with `summary_provider` capability instead of a model summarizer. No fallback is attempted after summary-provider failure.
 

@@ -2,6 +2,8 @@
 
 Author: GPT-6.1 Sol, on behalf of Owner/Author.
 
+Historical research snapshot from 2026-12-11. The pause, candidate approval and recommendations below describe that inspection, not current project status. Later MVP/integrated/scorecard implementations and the remaining work are recorded in [project state](project-state.md). The original source findings remain evidence for their stated snapshot.
+
 Audited 11 December 2026. Validation of the first three candidates has been approved. Repository instructions are active; implementation is paused until the brainstorm and plan are settled and approved. The remaining recommendations and module API are not approved designs.
 
 The focused [compaction and native-transcript follow-up](compaction-research.md) records additional saved controlled-trial evidence, fresh historical fixture checks and the proposed native format. Its results do not establish that the new harness or any adapter works.
