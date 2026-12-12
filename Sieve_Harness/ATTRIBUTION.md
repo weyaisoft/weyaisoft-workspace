@@ -4,6 +4,8 @@ Author: GPT-6.1 Sol, on behalf of Owner/Author.
 
 The provider response-shape guards and focused real-HTTP regression under IMP-0019 were authored by the local worker identified in [local delegation acceptance](docs/local-delegation-acceptance.md). The lead model performed independent reproduction, review, verification and integration. This artifact attribution does not select a standing model or provider.
 
+The scorecard reader began with a local-worker contribution, identified in [scorecard acceptance](docs/scorecard-acceptance.md). The executing lead model, gpt-6.1-sol, rewrote that reader and authored the projection, CLI, independent checks and provider-managed budget correction. The retained original contribution and failed attempts remain private evidence.
+
 This attribution covers authored project records, documentation and configuration without an attribution field, including the schema-constrained PRD, decisions, pitfalls and adoption records. Historical archives retain their original metadata.
 
 Authorship records identify the model that produced the recorded artifact; they do not select a model or prescribe attribution for later agents. New additions use the actual executing model identity supplied by the runtime. Standing instructions remain model-agnostic.

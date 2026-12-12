@@ -115,6 +115,25 @@
         "sieve_harness/toolset.py",
         "docs/integrated-tool-delivery-results.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A development profile reused advertised model tokens as a serialized-byte context limit and inherited an unsupported output allowance. Converted tool-bearing token counts also differed from actual provider usage.",
+      "fix": "Keep byte observations and token capacity separate, record counting uncertainty, and use explicit provider-managed policy until exact counting is available. Preserve service finish reasons and reject length-limited outputs before tools or derived-context commits.",
+      "files": [
+        "docs/provider-managed-budgets.md",
+        "tests/test_budget.py",
+        "sieve_harness/runtime.py"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "T3 PR creation and a non-GitHub environment-read tool returned Authentication required while the GitHub CLI successfully accessed the repository and created PR 11 after access changed.",
+      "fix": "Treat connector authentication separately from GitHub authorization. Recheck current CLI authentication and the established SSH route after access changes; use an authenticated working route before asking Owner to repair access or provide credentials. The T3 session rejection cause remains unverified.",
+      "files": [
+        "docs/scorecard-acceptance.md",
+        "AGENTS.md"
+      ]
     }
   ]
 }

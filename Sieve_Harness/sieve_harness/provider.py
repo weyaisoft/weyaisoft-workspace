@@ -12,7 +12,9 @@ from .privacy import canonical
 
 
 class ProviderError(RuntimeError):
-    pass
+    def __init__(self, message, *, code=None, status=None):
+        super().__init__(message)
+        self.code, self.status = code, status
 
 
 class LocalProvider:
@@ -20,6 +22,7 @@ class LocalProvider:
         self.config = config
 
     async def complete(self, body, on_dispatch=None):
+        self.last_finish_reason = None
         url = urlsplit(self.config["base_url"])
         port = url.port or (443 if url.scheme == "https" else 80)
         addresses = await asyncio.get_running_loop().getaddrinfo(url.hostname, port)
@@ -67,30 +70,35 @@ class LocalProvider:
                         size = int((await reader.readline()).split(b";", 1)[0].strip(), 16)
                         if size == 0:
                             break
-                        if len(output) + size > limit:
+                        if limit is not None and len(output) + size > limit:
                             raise ProviderError("Local provider response exceeds configured byte budget")
                         output.extend(await reader.readexactly(size))
                         if await reader.readexactly(2) != b"\r\n":
                             raise ProviderError("Invalid HTTP chunk boundary")
                 elif "content-length" in response_headers:
                     size = int(response_headers["content-length"])
-                    if not 0 <= size <= limit:
+                    if size < 0 or (limit is not None and size > limit):
                         raise ProviderError("Local provider response exceeds configured byte budget")
                     output.extend(await reader.readexactly(size))
                 else:
-                    while chunk := await reader.read(min(65536, limit + 1 - len(output))):
+                    while chunk := await reader.read(65536 if limit is None else min(65536, limit + 1 - len(output))):
                         output.extend(chunk)
-                        if len(output) > limit:
+                        if limit is not None and len(output) > limit:
                             raise ProviderError("Local provider response exceeds configured byte budget")
                 if status != 200:
                     diagnostic = ""
+                    known_code = None
                     try:
-                        code = strict_json(output.decode()).get("error", {}).get("code")
+                        details = strict_json(output.decode()).get("error", {})
+                        code = details.get("code")
+                        if status == 400 and isinstance(details.get("message"), str) and details["message"].startswith("request exceeds the context window:"):
+                            code = "context_length_exceeded"
                         if code in ("structured_output_failed", "context_length_exceeded", "model_not_found"):
+                            known_code = code
                             diagnostic = " (" + code + ")"
                     except (ValueError, AttributeError):
                         pass
-                    raise ProviderError(f"Local provider returned HTTP {status}" + diagnostic)
+                    raise ProviderError(f"Local provider returned HTTP {status}" + diagnostic, code=known_code, status=status)
                 response = strict_json(output.decode())
                 if not isinstance(response, dict):
                     raise ProviderError("Local provider response is not a JSON object")
@@ -100,6 +108,8 @@ class LocalProvider:
                 incoming = choices[0].get("message")
                 if not isinstance(incoming, dict):
                     raise ProviderError("Local provider response choice has no usable message")
+                finish = choices[0].get("finish_reason")
+                self.last_finish_reason = finish if isinstance(finish, str) else None
                 message = {"role": "assistant", "content": incoming.get("content")}
                 if incoming.get("tool_calls"):
                     message["tool_calls"] = [{

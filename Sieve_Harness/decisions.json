@@ -216,6 +216,16 @@
         "docs/observability-first-slice.md",
         "sieve_harness/journal.py"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Use opt-in provider-managed runtime v3 for the corrected model budget policy. Null output, request-count and transport settings omit harness policies; advertised context tokens are informational. Preserve immutable v1/v2 contracts and defer capacity outcomes to the service until an exact request-format counter exists.",
+      "why": "Observed byte/token conflation and cross-format counter mismatches do not justify synthetic token budgets or a guessed conversion factor.",
+      "files": [
+        "templates/schemas/runtime-v3.schema.json",
+        "docs/provider-managed-budgets.md",
+        "sieve_harness/runtime.py"
+      ]
     }
   ]
 }

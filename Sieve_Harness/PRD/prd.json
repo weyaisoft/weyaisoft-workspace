@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 66,
+  "revision": 67,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -892,6 +892,32 @@
         {
           "revision": 1,
           "summary": "Specify the chosen first-slice behavior and exclusions for implementation."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0024",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Distinguish provider capacity from harness policy and byte estimates",
+      "description": "Correct the worker prerequisite under BRN-0091. Provide opt-in provider-managed context handling, nullable output/transport/request limits and retained finish reason. Do not equate bytes with tokens or claim the available cross-format counter is exact. Preserve v1/v2, cancellation, original history and compaction failure recovery. A configured limit remains an explicit policy; absent limits defer to the service, whose defaults and full-window behavior are not claimed verified.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091"
+      ],
+      "links": [
+        {
+          "id": "BRN-0091",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Implement the necessary correction before resuming approved scorecard work."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define the bounded prerequisite without expanding timer/detector scope."
         }
       ],
       "evidence": []

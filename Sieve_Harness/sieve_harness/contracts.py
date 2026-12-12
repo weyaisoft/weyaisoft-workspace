@@ -10,6 +10,7 @@ from referencing import Registry, Resource
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = "urn:sieve-harness:runtime:1#/$defs/"
 EXTENSION = "urn:sieve-harness:runtime:2#/$defs/"
+BUDGET = "urn:sieve-harness:runtime:3#/$defs/"
 
 
 def strict_json(text):
@@ -77,9 +78,9 @@ def load_config(path):
     config = strict_json(Path(path).expanduser().read_text())
     contracts = Contracts()
     version = config.get("schema_version")
-    if version not in (1, 2):
+    if version not in (1, 2, 3):
         raise ValueError("Unsupported runtime configuration version")
-    contracts.validate(EXTENSION + "config" if version == 2 else "config", config)
+    contracts.validate(BUDGET + "config" if version == 3 else EXTENSION + "config" if version == 2 else "config", config)
     workspace = Path(config["workspace"]).expanduser().resolve()
     state = Path(config["state_dir"]).expanduser().resolve()
     if not workspace.is_dir():
@@ -87,11 +88,12 @@ def load_config(path):
     if state.is_relative_to(workspace):
         raise ValueError("Private state must be outside the workspace")
     context = config["context"]
-    available = context["limit_tokens"] - context["output_reserve"] - context["tool_reserve"]
-    if available <= 0 or context["compaction_trigger"] > available:
-        raise ValueError("Context reserves/trigger exceed the configured context budget")
-    if config["provider"]["output_tokens"] > context["output_reserve"]:
-        raise ValueError("Provider output tokens exceed the reserved output budget")
+    if version < 3:
+        available = context["limit_tokens"] - context["output_reserve"] - context["tool_reserve"]
+        if available <= 0 or context["compaction_trigger"] > available:
+            raise ValueError("Context reserves/trigger exceed the configured context budget")
+        if config["provider"]["output_tokens"] > context["output_reserve"]:
+            raise ValueError("Provider output tokens exceed the reserved output budget")
     providers = [config["provider"]]
     if "summary_provider" in config:
         providers.append(config["summary_provider"])
@@ -118,7 +120,7 @@ def load_config(path):
             raise ValueError("The summarizer model_ref must match the configured summary_provider model")
     elif "summary_provider" in config:
         raise ValueError("A summary_provider requires an explicit configured_local_model summarizer selection")
-    if version == 2:
+    if version >= 2:
         tools = config["tools"]
         if tools["inline_output_bytes"] > tools["max_output_bytes"]:
             raise ValueError("Inline output cannot exceed the configured capture budget")
@@ -126,7 +128,7 @@ def load_config(path):
             if not name or not argv or any(not arg for arg in argv):
                 raise ValueError("Runner bindings require a name and nonempty argument vector")
         assessment = config["continuity"]["assessment"]
-        if assessment["enabled"] and assessment["output_tokens"] > context["output_reserve"]:
+        if version == 2 and assessment["enabled"] and assessment["output_tokens"] > context["output_reserve"]:
             raise ValueError("Assessment output exceeds the reserved output budget")
     config["workspace"] = str(workspace)
     config["state_dir"] = str(state)
