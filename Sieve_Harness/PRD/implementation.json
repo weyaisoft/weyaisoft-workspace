@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 356,
+  "revision": 363,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3638,11 +3638,11 @@
     },
     {
       "id": "IMP-0038",
-      "revision": 4,
+      "revision": 7,
       "kind": "method",
       "title": "Implement and enable the project continuation hook",
-      "description": "Implement the owned declaration schema, minimal example, lifecycle command, project registration and maintained instructions. Verify malformed/valid declarations and repeated Stop behavior through the script, then the installed Codex consumer using synthetic transport. Inspect discovery/trust and activation without changing shared authentication or unrelated hooks. Complete scoped publication and cleanup while retaining acceptance evidence and the operational graph service. The first attempted Stop in the actual already-running T3 conversation returned control to Owner instead of continuing. Fresh-host fixture success and enabled/trusted definitions did not activate this loaded host. Retain all passing fixture evidence but reopen delivery until the actual session reloads the guard and a live callback continues. Lead investigation found no hook events at that stop in the retained native session.",
-      "status": "accepted",
+      "description": "Implement the owned declaration schema, minimal example, lifecycle command, project registration and maintained instructions. Verify malformed/valid declarations and repeated Stop behavior through the script, then the installed Codex consumer using synthetic transport. Inspect discovery/trust and activation without changing shared authentication or unrelated hooks. Complete scoped publication and cleanup while retaining acceptance evidence and the operational graph service. The first attempted Stop in the actual already-running T3 conversation returned control to Owner instead of continuing. Fresh-host fixture success and enabled/trusted definitions did not activate this loaded host. Delivery was reopened pending a supported actual-session reload and live callback, with all passing fixture evidence retained. Lead investigation found no hook events at that stop in the retained native session. After a supported fresh provider session in the same T3 conversation, one controlled live Stop on source a47916c35df4ddfac80138e301f6a5b13f45044c delivered the declared action as a host-generated hook prompt and matching native HookPrompt item. The same active run resumed original-evidence inspection before the queued observer started. This completes bounded current-session activation; original failed evidence remains retained and its cause, existing-session hot reload and future-session protection remain unverified.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0097"
       ],
@@ -3676,6 +3676,18 @@
         {
           "revision": 4,
           "summary": "Correct the implementation status against the observed failed receiving host, rather than treating fixture/discovery evidence as completion."
+        },
+        {
+          "revision": 5,
+          "summary": "Record actual host-generated continuation and resulting action after supported reload, preserving the earlier failure and bounded acceptance."
+        },
+        {
+          "revision": 6,
+          "summary": "Separate passing live receiving-boundary evidence from historical fixture/discovery results."
+        },
+        {
+          "revision": 7,
+          "summary": "Keep earlier failure explicit as historical evidence while stating the current live acceptance without contradictory open-work wording."
         }
       ],
       "evidence": [
@@ -3683,16 +3695,21 @@
           "path": "docs/development-continuation-hook.md",
           "check": "Seven declaration/command methods and one installed-host acceptance passed; missing declaration and two repeated actionable stops continued before a valid completion stopped.",
           "result": "pass"
+        },
+        {
+          "path": "docs/development-continuation-hook.md",
+          "check": "One controlled actual conversation Stop delivered the declared action through a host hook prompt and matching native HookPrompt item; the same active run resumed evidence inspection before the queued observer. Original failure and source records remain retained.",
+          "result": "pass"
         }
       ]
     },
     {
       "id": "TST-0018",
-      "revision": 4,
+      "revision": 8,
       "kind": "method",
       "title": "Verify continuation decisions at script and Codex boundaries",
-      "description": "Use known blocked/allowed declaration cases, absent next-step text, invalid/duplicate JSON, repeated stop callbacks and all terminal exceptions. Through the installed Codex executable with a credential-free synthetic provider, verify a blocked final is followed by another request and a valid terminal declaration ends processing. Check project-only discovery and trust separately; a fixture or discovery listing alone does not prove this current host invoked the hook. Preserve user cancellation and perform no live model calls. Add an actual T3 conversation Stop-boundary acceptance after supported session reload. The prior live attempt did not continue and contains no native hook events; this check is not passed. Preserve the eight passed fixture/command methods separately and use the executing host binary for any further installed-host reproduction.",
-      "status": "accepted",
+      "description": "Use known blocked/allowed declaration cases, absent next-step text, invalid/duplicate JSON, repeated stop callbacks and all terminal exceptions. Through the installed Codex executable with a credential-free synthetic provider, verify a blocked final is followed by another request and a valid terminal declaration ends processing. Check project-only discovery and trust separately; a fixture or discovery listing alone does not prove this current host invoked the hook. Preserve user cancellation; installed-host fixture checks perform no live model calls. Actual T3 conversation Stop-boundary acceptance was required after supported session reload. The prior live attempt did not continue and contained no native hook events; that attempt remains failed. Preserve the eight passed fixture/command methods separately and use the executing host binary for any further installed-host reproduction. The subsequent controlled actual Stop after the supported session reload passed: the native final, delivered hook_prompt and matching HookPrompt item establish the actual receiving boundary, and the same active run resumed the declared action before the separately queued observer. Original native records are privately retained. One observed delivery interval was approximately 81 ms; this is not a benchmark or repeated live-stop claim. No handler/fixture was substituted and prior failed evidence remains unchanged.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0097"
       ],
@@ -3720,12 +3737,33 @@
         {
           "revision": 4,
           "summary": "Keep contrary live evidence and reopen the remaining real-host acceptance without weakening or deleting fixture checks."
+        },
+        {
+          "revision": 5,
+          "summary": "Record actual host-generated continuation and resulting action after supported reload, preserving the earlier failure and bounded acceptance."
+        },
+        {
+          "revision": 6,
+          "summary": "Separate passing live receiving-boundary evidence from historical fixture/discovery results."
+        },
+        {
+          "revision": 7,
+          "summary": "Keep earlier failure explicit as historical evidence while stating the current live acceptance without contradictory open-work wording."
+        },
+        {
+          "revision": 8,
+          "summary": "Clarify that the no-model-call condition describes the synthetic fixture, separately from the explicitly requested live conversation qualification."
         }
       ],
       "evidence": [
         {
           "path": "docs/development-continuation-hook.md",
           "check": "Installed thread discovered and trusted three exact fixture hooks; first request received instructions and four actual stop callbacks yielded four synthetic requests.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/development-continuation-hook.md",
+          "check": "One controlled actual conversation Stop delivered the declared action through a host hook prompt and matching native HookPrompt item; the same active run resumed evidence inspection before the queued observer. Original failure and source records remain retained.",
           "result": "pass"
         }
       ]
