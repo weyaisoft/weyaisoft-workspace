@@ -4,6 +4,8 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 The Owner approved the bounded ACP integration proposal on 2026-12-13. BRN-0098/REQ-0029/ARC-0019/IMP-0039/TST-0019 and FTR-0006/VAR-0013 retain its provenance. The adapter, runtime sink, stdio MCP bridge and checks were lead-authored. The local model authored the synthetic repair used to qualify the integration.
 
+The implementation is pinned to `bd2d48f8d` in VAR-0013 revision 2, on monorepo base `42398ebfa`. Live trials ran during adapter iteration before that source commit. Later replay/concurrent-configuration fixes have focused regression evidence; the earlier live counts are not a claim that every trial used the final committed source. Original request, event and artifact identities remain separate from code revision.
+
 ## Contracts and deterministic checks
 
 The optional integration uses official `agent-client-protocol` 0.12.1 and `mcp` 2.3.0. ACP negotiates v1 against the installed T3 0.1.16 consumer's v2-preview request. The owned ACP v1 schema covers private configuration and session binding; existing published runtime schemas remain unchanged. The actual command resolves source/schema files independently of the task working directory. Optional dependency isolation is checked through the terminal import boundary with both optional module families unavailable.
