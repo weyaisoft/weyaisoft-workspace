@@ -145,6 +145,8 @@ class SieveAgent:
             description='Trusted host tools under private runtime configuration; no OS sandbox or approval enforcement.')])
 
     def save(self, session):
+        if session.binding['workspace'] == self.catalog_workspace:
+            return
         self.contracts.validate(CONTRACT + 'session', session.binding)
         private_json(self.state / 'sessions' / (session.binding['session_id'] + '.json'), session.binding)
 

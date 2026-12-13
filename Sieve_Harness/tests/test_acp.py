@@ -127,6 +127,8 @@ class AcpTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RequestError): await agent.load_session(str(self.work),'../escape')
         catalog=await agent.new_session(str(self.root))
         self.assertTrue(catalog.config_options)
+        await agent.set_config_option(catalog.session_id,'reasoning_effort','low')
+        self.assertFalse((agent.state/'sessions'/f'{catalog.session_id}.json').exists())
         with self.assertRaises(RequestError): await agent.prompt(catalog.session_id,[TextContentBlock(type='text',text='Run outside allowed roots')])
         data=json.loads(self.acp_config.read_text())
         bad=copy.deepcopy(data);bad['catalog_workspace']=str(self.profile)
