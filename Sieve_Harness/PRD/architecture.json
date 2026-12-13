@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 96,
+  "revision": 100,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -937,11 +937,11 @@
     },
     {
       "id": "ARC-0019",
-      "revision": 1,
+      "revision": 3,
       "kind": "method",
       "title": "ACP transport front-end over the existing Sieve runtime",
-      "description": "Agent-proposed minimal design: a separately invoked ACP module owns standard protocol negotiation, session mapping and notifications while Runtime remains authoritative for model/tool execution and continuity. Reuse official versioned ACP contracts and existing owned runtime schemas; do not duplicate a second loop or fixed provider roster. T3 already accepts a local ACP command and model metadata; start with the smallest negotiated supported protocol and capabilities, then test its actual receiving boundary. Configured transport/tool modes, MCP input and unsupported features must be handled honestly rather than ignored. This proposal does not select transcript storage or repair the existing Codex host incident.",
-      "status": "draft",
+      "description": "Approved agent-authored design: a separately invoked ACP module owns standard protocol negotiation, session mapping and notifications while Runtime remains authoritative for model/tool execution and continuity. Reuse official versioned ACP contracts and existing owned runtime schemas; do not duplicate a second loop or fixed provider roster. T3 already accepts a local ACP command and model metadata; start with the smallest negotiated supported protocol and capabilities, then test its actual receiving boundary. Configured transport/tool modes, MCP input and unsupported features must be handled honestly rather than ignored. This proposal does not select transcript storage or repair the existing Codex host incident. Owner explicitly approved the bounded ACP provider proposal and implementation on 2026-12-13, including the distinct provider registration and actual delegated-task acceptance. Agent authorship of the design and unchanged local-model/assessor constraints remain explicit.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0098"
       ],
@@ -949,14 +949,22 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Preserve Sieve runtime ownership through the supported agent/client boundary."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved current upstream content and actual bounded ACP acceptance; method authorship and transcript alternatives remain separate."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval of the proposed bounded implementation and verification scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Keep current approved/verified status clear while preserving the original proposal in item history."
         }
       ],
       "evidence": []

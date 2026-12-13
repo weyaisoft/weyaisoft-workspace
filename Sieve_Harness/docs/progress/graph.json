@@ -406,8 +406,8 @@
     {
       "id": "t3-acp-provider",
       "label": "T3 ACP provider",
-      "subtitle": "Proposed; implementation unapproved",
-      "detail": "Draft IMP-0039 proposes an ACP front-end over the existing Runtime so T3 can delegate through Sieve. Current host support is source-verified, but no adapter, provider registration or live delegated Sieve task is implemented. The Codex development Stop hook has separate bounded acceptance and does not select transcript storage.",
+      "subtitle": "ACP v1; bounded T3 qualification",
+      "detail": "Owner-approved IMP-0039 exposes the existing Runtime as a distinct Sieve Harness Local ACP provider. Actual T3 model/effort discovery, six delegated tool operations, five protected cases, cancellation, retained-session continuation and structured input were observed. Earlier session/capture failures and a model path-report error remain retained. This does not select transcript storage or establish general reliability or savings.",
       "column": 0,
       "row": 9,
       "phase": "runtime",

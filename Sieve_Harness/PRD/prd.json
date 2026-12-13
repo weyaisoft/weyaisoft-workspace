@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 88,
+  "revision": 91,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -1074,11 +1074,11 @@
     },
     {
       "id": "REQ-0029",
-      "revision": 1,
+      "revision": 3,
       "kind": "requirement",
       "title": "Delegate through T3 while Sieve retains runtime ownership",
-      "description": "Proposed scope: a separately registered Sieve provider receives T3 task workspaces and prompts, exposes configured model/options, and runs the existing Sieve model/tool loop. Preserve private configuration, source/session identity, tool and outcome events, cancellation, continuity and original journals. Advertise only supported modes and capabilities; reject unsupported input clearly. A catalog entry alone is not acceptance: a real T3 delegate must perform tool work in isolation with independently checked results. Implementation is not yet approved.",
-      "status": "draft",
+      "description": "Approved scope: a separately registered Sieve provider receives T3 task workspaces and prompts, exposes configured model/options, and runs the existing Sieve model/tool loop. Preserve private configuration, source/session identity, tool and outcome events, cancellation, continuity and original journals. Advertise only supported modes and capabilities; reject unsupported input clearly. A catalog entry alone is not acceptance: a real T3 delegate must perform tool work in isolation with independently checked results. The original question alone did not approve implementation; the later explicit Owner approval now authorizes this bounded slice. Owner explicitly approved the bounded ACP provider proposal and implementation on 2026-12-13, including the distinct provider registration and actual delegated-task acceptance. Agent authorship of the design and unchanged local-model/assessor constraints remain explicit.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0098"
       ],
@@ -1086,14 +1086,22 @@
         {
           "id": "BRN-0098",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Record the Owner question and agent proposal without fabricating approval."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed current approved upstream revisions; this is the approved bounded ACP integration with no transcript architecture selection or model change."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval of the proposed bounded implementation and verification scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Keep current approved/verified status clear while preserving the original proposal in item history."
         }
       ],
       "evidence": []

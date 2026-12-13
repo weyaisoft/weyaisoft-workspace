@@ -84,4 +84,4 @@ The result remains **inconclusive for method adoption**. The seeded corruption a
 
 ## Proposed host integration
 
-The Owner subsequently asked how the harness/local model could be delegated through T3's own provider tools. [The ACP proposal](t3-acp-provider-proposal.md) records a supported host-boundary approach as draft work under BRN-0098/REQ-0029/ARC-0019/IMP-0039/TST-0019. It preserves Sieve runtime ownership and existing feature settings. This source-backed proposal is not an implemented provider, a repair of the clean-control failure or approval of a new runtime slice.
+The Owner subsequently asked how the harness/local model could be delegated through T3's own provider tools, then explicitly approved [the bounded ACP proposal](t3-acp-provider-proposal.md). BRN-0098/REQ-0029/ARC-0019/IMP-0039/TST-0019 now record the implemented adapter and actual T3 qualification in [ACP acceptance](acp-provider-acceptance.md), preserving Sieve runtime ownership and existing feature settings. This integration does not repair the failed clean control or select a transcript architecture or comparison winner.

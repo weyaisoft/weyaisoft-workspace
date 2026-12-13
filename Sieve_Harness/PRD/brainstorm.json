@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 137,
+  "revision": 138,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3256,11 +3256,11 @@
     },
     {
       "id": "BRN-0098",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Expose Sieve Harness and its local model as a T3 provider",
-      "description": "Owner asks how Sieve_Harness with the configured local Qwen model could become a provider targeted through T3 delegation tools. Lead research verifies current T3 supports a Local ACP command. The agent proposes a small ACP front-end over the existing Runtime, retaining Sieve-owned tool execution, private history, context/compaction and hooks. The question is not approval to implement or register a new provider. Exact model/endpoint/effort remain mutable private configuration; no alternate model, cloud fallback or T3 fork is selected.",
-      "status": "draft",
+      "description": "Owner asks how Sieve_Harness with the configured local Qwen model could become a provider targeted through T3 delegation tools. Lead research verifies current T3 supports a Local ACP command. The agent proposes a small ACP front-end over the existing Runtime, retaining Sieve-owned tool execution, private history, context/compaction and hooks. The original question alone did not approve implementation; the later explicit Owner approval now authorizes this bounded slice. Exact model/endpoint/effort remain mutable private configuration; no alternate model, cloud fallback or T3 fork is selected. Owner explicitly approved the bounded ACP provider proposal and implementation on 2026-12-13, including the distinct provider registration and actual delegated-task acceptance. Agent authorship of the design and unchanged local-model/assessor constraints remain explicit.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0098"
       ],
@@ -3269,6 +3269,10 @@
         {
           "revision": 1,
           "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval of the proposed bounded implementation and verification scope."
         }
       ],
       "evidence": [],

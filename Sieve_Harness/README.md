@@ -14,6 +14,8 @@ The [supervised-development milestone](docs/supervised-development-milestone.md)
 
 The runtime is currently an experimental baseline, not a demonstrated differentiated replacement for other harnesses. [Method comparison](docs/harness-method-comparison.md) distinguishes shared capabilities, implemented candidates, inactive features and missing Owner directions. [Feature variants and decision provenance](docs/feature-variants.md) now identify competing methods and keep proposer/decision maker separate from approval; no current architecture is silently treated as a winner.
 
+The separately invoked [ACP provider](docs/acp-provider.md) exposes this same runtime as **Sieve Harness** in T3. The approved bounded integration includes model/effort discovery, real delegated file-tool work, cancellation and retained-session continuity; [acceptance](docs/acp-provider-acceptance.md) preserves failed attempts and limits.
+
 ## Runtime settings and scorecard
 
 [Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v5 schema](templates/schemas/runtime-v5.schema.json) and [example](templates/runtime-v5.example.json) retain counted proactive compaction and add completed-exchange retention and observability settings. Actual values live in a private JSON file passed with `--config`. The current private worker enables v5 counting, automatic compaction and timing without generation-output or request-count caps; diagnostics remain opt-in. Its validated counter currently supports the tested Strata build. V1–v4 remain compatible with their earlier semantics. Choose settings explicitly and restart after changes.
@@ -51,7 +53,8 @@ That private configuration is created by the live acceptance runner on the devel
 - [Proactive compaction and evidence](docs/proactive-compaction.md)
 - [Supervised development commands and settings](docs/supervised-development.md)
 - [Development-host continuation hook](docs/development-continuation-hook.md)
-- [Proposed T3 ACP provider integration](docs/t3-acp-provider-proposal.md)
+- [T3 ACP provider setup and supported capabilities](docs/acp-provider.md)
+- [T3 ACP provider acceptance](docs/acp-provider-acceptance.md)
 - [Supervised development evidence](docs/supervised-development-acceptance.md)
 - [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)

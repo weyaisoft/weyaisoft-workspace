@@ -836,7 +836,30 @@
       ]
     }
   ],
-  "approvals": [],
+  "approvals": [
+    {
+      "id": "APR-0001",
+      "revision": 1,
+      "approved_by": {
+        "kind": "owner",
+        "id": "Owner/Author"
+      },
+      "decision_ref": {
+        "id": "DEC-0003",
+        "revision": 1
+      },
+      "scope": "implementation",
+      "state": "approved",
+      "source_ref": {
+        "id": "BRN-0098",
+        "revision": 2
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    }
+  ],
   "comparisons": [
     {
       "id": "CMP-0001",

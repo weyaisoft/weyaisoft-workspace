@@ -324,6 +324,15 @@
         "docs/development-continuation-hook.md",
         "docs/project-state.md"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner approved the bounded ACP provider proposal on 2026-12-13. The lead selected optional official ACP SDK 0.12.1 with ACP v1 negotiation over the existing Runtime; live T3 0.1.16 required allowlisted stdio MCP integration, using official MCP SDK 2.3.0. The catalog-only workspace handles the actual server-directory probe without enabling runtime access there. Keep the configured local model, high default effort, disabled assessor, private replaceable settings and other provider profiles; this does not adopt a physical transcript method. Actual acceptance and contrary outcomes are retained in the ACP acceptance document.",
+      "why": "Record explicit approval separately from the lead-authored implementation choices and original receiving-boundary evidence.",
+      "files": [
+        "docs/acp-provider.md",
+        "docs/acp-provider-acceptance.md"
+      ]
     }
   ]
 }
