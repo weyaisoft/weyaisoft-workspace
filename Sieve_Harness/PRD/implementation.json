@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 352,
+  "revision": 354,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3638,11 +3638,11 @@
     },
     {
       "id": "IMP-0038",
-      "revision": 3,
+      "revision": 4,
       "kind": "method",
       "title": "Implement and enable the project continuation hook",
-      "description": "Implement the owned declaration schema, minimal example, lifecycle command, project registration and maintained instructions. Verify malformed/valid declarations and repeated Stop behavior through the script, then the installed Codex consumer using synthetic transport. Inspect discovery/trust and activation without changing shared authentication or unrelated hooks. Complete scoped publication and cleanup while retaining acceptance evidence and the operational graph service.",
-      "status": "verified",
+      "description": "Implement the owned declaration schema, minimal example, lifecycle command, project registration and maintained instructions. Verify malformed/valid declarations and repeated Stop behavior through the script, then the installed Codex consumer using synthetic transport. Inspect discovery/trust and activation without changing shared authentication or unrelated hooks. Complete scoped publication and cleanup while retaining acceptance evidence and the operational graph service. The first attempted Stop in the actual already-running T3 conversation returned control to Owner instead of continuing. Fresh-host fixture success and enabled/trusted definitions did not activate this loaded host. Retain all passing fixture evidence but reopen delivery until the actual session reloads the guard and a live callback continues. Lead investigation found no hook events at that stop in the retained native session.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0097"
       ],
@@ -3672,6 +3672,10 @@
         {
           "revision": 3,
           "summary": "The recorded evidence covers eight scoped methods and actual installed-Codex continuation; existing-session activation remains separately qualified."
+        },
+        {
+          "revision": 4,
+          "summary": "Correct the implementation status against the observed failed receiving host, rather than treating fixture/discovery evidence as completion."
         }
       ],
       "evidence": [
@@ -3684,11 +3688,11 @@
     },
     {
       "id": "TST-0018",
-      "revision": 3,
+      "revision": 4,
       "kind": "method",
       "title": "Verify continuation decisions at script and Codex boundaries",
-      "description": "Use known blocked/allowed declaration cases, absent next-step text, invalid/duplicate JSON, repeated stop callbacks and all terminal exceptions. Through the installed Codex executable with a credential-free synthetic provider, verify a blocked final is followed by another request and a valid terminal declaration ends processing. Check project-only discovery and trust separately; a fixture or discovery listing alone does not prove this current host invoked the hook. Preserve user cancellation and perform no live model calls.",
-      "status": "verified",
+      "description": "Use known blocked/allowed declaration cases, absent next-step text, invalid/duplicate JSON, repeated stop callbacks and all terminal exceptions. Through the installed Codex executable with a credential-free synthetic provider, verify a blocked final is followed by another request and a valid terminal declaration ends processing. Check project-only discovery and trust separately; a fixture or discovery listing alone does not prove this current host invoked the hook. Preserve user cancellation and perform no live model calls. Add an actual T3 conversation Stop-boundary acceptance after supported session reload. The prior live attempt did not continue and contains no native hook events; this check is not passed. Preserve the eight passed fixture/command methods separately and use the executing host binary for any further installed-host reproduction.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0097"
       ],
@@ -3712,6 +3716,10 @@
         {
           "revision": 3,
           "summary": "The linked evidence covers direct, command and installed-host checks with four synthetic requests and no live-model claims."
+        },
+        {
+          "revision": 4,
+          "summary": "Keep contrary live evidence and reopen the remaining real-host acceptance without weakening or deleting fixture checks."
         }
       ],
       "evidence": [
