@@ -226,6 +226,15 @@
       "files": [
         "docs/development-continuation-hook.md"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "A trusted hook definition and a successful fresh Codex fixture do not prove activation in an already-loaded T3 provider session. The first live stop returned to Owner despite a continue declaration.",
+      "fix": "Identify the actual host executable and loaded session, inspect the real stop events, reload that session through supported host lifecycle handling, and verify a live continuation before calling the delivery complete. Preserve the failed live attempt and separate fixture results.",
+      "files": [
+        "docs/development-continuation-hook.md",
+        "docs/project-state.md"
+      ]
     }
   ]
 }
