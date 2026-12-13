@@ -1,0 +1,43 @@
+# Development continuation hook
+
+Author: gpt-6.1-sol, on behalf of Owner/Author.
+
+BRN-0097/REQ-0028 explicitly authorize this project development-host exception to the earlier no-new-enforcement rule. The Owner requested next-step and continuation behavior. ARC-0018's declaration format and hook implementation are lead-authored engineering choices. This does not install enforcement in the Sieve_Harness product or sibling projects.
+
+The project [Codex configuration](../.codex/config.toml) registers synchronous `SessionStart`, `UserPromptSubmit` and `Stop` commands. [The handler](../scripts/continuation_guard.py) supplies concise instructions at startup and prompt submission. At Stop it validates the last assistant message against the owned [version 1 declaration schema](../templates/schemas/continuation.schema.json). [The minimal example](../templates/continuation.example.json) is data, not a separate definition of validity.
+
+The final response ends with a single HTML comment containing the declaration. For a non-null action, an identical visible `Next step: <action>` line is required. The comment keeps protocol metadata separate from the visible explanation. It contains no credential, transcript copy or private machine inventory.
+
+| Disposition | Meaning | Stop result |
+|---|---|---|
+| `continue` | Authorized executable work remains | Block Stop and request that action now |
+| `complete` | Current authorized task is complete and no next step remains; action must be null | Allow handoff |
+| `recommendation` | Current task is complete; proposed new work needs separate authorization | Allow handoff with a concrete recommendation |
+| `blocked` | An observed external condition prevents remaining work | Allow handoff with visible reason and next action |
+| `needs_owner` | A material Owner decision or required approval is necessary | Allow handoff with visible reason and advancing action |
+| `paused` | Owner explicitly asked to pause | Allow handoff with the visible pause reason; action may be null |
+
+Missing, malformed, duplicated or schema-invalid declarations, placeholders, absent visible actions and contradictory completion/action fields request correction rather than permitting Stop. Repeated Stop callbacks are evaluated normally: `stop_hook_active` never bypasses this guard. No retry count, model call, secondary judge, approval grant, provider change or recursive delegation is introduced. Native user interruption remains effective and is not registered as a continuation trigger.
+
+The hook enforces the declaration and visible handoff contract. It cannot independently infer whether the task is actually complete, whether a blocker is genuine, or whether every authorized alternative was exhausted. The agent remains responsible for truthful classification, source-backed blockers and continuing independent work. A false `complete` assertion can pass structural validation; this is not a semantic completion oracle. Hook-process failure and another hook's stop decision can also affect host behavior, so this is not an unbypassable policy boundary.
+
+## Activation and scope
+
+Codex must load and trust the exact definitions before they execute. Its [official hook documentation](https://learn.chatgpt.com/docs/hooks) describes project discovery, `/hooks` review, hash-bound trust and Stop's continuation response. Existing user hooks are separate and remain unchanged. Review the three project entries through `/hooks` on hosts where trust has not been recorded. Trust is private host state, not a checked-in hash or repository approval. Do not globally bypass hook trust to activate this feature.
+
+In linked worktrees, inspect the receiving host's hook list rather than assuming the current file was loaded; Codex can resolve project hooks from the primary checkout. During development, a linked-worktree probe saw only the feature setting and no hook declarations. That failed observation is not successful activation. After integration, verify exact paths, events, enabled status and trust again. Existing loaded sessions may need their hook configuration reloaded or the session resumed; disk configuration alone is not proof that this current conversation ran the hook.
+
+The command resolves the active Git root. The handler only applies when the hook event's working directory is inside that checkout's `Sieve_Harness`. It does not control other projects, user interruptions, Git merge readiness or the native local worker's own runtime hooks. Disabling this host hook prevents its command from running; it is not imported by the product runtime.
+
+## Verification and limits
+
+```sh
+python3 -B -m unittest tests.test_continuation_guard -v
+python3 -B -m unittest tests.test_continuation_host -v
+```
+
+Eight scoped test methods passed. Seven cover direct/command input, schema/example consumption, each handoff disposition, repeated stops, bad declarations, hidden actions/reasons, placeholders, context delivery and sibling/interrupt scope. The eighth uses the installed Codex app-server with a credential-free synthetic Responses transport and the actual copied project registration/handler/schema. It records trust for those exact fixture definitions through Codex's configuration API, verifies the loaded thread's trusted hook list, and observes four real host Stop callbacks: an absent declaration, two actionable stops and a valid completion. Exactly four synthetic requests occur; continuation feedback reaches the subsequent requests and a terminal declaration ends processing. Startup and prompt instructions reach the first request. No inference model or delegated worker is used in this host test.
+
+Initial probes did not activate untrusted declarations; a trust-bypass invocation alone did not establish execution. A fixture with the package's version metadata omitted also failed its hook process. The final test uses explicit fixture trust and complete copied dependencies, asserts hook outcomes and retains the original continuation requirement. Disposable fixture repositories, private test homes, processes and HTTP listeners are cleaned on exit. These test conditions do not prove that the currently running T3 session hot-reloaded new hooks or that an agent always makes truthful semantic judgments. No whole-product suite was run.
+
+The progress graph continues to describe product schemas and runtime groups. This host workflow hook is development tooling, not an additional implemented product-runtime feature. The tool-history variants and live-model comparisons remain unfinished under their existing records.

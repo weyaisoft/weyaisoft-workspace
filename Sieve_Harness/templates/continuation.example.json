@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "disposition": "continue",
+  "next_step": "Run the focused regression to verify the repair.",
+  "reason": "The authorized repair still needs verification."
+}

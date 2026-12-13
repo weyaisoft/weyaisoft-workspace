@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 85,
+  "revision": 86,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -1042,6 +1042,32 @@
         {
           "revision": 2,
           "summary": "Keep actual runtime method comparisons visible as unfinished requested work."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0028",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Enforce explicit continuation disposition at the development host",
+      "description": "Require a versioned stop declaration and visible concrete next step for actionable work. A continuation disposition blocks Stop and supplies the action to the host continuation. Missing, malformed or contradictory declarations are rejected. Completion, scoped recommendation, observed blocker, necessary Owner input and explicit pause have separate declarations. No automatic permission, staffing or provider change follows. The declaration is an agent assertion, not an independent semantic proof of task completion. User interruption must remain effective; repeated Stop callbacks are checked without a one-pass bypass or arbitrary retry cap.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0097"
+      ],
+      "links": [
+        {
+          "id": "BRN-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Current Owner request authorizes this scoped enforcement only."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
         }
       ],
       "evidence": []

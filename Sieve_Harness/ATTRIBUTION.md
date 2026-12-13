@@ -20,4 +20,6 @@ Owner approved the existing nonpersonal monorepo organization Git convention for
 
 The four JSON schemas are unchanged copies from `Evo_Auth/templates/schemas/` at monorepo revision `76289d41acbde6848609469306af8240a21728ef`. They are reused technical material, not newly authored schema definitions. Development commands reuse the existing `Evo_Auth/scripts/` editor and validators without copying or modifying their source. Exact source paths and hashes are recorded in [the migration manifest](docs/planning-migration.json).
 
-These tools are a development dependency within this monorepo. The implemented harness runtime does not depend on another harness. No Fleet installation or hooks are included. Recheck tool compatibility if their source changes.
+These tools are a development dependency within this monorepo. The implemented harness runtime does not depend on another harness. Their adoption included no Fleet installation or hooks. Recheck tool compatibility if their source changes.
+
+The development-host continuation hook under BRN-0097 was requested by Owner. Its declaration schema, handler, Codex configuration, scoped tests and documentation were authored by the executing lead model, gpt-6.1-sol. This authorship does not turn an agent-selected protocol format into an Owner-made architectural decision. The installed-host test uses synthetic transport rather than a model worker.

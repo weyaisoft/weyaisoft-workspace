@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 134,
+  "revision": 135,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3227,6 +3227,25 @@
         {
           "revision": 2,
           "summary": "Preserve the full Owner experimental-development objective rather than treating metadata delivery as completion of runtime comparisons."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0097",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Require actionable continuation before an agent stops",
+      "description": "Owner explicitly requests a development-host hook that requires a concrete next step whenever one exists and continues rather than stopping when authorized executable work remains. This is a scoped exception to the prior no-new-workflow-enforcement rule for this project only, not authorization for product tool vetoes, global hooks or sibling enforcement. Completion without remaining work, a concrete external blocker, a necessary Owner decision and explicit Owner pause remain legitimate handoffs. Actual host loading and stop/continue behavior must be distinguished from script-only tests.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0097"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit current Owner request; the lead chooses the smallest supported project-local Codex hook implementation."
         }
       ],
       "evidence": []

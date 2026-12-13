@@ -50,6 +50,7 @@ That private configuration is created by the live acceptance runner on the devel
 - [Provider-managed budgets and compaction](docs/provider-managed-budgets.md)
 - [Proactive compaction and evidence](docs/proactive-compaction.md)
 - [Supervised development commands and settings](docs/supervised-development.md)
+- [Development-host continuation hook](docs/development-continuation-hook.md)
 - [Supervised development evidence](docs/supervised-development-acceptance.md)
 - [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)

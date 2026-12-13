@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sieve-harness:development-continuation:1",
+  "title": "Development host stop declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "disposition", "next_step", "reason"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "disposition": {"enum": ["continue", "complete", "recommendation", "blocked", "needs_owner", "paused"]},
+    "next_step": {"type": ["string", "null"], "minLength": 1, "pattern": "\\S"},
+    "reason": {"type": "string", "minLength": 1, "pattern": "\\S"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"disposition": {"const": "complete"}}},
+      "then": {"properties": {"next_step": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"disposition": {"enum": ["continue", "recommendation", "blocked", "needs_owner"]}}},
+      "then": {"properties": {"next_step": {"type": "string"}}}
+    }
+  ]
+}
