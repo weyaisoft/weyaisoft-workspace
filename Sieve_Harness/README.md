@@ -51,6 +51,7 @@ That private configuration is created by the live acceptance runner on the devel
 - [Proactive compaction and evidence](docs/proactive-compaction.md)
 - [Supervised development commands and settings](docs/supervised-development.md)
 - [Development-host continuation hook](docs/development-continuation-hook.md)
+- [Proposed T3 ACP provider integration](docs/t3-acp-provider-proposal.md)
 - [Supervised development evidence](docs/supervised-development-acceptance.md)
 - [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)

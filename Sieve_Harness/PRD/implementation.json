@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 354,
+  "revision": 356,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3729,6 +3729,64 @@
           "result": "pass"
         }
       ]
+    },
+    {
+      "id": "IMP-0039",
+      "revision": 1,
+      "kind": "method",
+      "title": "Qualify a Sieve ACP provider through one real T3 delegation",
+      "description": "Proposed slice: add an opt-in ACP command and event/session mapping, register a distinct local provider through supported T3 settings, verify catalog model/options and execute an isolated real task using delegate_task against the configured local model. Check actual tools, protected outcomes, cancellation/restart and private evidence; preserve unsupported-capability errors and disabled isolation. No provider registration, dependency installation or runtime adapter implementation is approved by this planning record.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Build a concrete receiving-boundary slice after approval."
+        },
+        {
+          "id": "ARC-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the proposed ACP module and existing Runtime interfaces."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0019",
+      "revision": 1,
+      "kind": "method",
+      "title": "Verify protocol and actual T3 delegation consumers",
+      "description": "Proposed acceptance: validate supported/invalid ACP requests and capability reporting, model/effort changes through consumers, actual delegated tool operations and independently checked task results in an isolated worktree, cancellation/unknown effects, restart continuity, private retention and disabled-import/process isolation. Inspect actual T3 rendering/receiving events and original Sieve provider requests; separate schema, fixture and live evidence. No broad reliability or subscription-saving claim follows from a successful vertical slice.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prove runtime ownership and task behavior instead of provider-list presence."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

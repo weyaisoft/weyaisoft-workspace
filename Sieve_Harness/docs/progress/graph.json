@@ -402,6 +402,22 @@
         "REQ-0018",
         "ARC-0007"
       ]
+    },
+    {
+      "id": "t3-acp-provider",
+      "label": "T3 ACP provider",
+      "subtitle": "Proposed; implementation unapproved",
+      "detail": "Draft IMP-0039 proposes an ACP front-end over the existing Runtime so T3 can delegate through Sieve. Current host support is source-verified, but no adapter, provider registration or live delegated Sieve task is implemented. This is separate from the unfinished Codex Stop-hook incident and does not select transcript storage.",
+      "column": 0,
+      "row": 9,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0039"
+      ],
+      "design_refs": [
+        "REQ-0029",
+        "ARC-0019"
+      ]
     }
   ],
   "edges": [
@@ -572,6 +588,12 @@
       "to": "tool-transcript-drilldown",
       "kind": "flow",
       "label": "sources"
+    },
+    {
+      "from": "supervised-handoffs",
+      "to": "t3-acp-provider",
+      "kind": "flow",
+      "label": "planned"
     }
   ]
 }

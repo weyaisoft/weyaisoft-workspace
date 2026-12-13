@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 95,
+  "revision": 96,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -931,6 +931,32 @@
         {
           "revision": 1,
           "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0019",
+      "revision": 1,
+      "kind": "method",
+      "title": "ACP transport front-end over the existing Sieve runtime",
+      "description": "Agent-proposed minimal design: a separately invoked ACP module owns standard protocol negotiation, session mapping and notifications while Runtime remains authoritative for model/tool execution and continuity. Reuse official versioned ACP contracts and existing owned runtime schemas; do not duplicate a second loop or fixed provider roster. T3 already accepts a local ACP command and model metadata; start with the smallest negotiated supported protocol and capabilities, then test its actual receiving boundary. Configured transport/tool modes, MCP input and unsupported features must be handled honestly rather than ignored. This proposal does not select transcript storage or repair the existing Codex host incident.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Preserve Sieve runtime ownership through the supported agent/client boundary."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
         }
       ],
       "evidence": []

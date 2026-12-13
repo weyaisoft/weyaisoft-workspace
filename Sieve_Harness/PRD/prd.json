@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 87,
+  "revision": 88,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -1068,6 +1068,32 @@
         {
           "revision": 1,
           "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0029",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Delegate through T3 while Sieve retains runtime ownership",
+      "description": "Proposed scope: a separately registered Sieve provider receives T3 task workspaces and prompts, exposes configured model/options, and runs the existing Sieve model/tool loop. Preserve private configuration, source/session identity, tool and outcome events, cancellation, continuity and original journals. Advertise only supported modes and capabilities; reject unsupported input clearly. A catalog entry alone is not acceptance: a real T3 delegate must perform tool work in isolation with independently checked results. Implementation is not yet approved.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Record the Owner question and agent proposal without fabricating approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
         }
       ],
       "evidence": []
