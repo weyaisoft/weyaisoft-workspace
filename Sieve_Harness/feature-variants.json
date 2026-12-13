@@ -710,6 +710,68 @@
           "Protocol/session mapping, capability/mode fidelity, T3 replay behavior and cancellation need consumer qualification."
         ]
       }
+    },
+    {
+      "id": "VAR-0013",
+      "revision": 2,
+      "feature_id": "FTR-0006",
+      "name": "ACP front-end over the existing Sieve runtime",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0098",
+          "revision": 2
+        },
+        {
+          "id": "REQ-0029",
+          "revision": 3
+        },
+        {
+          "id": "ARC-0019",
+          "revision": 3
+        },
+        {
+          "id": "IMP-0039",
+          "revision": 5
+        },
+        {
+          "id": "TST-0019",
+          "revision": 5
+        }
+      ],
+      "method": "Approved bounded ACP v1 front-end over the existing Runtime, using the official optional ACP/MCP SDKs, schema-backed private session bindings, persisted event delivery and explicitly allowlisted stdio MCP. Actual T3 catalog/options, isolated delegated file tools, cancellation, retained-session continuity and structured tool input were qualified. Original failures and unverified broader claims remain in the linked acceptance; this is not physical transcript adoption or a method-superiority claim.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "bd2d48f8dd5bfb0e0c1924d505994e1db47c1a5a",
+        "paths": [
+          "sieve_harness/acp.py",
+          "sieve_harness/acp_mcp.py",
+          "sieve_harness/runtime.py",
+          "templates/schemas/acp.schema.json",
+          "docs/acp-provider-acceptance.md"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Could use T3 delegation and monitoring through its supported local ACP command while exercising the actual Sieve runtime."
+        ],
+        "disadvantages": [
+          "Protocol/session mapping, capability/mode fidelity, T3 replay behavior and cancellation need consumer qualification."
+        ]
+      }
     }
   ],
   "decisions": [
