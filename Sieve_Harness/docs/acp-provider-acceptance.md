@@ -4,7 +4,7 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 The Owner approved the bounded ACP integration proposal on 2026-12-13. BRN-0098/REQ-0029/ARC-0019/IMP-0039/TST-0019 and FTR-0006/VAR-0013 retain its provenance. The adapter, runtime sink, stdio MCP bridge and checks were lead-authored. The local model authored the synthetic repair used to qualify the integration.
 
-The implementation is pinned to `bd2d48f8d` in VAR-0013 revision 2, on monorepo base `42398ebfa`. Live trials ran during adapter iteration before that source commit. Later replay/concurrent-configuration fixes have focused regression evidence; the earlier live counts are not a claim that every trial used the final committed source. Original request, event and artifact identities remain separate from code revision.
+The implementation is pinned to `1a59cff02` in VAR-0013 revision 3; revision 2 retains the initial `bd2d48f8d` implementation, on monorepo base `42398ebfa`. Live trials ran during adapter iteration before that source commit. Replay, concurrent-configuration and metadata-only option fixes have focused regression evidence; the earlier live counts are not a claim that every trial used the final committed source. Original request, event and artifact identities remain separate from code revision.
 
 ## Contracts and deterministic checks
 
