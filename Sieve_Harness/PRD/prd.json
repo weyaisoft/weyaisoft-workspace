@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 86,
+  "revision": 87,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -1060,8 +1060,8 @@
         {
           "id": "BRN-0097",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Current Owner request authorizes this scoped enforcement only."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the explicit later Owner approval of monorepo trust and activation; hook behavior and semantic limits are unchanged."
         }
       ],
       "history": [
