@@ -16,10 +16,11 @@ class ContextExhausted(RuntimeError):
 
 class Runtime:
     @classmethod
-    async def open(cls, config_path, session_id=None, provider_factory=LocalProvider, counter_factory=None):
+    async def open(cls, config_path, session_id=None, provider_factory=LocalProvider, counter_factory=None, event_sink=None):
         config, contracts = load_config(config_path)
         self = cls()
         self.config, self.contracts = config, contracts
+        self.event_sink = event_sink
         providers = [config["provider"], config.get("summary_provider", {})]
         self.redactor = Redactor(read_credential(provider) for provider in providers)
         self.config_ref = hashlib.sha256(canonical(config).encode()).hexdigest()
@@ -102,6 +103,8 @@ class Runtime:
         event = self.journal.append(kind, payload, schema, **metadata)
         if self.hooks and not kind.startswith("runtime.hook."):
             await self.hooks.observe(event)
+        if self.event_sink is not None:
+            await self.event_sink(event)
         return event
 
     def source_refs(self, groups=None):

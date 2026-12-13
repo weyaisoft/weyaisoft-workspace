@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 363,
+  "revision": 375,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3770,11 +3770,11 @@
     },
     {
       "id": "IMP-0039",
-      "revision": 1,
+      "revision": 5,
       "kind": "method",
       "title": "Qualify a Sieve ACP provider through one real T3 delegation",
-      "description": "Proposed slice: add an opt-in ACP command and event/session mapping, register a distinct local provider through supported T3 settings, verify catalog model/options and execute an isolated real task using delegate_task against the configured local model. Check actual tools, protected outcomes, cancellation/restart and private evidence; preserve unsupported-capability errors and disabled isolation. No provider registration, dependency installation or runtime adapter implementation is approved by this planning record.",
-      "status": "draft",
+      "description": "Approved slice: add an opt-in ACP command and event/session mapping, register a distinct local provider through supported T3 settings, verify catalog model/options and execute an isolated real task using delegate_task against the configured local model. Check actual tools, protected outcomes, cancellation/restart and private evidence; preserve unsupported-capability errors and disabled isolation. The original question alone did not approve implementation; the later explicit Owner approval now authorizes this bounded slice. Owner explicitly approved the bounded ACP provider proposal and implementation on 2026-12-13, including the distinct provider registration and actual delegated-task acceptance. Agent authorship of the design and unchanged local-model/assessor constraints remain explicit. Implemented the opt-in ACP v1 adapter, runtime event sink, private schema-backed session binding and allowlisted stdio MCP bridge. The actual T3 catalog exposes the configured local model and effort options. A host-created isolated delegated repair completed six Sieve tool operations and passed five independent checks; actual T3 cancellation and fresh-process ACP loading recovered the original marker without duplicate input. A later live low-effort read verified structured tool input in T3. Original failed probes, capture-proxy failure and model path-report error remain retained. See bounded acceptance and operational guidance.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0098"
       ],
@@ -3782,31 +3782,53 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Build a concrete receiving-boundary slice after approval."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved current upstream content and actual bounded ACP acceptance; method authorship and transcript alternatives remain separate."
         },
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Use the proposed ACP module and existing Runtime interfaces."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved current upstream content and actual bounded ACP acceptance; method authorship and transcript alternatives remain separate."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval of the proposed bounded implementation and verification scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Attach maintained acceptance rather than treating catalog or fixture results as live delegation."
+        },
+        {
+          "revision": 4,
+          "summary": "Record implemented adapter and verified actual receiving boundaries, preserving contrary outcomes and scope limits."
+        },
+        {
+          "revision": 5,
+          "summary": "Keep current approved/verified status clear while preserving the original proposal in item history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/acp-provider-acceptance.md",
+          "check": "Ten distinct adapter methods and three affected Runtime methods passed across scoped runs. Actual T3 catalog/delegated tool work, protected known-good/known-bad checks, cancellation, fresh-process continuity and structured-input/effort delivery were observed separately.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0019",
-      "revision": 1,
+      "revision": 5,
       "kind": "method",
       "title": "Verify protocol and actual T3 delegation consumers",
-      "description": "Proposed acceptance: validate supported/invalid ACP requests and capability reporting, model/effort changes through consumers, actual delegated tool operations and independently checked task results in an isolated worktree, cancellation/unknown effects, restart continuity, private retention and disabled-import/process isolation. Inspect actual T3 rendering/receiving events and original Sieve provider requests; separate schema, fixture and live evidence. No broad reliability or subscription-saving claim follows from a successful vertical slice.",
-      "status": "draft",
+      "description": "Bounded acceptance: validate supported/invalid ACP requests and capability reporting, model/effort changes through consumers, actual delegated tool operations and independently checked task results in an isolated worktree, cancellation/unknown effects, restart continuity, private retention and disabled-import/process isolation. Inspect actual T3 rendering/receiving events and original Sieve provider requests; separate schema, fixture and live evidence. No broad reliability or subscription-saving claim follows from a successful vertical slice. Owner explicitly approved the bounded ACP provider proposal and implementation on 2026-12-13, including the distinct provider registration and actual delegated-task acceptance. Agent authorship of the design and unchanged local-model/assessor constraints remain explicit. Ten scoped adapter methods and three selected Runtime compatibility methods passed. Actual T3 delivery includes model/options, six-tool synthetic repair, five protected cases with known-bad baseline rejection, active-request cancellation, fresh-process marker recovery and a low-effort structured-input read. The model invented an absolute path in one report; artifact/source checks used actual workspace paths and original digests. Failed discovery/session/capture attempts remain explicit; no general reliability or savings claim is made.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0098"
       ],
@@ -3814,17 +3836,39 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Prove runtime ownership and task behavior instead of provider-list presence."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the approved current upstream content and actual bounded ACP acceptance; method authorship and transcript alternatives remain separate."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        },
+        {
+          "revision": 2,
+          "summary": "Record explicit Owner approval of the proposed bounded implementation and verification scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Link original receiving-boundary outcomes and their documented practical limits."
+        },
+        {
+          "revision": 4,
+          "summary": "Record bounded fixture, original-source and live consumer acceptance distinctly."
+        },
+        {
+          "revision": 5,
+          "summary": "Keep current approved/verified status clear while preserving the original proposal in item history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/acp-provider-acceptance.md",
+          "check": "Actual receiving events and original Sieve request/journal/artifact identity independently verify the bounded integration, including cancellation and one retained-session restart; failed and mixed observations are retained.",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }
