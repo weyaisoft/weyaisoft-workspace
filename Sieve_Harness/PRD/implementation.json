@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 346,
+  "revision": 352,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -3635,6 +3635,92 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "IMP-0038",
+      "revision": 3,
+      "kind": "method",
+      "title": "Implement and enable the project continuation hook",
+      "description": "Implement the owned declaration schema, minimal example, lifecycle command, project registration and maintained instructions. Verify malformed/valid declarations and repeated Stop behavior through the script, then the installed Codex consumer using synthetic transport. Inspect discovery/trust and activation without changing shared authentication or unrelated hooks. Complete scoped publication and cleanup while retaining acceptance evidence and the operational graph service.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0097"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the Owner-authorized stop continuation guard."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the scoped lifecycle design and versioned declaration."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Link bounded consumer evidence without treating synthetic transport as model reliability."
+        },
+        {
+          "revision": 3,
+          "summary": "The recorded evidence covers eight scoped methods and actual installed-Codex continuation; existing-session activation remains separately qualified."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/development-continuation-hook.md",
+          "check": "Seven declaration/command methods and one installed-host acceptance passed; missing declaration and two repeated actionable stops continued before a valid completion stopped.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0018",
+      "revision": 3,
+      "kind": "method",
+      "title": "Verify continuation decisions at script and Codex boundaries",
+      "description": "Use known blocked/allowed declaration cases, absent next-step text, invalid/duplicate JSON, repeated stop callbacks and all terminal exceptions. Through the installed Codex executable with a credential-free synthetic provider, verify a blocked final is followed by another request and a valid terminal declaration ends processing. Check project-only discovery and trust separately; a fixture or discovery listing alone does not prove this current host invoked the hook. Preserve user cancellation and perform no live model calls.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0097"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Test actual blocking/continuation and truthful acceptance limits."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Record actual host boundary verification and explicit activation limits."
+        },
+        {
+          "revision": 3,
+          "summary": "The linked evidence covers direct, command and installed-host checks with four synthetic requests and no live-model claims."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/development-continuation-hook.md",
+          "check": "Installed thread discovered and trusted three exact fixture hooks; first request received instructions and four actual stop callbacks yielded four synthetic requests.",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }

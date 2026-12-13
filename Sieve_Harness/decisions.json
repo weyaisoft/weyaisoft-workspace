@@ -305,6 +305,16 @@
         "docs/feature-variants.md",
         "AGENTS.md"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Implement the Owner-requested project-host continuation exception using a schema-backed final declaration and supported Codex lifecycle commands. The lead selected this explicit declaration protocol; it is an agent assertion rather than an independent semantic completion oracle.",
+      "why": "BRN-0097 explicitly authorizes a narrow enforcement exception. Deterministic checks avoid extra model calls, provider changes and arbitrary retry caps while preserving completion, observed blockers, required Owner input and explicit pauses.",
+      "files": [
+        ".codex/config.toml",
+        "scripts/continuation_guard.py",
+        "docs/development-continuation-hook.md"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 94,
+  "revision": 95,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -905,6 +905,32 @@
         {
           "revision": 1,
           "summary": "Keep actual runtime comparison work explicit and traceable instead of mislabelling tracking metadata as the requested architecture delivery."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0018",
+      "revision": 1,
+      "kind": "method",
+      "title": "Project-local Codex lifecycle continuation guard",
+      "description": "Agent-authored routine design: register project-local SessionStart, UserPromptSubmit and synchronous Stop command hooks using the installed Codex lifecycle. A trailing schema-backed declaration in the final message distinguishes continue, complete, recommendation, blocked, needs_owner and paused. Nonterminal declarations require the same concrete next-step text in the visible response. Stop returns a blocking decision for continue or invalid declarations, including repeated callbacks. No model judge, transcript copying, global Sieve installation or change to Sieve_Harness product runtime is included. Installed-host acceptance uses a credential-free synthetic model transport; live hook discovery/trust is separately inspected.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0097"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Use the supported host continuation contract within the explicit enforcement scope."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the directly authorized scoped continuation hook and its verification; implementation details are lead-authored."
         }
       ],
       "evidence": []

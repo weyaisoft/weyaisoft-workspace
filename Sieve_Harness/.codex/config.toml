@@ -1,0 +1,18 @@
+[features]
+hooks = true
+
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'python3 -B "$(git rev-parse --show-toplevel)/Sieve_Harness/scripts/continuation_guard.py"'
+
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 -B "$(git rev-parse --show-toplevel)/Sieve_Harness/scripts/continuation_guard.py"'
+
+[[hooks.Stop]]
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'python3 -B "$(git rev-parse --show-toplevel)/Sieve_Harness/scripts/continuation_guard.py"'
+statusMessage = "Checking authorized next work"
