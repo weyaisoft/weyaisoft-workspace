@@ -33,6 +33,8 @@ The first actual T3 conversation Stop attempt subsequently failed: a final respo
 
 The required next acceptance is a supported reload of the actual provider session followed by an observed live Stop continuation. Do not claim this boundary fixed from another fresh fixture, disk trust or a handoff that stops again. Preserve conversation history and unrelated sessions when selecting reload handling.
 
+The lead subsequently selected T3's supported fresh-provider-session mechanism in the same conversation, supplying an explicit continuation brief and retaining original T3/native history and files. This is a scoped reload choice, not an Owner instruction to erase history, a provider/model change, a machine move or permission to restart a shared server. It remains planned qualification until the actual Stop callback is observed; a successfully queued reload is not itself passing acceptance.
+
 The command resolves the active Git root. The handler only applies when the hook event's working directory is inside that checkout's `Sieve_Harness`. It does not control other projects, user interruptions, Git merge readiness or the native local worker's own runtime hooks. Disabling this host hook prevents its command from running; it is not imported by the product runtime.
 
 ## Verification and limits

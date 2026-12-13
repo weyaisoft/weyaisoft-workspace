@@ -235,6 +235,22 @@
         "docs/development-continuation-hook.md",
         "docs/project-state.md"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "An established inference SSH forward can outlive a model service that a VRAM guard stopped, leaving a listener that closes forwarded connections before HTTP.",
+      "fix": "Trace the listener and reverse target, inspect original service/guard evidence through existing secure access, and verify the actual forwarded provider consumer after recovery. Do not infer healthy inference from the tunnel or change an uncalibrated reserve merely to make a test pass.",
+      "files": [
+        "docs/local-delegation-acceptance.md"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "A semantic assessor can reference a real source yet apply its instruction at the wrong scope: a clean internal summary was removed because an earlier acknowledgement prohibited repeating values.",
+      "fix": "Preserve the failed clean control and exact delivered request. Treat source-reference validity separately from semantic applicability; investigate scope and repair policy before adoption rather than weakening the control or promoting the finding to original evidence.",
+      "files": [
+        "docs/harness-method-comparison.md"
+      ]
     }
   ]
 }

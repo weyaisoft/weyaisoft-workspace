@@ -26,6 +26,8 @@ Proposed_by, decided_by, implemented_by, approved_by and recorded_by have separa
 
 The initial actual inventory contains five feature families and twelve variants. It includes the current central-journal baseline, two unimplemented tool-owned-history realizations, legacy versus completed-exchange retention, assessment off/on, discovery/evidence-delivery variants and direct versus optional retrieval. The physical realizations are agent proposals; Owner supplied the separate-tool-history requirement, not a selected file layout. DEC-0001 backfills the agent-authored current storage choice. No specific Owner storage approval is invented. The actual approval collection is initially empty; the illustrative template separately demonstrates an agent decision approved by Owner.
 
+The current inventory adds FTR-0006/VAR-0013 for [proposed T3 ACP integration](t3-acp-provider-proposal.md): six families and thirteen variants. DEC-0003 is an agent proposal in response to an Owner question, not implementation approval. CMP-0003 revisions 4/6 preserve the recovered-service plan and mixed live outcome, including a failed clean control. Earlier revisions remain intact and no runtime default or winner is selected.
+
 ## Consumer
 
 From the project root:

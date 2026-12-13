@@ -98,6 +98,20 @@
         "kind": "agent",
         "id": "gpt-6.1-sol"
       }
+    },
+    {
+      "id": "FTR-0006",
+      "title": "T3 provider integration",
+      "requirement_refs": [
+        {
+          "id": "REQ-0029",
+          "revision": 1
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
     }
   ],
   "variants": [
@@ -657,6 +671,45 @@
           "Extraction/index cost, stale candidates and unsupported semantic inference need measurement."
         ]
       }
+    },
+    {
+      "id": "VAR-0013",
+      "revision": 1,
+      "feature_id": "FTR-0006",
+      "name": "ACP front-end over the existing Sieve runtime",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0098",
+          "revision": 1
+        },
+        {
+          "id": "ARC-0019",
+          "revision": 1
+        }
+      ],
+      "method": "Agent proposes a standard ACP transport/session/event adapter so T3 can supervise Sieve while the existing Runtime owns tools, context, journals, compaction and hooks. The configured local model remains private and replaceable. No adapter or provider instance is implemented.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": [],
+        "implemented_by": []
+      },
+      "hypotheses": {
+        "advantages": [
+          "Could use T3 delegation and monitoring through its supported local ACP command while exercising the actual Sieve runtime."
+        ],
+        "disadvantages": [
+          "Protocol/session mapping, capability/mode fidelity, T3 replay behavior and cancellation need consumer qualification."
+        ]
+      }
     }
   ],
   "decisions": [
@@ -741,6 +794,44 @@
           "path": "docs/harness-method-comparison.md",
           "git_revision": null,
           "claim": "Agent-proposed next method comparison; not a benchmark or adoption verdict."
+        }
+      ]
+    },
+    {
+      "id": "DEC-0003",
+      "revision": 1,
+      "decided_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "kind": "proposal",
+      "variant_refs": [
+        {
+          "id": "VAR-0013",
+          "revision": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "id": "BRN-0098",
+          "revision": 1
+        },
+        {
+          "id": "ARC-0019",
+          "revision": 1
+        }
+      ],
+      "rationale": "The lead recommends the supported ACP local-command route as the smallest integration proposal. Owner asked how to add the provider; that question does not approve implementation or make Owner author of the ACP/module design.",
+      "evidence_refs": [
+        {
+          "kind": "proposal",
+          "path": "docs/t3-acp-provider-proposal.md",
+          "git_revision": null,
+          "claim": "Verified current T3 ACP registration support and an unapproved, bounded receiving-boundary plan."
         }
       ]
     }
@@ -1273,6 +1364,243 @@
         {
           "id": "REQ-0027",
           "revision": 1
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 4,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "planned",
+      "controlled_factors": [
+        "same current v5 local model/high reasoning configuration",
+        "same actual file-read facts and acknowledgement/filler turns",
+        "same external summary-provider boundary and manual compaction boundary",
+        "same final structured question and independent expected facts",
+        "same runtime implementation as the prior plan, verified against current source commit; recovered local service reports the validated Strata engine build"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/newer-correction control condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "proposal",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": "44ab2500b392e0013f9aa283652e322437ba5c57",
+          "claim": "Repeat the already-declared current-v5 four-case fidelity comparison after recovery. Earlier transport failures remain unchanged; source runtime matches the prior plan. No method selection or general benefit claim."
+        }
+      ],
+      "findings": {
+        "advantages": [],
+        "disadvantages": [],
+        "unknowns": [
+          "Recovered-service retry has not dispatched generation yet. The four seeded cases do not measure natural corruption frequency, full-window stability or physical transcript architecture."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 2
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 5,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "inconclusive",
+      "controlled_factors": [
+        "same current v5 local model/high reasoning configuration",
+        "same actual file-read facts and acknowledgement/filler turns",
+        "same external summary-provider boundary and manual compaction boundary",
+        "same final structured question and independent expected facts",
+        "same runtime implementation as the prior plan, verified against current source commit; recovered local service reports the validated Strata engine build"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/newer-correction control condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "live",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": "44ab2500b392e0013f9aa283652e322437ba5c57",
+          "claim": "Four recovered-service cases reached real compaction and exact subsequent requests. Corruption repair and later correction worked, but the clean control was falsely flagged and lost valid facts; 23 count/usage matches and zero mismatches. No adoption verdict."
+        }
+      ],
+      "findings": {
+        "advantages": [
+          "The corrupt on-case recovered all original facts while the off-case repeated seeded wrong values.",
+          "The enabled later-correction case honored the explicit newer artifact correction."
+        ],
+        "disadvantages": [
+          "The clean-summary control produced a supported finding from an acknowledgement-only instruction, removed valid facts and returned null values.",
+          "Enabled cases added an assessment request; fixed-order latency/token observations are not a general performance estimate."
+        ],
+        "unknowns": [
+          "The clean control did not qualify. Source instruction scope and assessor/application policy need investigation before adoption.",
+          "One manually corrupted source set does not establish natural corruption frequency, full-window stability or general method benefit."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 2
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 6,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "inconclusive",
+      "controlled_factors": [
+        "same current v5 local model/high reasoning configuration",
+        "same actual file-read facts and acknowledgement/filler turns",
+        "same external summary-provider boundary and manual compaction boundary",
+        "same final structured question and independent expected facts",
+        "same runtime implementation as the prior plan, verified against current source commit; recovered local service reports the validated Strata engine build",
+        "tested runtime source commit44ab2500b392e0013f9aa283652e322437ba5c57; exact source/protocol retained before dispatch"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/newer-correction control condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "live",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": null,
+          "claim": "Same observed recovered-service outcomes as revision 5. Correct the evidence-report binding: the report is in the current working tree; source commit44ab2500b392e0013f9aa283652e322437ba5c57 is the tested runtime, not a revision already containing this new report. Failed clean control and inconclusive adoption status are unchanged."
+        }
+      ],
+      "findings": {
+        "advantages": [
+          "The corrupt on-case recovered all original facts while the off-case repeated seeded wrong values.",
+          "The enabled later-correction case honored the explicit newer artifact correction."
+        ],
+        "disadvantages": [
+          "The clean-summary control produced a supported finding from an acknowledgement-only instruction, removed valid facts and returned null values.",
+          "Enabled cases added an assessment request; fixed-order latency/token observations are not a general performance estimate."
+        ],
+        "unknowns": [
+          "The clean control did not qualify. Source instruction scope and assessor/application policy need investigation before adoption.",
+          "One manually corrupted source set does not establish natural corruption frequency, full-window stability or general method benefit."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 2
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 2
         }
       ]
     }

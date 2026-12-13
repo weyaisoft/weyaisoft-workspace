@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 136,
+  "revision": 137,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -3253,6 +3253,31 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0098",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Expose Sieve Harness and its local model as a T3 provider",
+      "description": "Owner asks how Sieve_Harness with the configured local Qwen model could become a provider targeted through T3 delegation tools. Lead research verifies current T3 supports a Local ACP command. The agent proposes a small ACP front-end over the existing Runtime, retaining Sieve-owned tool execution, private history, context/compaction and hooks. The question is not approval to implement or register a new provider. Exact model/endpoint/effort remain mutable private configuration; no alternate model, cloud fallback or T3 fork is selected.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0098"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record an agent-authored integration proposal in response to the Owner question; no implementation approval is inferred."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://t3.codes/docs/providers-acp",
+          "checked": "2026-12-13"
+        }
+      ]
     }
   ]
 }

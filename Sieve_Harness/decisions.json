@@ -315,6 +315,15 @@
         "scripts/continuation_guard.py",
         "docs/development-continuation-hook.md"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "For the failed live development hook, the lead selects a supported fresh provider session in the same T3 conversation with an explicit continuation brief. Preserve original T3/native history, files and provider/model/effort, and require a real Stop continuation before marking delivery verified.",
+      "why": "Fresh discovery and handler checks passed while the loaded conversation still stopped. A scoped session reload avoids restarting a shared provider process or moving the conversation, and keeps actual activation qualification open until observed.",
+      "files": [
+        "docs/development-continuation-hook.md",
+        "docs/project-state.md"
+      ]
     }
   ]
 }
