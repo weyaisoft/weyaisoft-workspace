@@ -218,6 +218,14 @@
         "scripts/feature_variants.py",
         "tests/test_feature_variants.py"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "text": "A project hook file can exist while Codex excludes the entire project configuration layer because the shared Git root is untrusted. Hook presence or a standalone fixture is not activation.",
+      "fix": "Inspect config/read layer disabledReason and hooks/list. Obtain explicit Owner approval before broadening monorepo trust, then trust the exact hook definitions and verify enabled/trusted events through the host. Do not modify unrelated hooks or infer active-session reload from disk state.",
+      "files": [
+        "docs/development-continuation-hook.md"
+      ]
     }
   ]
 }
